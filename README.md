@@ -4,7 +4,7 @@ An interactive AI-powered SQL advisor for business analysts. Beyond generating S
 
 ## Current status
 
-**Conceptual specification — in progress.** This repository starts with methodology documentation only. No technology stack or software architecture has been selected.
+**Incremental product development — initial prototype planned, not yet built.** The conceptual baseline for methodology Stages 1–3 and the core product requirements are documented. No technology stack or software architecture has been selected.
 
 ## Goal
 
@@ -33,6 +33,7 @@ The dimensions are **not sequential stages**. Logical operation order follows de
 
 - [Product Definition v0.1](docs/product-definition-v0.1.md) — agreed product audience, required/optional inputs, explanation-first output, and live conversational behavior.
 - [Methodology v0.1](docs/methodology-v0.1.md) — analytical decision framework, examples, dependencies, and unresolved questions.
+- [Product Roadmap](docs/roadmap.md) — current development priority, initial prototype scope, planned milestones, and deferred capabilities.
 
 ## Principles
 
@@ -44,4 +45,8 @@ The dimensions are **not sequential stages**. Logical operation order follows de
 
 ## Next planned work
 
-Detail one end-to-end **live advisory interaction** to verify that the user can challenge and understand the SQL decisions. Then continue specifying **SQL Strategy & Generation**, distinguishing semantic correctness from implementation preferences.
+Build a **working, standalone AI chat prototype** implementing the already specified methodology Stages 1–3. Test it hands-on with simple business questions, then iterate based on observed behavior.
+
+SQL strategy and rationale, SQL generation and validation, and finally query decomposition and explanation will be developed in later milestones. Do not complete Stage 4 or simulate the full product in an ordinary chat as a prerequisite for the initial prototype.
+
+See the [Product Roadmap](docs/roadmap.md) for the current checkpoint and development order.
