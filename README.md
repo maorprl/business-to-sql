@@ -1,6 +1,6 @@
 # Business to SQL
 
-An AI-assisted system for translating natural-language business questions into logically and semantically correct SQL queries.
+An interactive AI-powered SQL advisor for business analysts. Beyond generating SQL, the product explains **why a particular SQL approach was chosen** and **how each part of the resulting query answers the business question**.
 
 ## Current status
 
@@ -31,7 +31,8 @@ The dimensions are **not sequential stages**. Logical operation order follows de
 
 ## Documentation
 
-- [Methodology v0.1](docs/methodology-v0.1.md) — decisions made so far, example cases, and unresolved questions.
+- [Product Definition v0.1](docs/product-definition-v0.1.md) — agreed product audience, required/optional inputs, explanation-first output, and live conversational behavior.
+- [Methodology v0.1](docs/methodology-v0.1.md) — analytical decision framework, examples, dependencies, and unresolved questions.
 
 ## Principles
 
@@ -43,4 +44,4 @@ The dimensions are **not sequential stages**. Logical operation order follows de
 
 ## Next planned work
 
-Specify **SQL Strategy & Generation**, distinguishing decisions necessary for correctness from implementation choices (for example, `EXISTS` versus `JOIN`, or CTE versus subquery).
+Detail one end-to-end **live advisory interaction** to verify that the user can challenge and understand the SQL decisions. Then continue specifying **SQL Strategy & Generation**, distinguishing semantic correctness from implementation preferences.
