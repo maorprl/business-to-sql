@@ -1,0 +1,18 @@
+PASS A01 LEFT JOIN vs scalar
+PASS A01 inner loses base
+PASS A12 UNION ALL fallback preserves subtotal identity
+PASS A14 ON vs prefilter
+PASS A14 WHERE loses base
+PASS A17 overall scalar comparison
+PASS A17 grouped window before output filter
+PASS A17 early filter alters population
+PASS A18 global rank includes ties
+PASS A18 per group row_number exactly one
+PASS A20 exact previous period uses key
+PASS A20 LAG is not exact previous period with gaps
+PASS A20 RANGE time vs ROWS
+PASS A21 safe single-block ratio equals two levels
+PASS A21 COUNT(*) violates zero-activity
+PASS A22 narrow output independent scalar equals deferred window
+PASS A22 same-grain conditional ratio preserves denominator
+17/17 PASS; SQLite 3.46.1
