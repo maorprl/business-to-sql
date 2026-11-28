@@ -47,6 +47,19 @@
 
 הסבר למשתמש: כל הערכים הנחוצים נמצאים באותה שורה, ולכן חישוב ישיר מספיק. אין צורך לשנות את רמת הפירוט.
 
+**השלמה ממוקדת לכלל R01 — חישובי שורה שימושיים (K018–K023).** ההבחנות מרחיבות את המימוש של P01; אם הערך המחושב משמש מפתח קיבוץ, התאמה או סינון, מפעילים גם את F2, F1 או F3 לפי העניין. אין תבנית חדשה.
+
+| הפניה | צורך אנליטי | בחירה והבחנה |
+|---|---|---|
+| F4-R01a | המרת טיפוסים וקליטת נתונים | CAST כאשר ההמרה תקפה והטיפוס נדרש. אם נתונים עלולים להיות לא תקינים, קובעים מדיניות כשל: תיקון, דחייה, סימון או NULL. ב-GoogleSQL SAFE_CAST מחזיר NULL על שגיאת המרה בזמן ריצה; המרה בלתי אפשרית מבחינה טיפוסית עדיין עשויה להיכשל. PARSE_DATE/PARSE_TIMESTAMP לפי פורמט מוגדר כאשר מדובר בטקסט תאריך. לא להחליף שגיאה באפס. שמור ערך מקור או דגל לכשל (מקור לא NULL ותוצאה NULL). ב-SQLite CAST של טקסט לא מספרי ל-INTEGER עלול להחזיר 0; אין לראות בו בדיקת תקינות. |
+| F4-R01b | ניקוי ואחידות טקסט | TRIM לרווחים/תווים בקצוות; LOWER/UPPER לשינוי רישיות; REPLACE להחלפה מילולית; CONCAT לחיבור. ניקוי רווחים פנימיים או תבנית מורכבת דורש פעולה מפורשת אחרת (למשל regex replace נתמך). אין להניח שכל שמות דומים מייצגים אותה ישות; התאמה עסקית לפי F1-R04. בדוק התנגשויות לאחר נרמול, NULL מול מחרוזת ריקה והתנהגות CONCAT/קולציה במנוע. |
+| F4-R01c | חילוץ חלק מטקסט | SUBSTR/SUBSTRING למיקום/אורך ידועים; SPLIT להפרדה על delimiter; REGEXP_EXTRACT לדפוס משתנה ומוגדר. הגדר מה קורה כשחלק חסר או יש כמה התאמות. ב-GoogleSQL SPLIT מחזיר מערך; שימוש באיבר דורש אינדקס מוגדר (SAFE_OFFSET אם חריגה אמורה להיות NULL). פריסת המערך לשורות היא פעולה אחרת, שאינה חלק מהשלמה זו. |
+| F4-R01d | הגדרת תקופה לניתוח | EXTRACT לרכיב (למשל חודש בשנה) כאשר זו הקטגוריה המבוקשת. DATE_TRUNC/TIMESTAMP_TRUNC או מקביליהם לייצוג תקופה שלמה לאורך שנים. EXTRACT(MONTH) לבדו מאחד ינואר משנים שונות; לקיבוץ חודשי לאורך זמן השתמש במפתח חודש הכולל שנה. הגדר תחילת שבוע/שנה עסקית לפי הצורך. |
+| F4-R01e | חישוב הפרש, ותק וגיל | הבחֵן בין זמן שחלף, מספר גבולות תקופה ומספר שנים מלאות. ב-GoogleSQL DATE_DIFF סופר גבולות ביחידה שנבחרה; DATE_DIFF(..., YEAR) אינו כשלעצמו גיל מלא. גיל מלא דורש התחשבות ביום השנה ובמדיניות תאריכים חריגים (למשל 29 בפברואר). השתמש בהפרש timestamps למשך זמן ביחידה מתאימה; INTERVAL והוספת חודשים/שנים הם פעולות לוח שנה, לא בהכרח מספר ימים קבוע. |
+| F4-R01f | תאריך ושעה לפי הקשר עסקי | DATE ליום קלנדרי; DATETIME לתאריך ושעה מקומיים ללא אזור זמן; TIMESTAMP ב-GoogleSQL לרגע מוחלט. לפני קיבוץ לפי יום מקומי, הפק את היום באזור הזמן העסקי (למשל DATE(ts, 'Asia/Jerusalem')). גבולות יום ב-timestamp נוצרים לפי אותו אזור, ולא בהכרח בהפרש של 24 שעות בשל שעון קיץ. הימנע מהסתמכות על אזור זמן ברירת מחדל כשהוא משנה תוצאה. סינון תקופה לפי F3-R01a. |
+
+דוגמאות ניגוד: המרת 'bad' אינה בהכרח 0; ניקוי שם לפני JOIN מחייב בדיקת ייחודיות; קיבוץ לפי ינואר בלבד שונה מקיבוץ לפי ינואר 2025; חציית 31 בדצמבר אינה שנה מלאה של ותק. מקורות: [GoogleSQL — Conversion](https://docs.cloud.google.com/bigquery/docs/reference/standard-sql/conversion_functions), [String functions](https://docs.cloud.google.com/bigquery/docs/reference/standard-sql/string_functions), [Date functions](https://docs.cloud.google.com/bigquery/docs/reference/standard-sql/date_functions), [Timestamp functions](https://docs.cloud.google.com/bigquery/docs/reference/standard-sql/timestamp_functions), [Data types](https://docs.cloud.google.com/bigquery/docs/reference/standard-sql/data-types), [PostgreSQL — Date/Time functions](https://www.postgresql.org/docs/current/functions-datetime.html). שמות פונקציות ופרטי התנהגות תלויים במנוע; הבחירה הלוגית נשארת משותפת.
+
 ### P02 — Group Aggregation
 
 | Rule | IF | THEN / REASON / Constraints |
