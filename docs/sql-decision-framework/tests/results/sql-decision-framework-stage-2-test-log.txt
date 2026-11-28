@@ -1,0 +1,218 @@
+SQLite 3.46.1
+
+## F1
+SQLite 3.46.1
+T01 PASS: P01 direct access — [(1,), (2,), (3,)]
+T02 PASS: P02 inner match — [(1, 10), (1, 11), (2, 12)]
+T03 PASS: P02 left preserve — [(1, 10), (1, 11), (2, 12), (3, None)]
+T04 PASS: P02 right preserve — [(1, 10), (1, 11), (2, 12), (None, 13)]
+T05 PASS: P02 full preserve — [(1, 10), (1, 11), (2, 12), (3, None), (None, 13)]
+T06 PASS: P02 scalar unique lookup — [(10, 'A'), (11, 'A'), (12, 'B'), (13, None)]
+T07 PASS: P02 scalar multiple rows: SQLite silently returns one (unsafe) — [(10,)]
+T08 PASS: P02 fan-out counterexample — [(4, 200)]
+T09 PASS: P02 preaggregate each child — [(2, 100)]
+T10 PASS: P03 preserve occurrences — [(1,), (1,), (2,), (3,), (None,), (1,), (1,), (2,), (4,), (None,)]
+T11 PASS: P03 unique projected keys — [(None,), (1,), (2,), (3,), (4,)]
+T12 PASS: P03 unique full rows not unique keys — [(None, 'U'), (1, 'A'), (2, 'B'), (2, 'Other'), (3, 'C'), (4, 'D')]
+T13 PASS: P04 EXISTS preserves A occurrences — [(1,), (1,), (2,)]
+T14 PASS: P04 IN positive equality selection — [(1,), (1,), (2,)]
+T15 PASS: P04 NOT EXISTS ordinary equality — [(3,), (None,)]
+T16 PASS: P04 NOT IN null trap — []
+T17 PASS: P04 NOT IN safe nonnull domain — [(3,)]
+T18 PASS: P04 INTERSECT distinct incl NULL — [(None,), (1,), (2,)]
+T19 PASS: P04 EXCEPT distinct incl NULL equality — [(3,)]
+T20 PASS: P04 inner join multiplies occurrences — [(1,), (1,), (1,), (1,), (2,)]
+T21 PASS: P04 left anti with reliable marker — [(3,), (None,)]
+T22 PASS: P04 null-safe matching changes membership — [(3,)]
+T23 PASS: P05 Cartesian — [(1, 'IL'), (1, 'DE'), (2, 'IL'), (2, 'DE'), (3, 'IL'), (3, 'DE')]
+T24 PASS: P05 unordered distinct pairs — [(1, 2), (1, 3), (2, 3)]
+T25 PASS: P05 equivalent cross and filter — [(1, 2), (1, 3), (2, 3)]
+T26 PASS: P06 explicit finite list — [(1,), (2,), (3,)]
+T27 PASS: P06 bounded recursive generation — [(1,), (2,), (3,)]
+T28 PASS: P06 empty range — []
+T29 PASS: P06 + P02 preserve dates — [(1, 10), (2, None), (3, 30)]
+T30 PASS: P02 self join different source roles — [(2, 1)]
+T31 PASS: P02 predicate ON retains all base — [(1, 11), (2, None), (3, None)]
+T32 PASS: P02 predicate WHERE removes unmatched base — [(1, 11)]
+32/32 PASS
+
+## F2
+SQLite 3.46.1
+T01 PASS: P01 projection preserves equal occurrences — [(10000,), (10000,), (16000,)]
+T02 PASS: P01 row calculation — [(1, 120000), (2, 120000), (3, 192000), (4, 168000), (5, 216000)]
+T03 PASS: P01 window keeps employee grain — [(4, 16000.0), (5, 16000.0), (1, 12000.0), (2, 12000.0), (3, 12000.0)]
+T04 PASS: P01 grouped join equivalent — [(1, 12000.0), (2, 12000.0), (3, 12000.0), (4, 16000.0), (5, 16000.0)]
+T05 PASS: P02 DISTINCT department — [('Sales',), ('Finance',)]
+T06 PASS: P02 GROUP BY equivalent for keys only — [('Finance',), ('Sales',)]
+T07 PASS: P02 DISTINCT all columns not distinct business key — [(1, 'A'), (1, 'B'), (2, 'C'), (None, 'U'), (None, 'V')]
+T08 PASS: P02 DISTINCT NULL values collapse — [(1,), (2,), (None,)]
+T09 PASS: P03 group summary — [('Finance', 32000), ('Sales', 36000)]
+T10 PASS: P03 scalar summary — [(68000,)]
+T11 PASS: P03 empty scalar result — [(0, None)]
+T12 PASS: P03 empty grouped result — []
+T13 PASS: P03 count distinct metric not row removal — [('Finance', 2, 2), ('Sales', 3, 2)]
+T14 PASS: unsafe SUM DISTINCT equal legitimate values — [(26000,)]
+T15 PASS: P04 representative total tie breaker — [(1, 12, 80), (2, 14, 20)]
+T16 PASS: P04 keep ties changes grain — [(1, 11), (1, 12), (2, 14)]
+T17 PASS: P04 max join may return ties — [(1, 11), (1, 12), (2, 14)]
+T18 PASS: P04 NOT EXISTS with strict total order equivalent — [(1, 12), (2, 14)]
+T19 PASS: P04 separate MAX fields do not identify a record — [(1, 2, 80), (2, 3, 50)]
+T20 PASS: P05 detail expansion — [(10, 1), (10, 2), (11, 3), (12, 4), (13, 5), (14, 6)]
+T21 PASS: P05 repeated coarse amounts not additive — [(320,)]
+T22 PASS: P05 actual detail amount additive — [(270,)]
+T23 PASS: D10 direct fanout wrong — [(100, 100)]
+T24 PASS: D10 aggregate both independently — [(10, 50, 50), (11, 70, 70), (12, 80, 80), (13, 50, 50), (14, 20, 20)]
+T25 PASS: D10 align daily to monthly — [(1, 30, 100), (2, 90, 200)]
+T26 PASS: D10 coarse budget broadcast not additive — [(400,)]
+T27 PASS: D10 monthly budget conserved before expansion — [(300,)]
+T28 PASS: D10 weighted frequency — [(16.0,)]
+T29 PASS: D10 unweighted frequency average wrong — [(15.0,)]
+T30 PASS: P03 multi-grain report with explicit level — [('Finance', 'dept', 32000), ('Sales', 'dept', 36000), (None, 'total', 68000)]
+T31 PASS: P02 projection of equal amounts loses genuine order occurrences — [(50,), (70,), (80,), (20,)]
+T32 PASS: P01 filtering changes count, not grain — [(11,), (12,)]
+32/32 PASS
+
+## F3
+PASS 01: row predicate
+PASS 02: NULL unknown excluded
+PASS 03: explicit NULL inclusion
+PASS 04: NULL equality counterexample
+PASS 05: logical grouping
+PASS 06: precedence counterexample
+PASS 07: group predicate
+PASS 08: row before group
+PASS 09: aggregate on group
+PASS 10: derived global comparator
+PASS 11: derived correlated comparator
+PASS 12: window result filter
+PASS 13: output filter after all-row benchmark
+PASS 14: premature filter counterexample
+PASS 15: existence preserves base
+PASS 16: absence
+PASS 17: NOT IN NULL counterexample
+PASS 18: all required values
+PASS 19: duplicates cannot prove completeness
+PASS 20: all required duplicate trap
+PASS 21: empty required set vacuous truth
+PASS 22: classification ordered branches
+PASS 23: overlap wrong priority
+PASS 24: conditional counts keep base
+PASS 25: conditional count ELSE 0 counterexample
+PASS 26: conditional sum NULL vs zero
+PASS 27: filter clause agrees with case count
+PASS 28: join ON preserves population
+PASS 29: join WHERE counterexample
+PASS 30: top N global total order
+PASS 31: top N per group exact
+PASS 32: top N with boundary ties
+PASS 33: top N distinct score levels
+PASS 34: OFFSET deterministic page
+PASS 35: NULL matching policy
+35/35 PASS — SQLite 3.46.1
+
+## F4
+PASS R01 row expression
+PASS R02 integer division counterexample
+PASS R02 zero denominator
+PASS R03 conditional value
+PASS R04 grouped sum
+PASS R05 count semantics
+PASS R06 empty population
+PASS R06 null not zero
+PASS R05 left join count
+PASS R07 distinct sum not event count
+PASS R08 weighted mean
+PASS R08 weighted median
+PASS R09 contextual average
+PASS R09 whole partition no order
+PASS R10 preserve context before filtering
+PASS R10 premature filter counterexample
+PASS R11 separate context
+PASS R12 rank ties
+PASS R13 lag next
+PASS R13 record vs period
+PASS R14 explicit rows cumulative
+PASS R14 default peers counterexample
+PASS R15 rolling observations
+PASS R15 rolling days
+PASS R16 last_value frame
+PASS R16 last_value default counterexample
+PASS R17 intermediate grain all customers
+PASS R17 different population counterexample
+PASS R18 average group sums
+PASS R18 aggregate then window
+PASS R19 share of total
+PASS R20 ratio of sums
+PASS R20 unweighted group average counterexample
+PASS R21 denominator population
+PASS R21 filtered denominator counterexample
+PASS R22 conditional count
+36/36 checks PASS; SQLite 3.46.1
+
+## F5
+PASS 01 direct aggregation
+PASS 02 direct row filter
+PASS 03 independent scalar
+PASS 04 independent scalar empty
+PASS 05 correlated aggregate
+PASS 06 correlated exists
+PASS 07 correlated not exists
+PASS 08 scalar multiple rows counterexample SQLite silently picks one
+PASS 09 scalar cardinality diagnostic
+PASS 10 derived table aggregate
+PASS 11 CTE equivalent
+PASS 12 nested aggregate same block invalid
+PASS 13 all customers average by country
+PASS 14 omission of zero customers counterexample
+PASS 15 window after aggregate same block
+PASS 16 window filter CTE
+PASS 17 window filter derived
+PASS 18 window in WHERE invalid
+PASS 19 early filter changes context counterexample
+PASS 20 late filter preserves context
+PASS 21 parallel preaggregation
+PASS 22 direct join fanout counterexample
+PASS 23 reusable CTE two logical consumers
+PASS 24 dependent CTE chain
+PASS 25 correlated versus join aggregate
+PASS 26 derived column reused in outer block
+PASS 27 filter aggregate HAVING no extra block
+PASS 28 independent parallel scalar aggregates single block
+PASS 29 bounded recursive generation (limited scope)
+PASS 30 outer filter after limit is distinct from early filter
+PASS 31 early filter before limit counterexample
+PASS 32 window avoids correlation for same population
+32/32 PASS | SQLite 3.46.1
+
+## F6
+PASS 01 explicit projection
+PASS 02 projection preserves duplicate values
+PASS 03 counterexample distinct changes population
+PASS 04 alias and column order
+PASS 05 computed value projection
+PASS 06 pivot sum
+PASS 07 pivot count events not non-null values
+PASS 08 pivot count nonnull measures
+PASS 09 counterexample MAX discards repeated sales
+PASS 10 explicitly requested zero
+PASS 11 pivot missing vs unknown diagnostics
+PASS 12 counterexample extra grouping key
+PASS 13 unpivot keeps nulls and keys
+PASS 14 unpivot explicit null exclusion
+PASS 15 unpivot duplicate projected rows retained
+PASS 16 counterexample UNION loses occurrences
+PASS 17 intermediate unpivot then aggregate
+PASS 18 unpivot cannot recover original transactions
+PASS 19 round numeric
+PASS 20 format text
+PASS 21 counterexample formatting null as zero
+PASS 22 preserve null while formatting
+PASS 23 order numeric with tie and null rule
+PASS 24 counterexample lexicographic sort
+PASS 25 order by alias
+PASS 26 final ordering after union
+PASS 27 select subset then display order
+PASS 28 sorting does not filter
+PASS 29 counterexample early rounding
+PASS 30 retain key in intermediate
+30/30 PASS — SQLite 3.46.1

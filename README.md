@@ -1,5 +1,7 @@
 # Business to SQL
 
+> **Current methodology checkpoint (2026-11-28):** See the [SQL Decision Framework documentation](docs/sql-decision-framework/README.md). Integration (Stage 4 of the framework development roadmap) is under completeness review; independent validation has not started. The product development plan below is retained as historical context and is not the current methodology status.
+
 An interactive AI-powered SQL advisor for business analysts. Beyond generating SQL, the product explains **why a particular SQL approach was chosen** and **how each part of the resulting query answers the business question**.
 
 ## Current status

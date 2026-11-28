@@ -1,0 +1,14 @@
+SQLite 3.46.1
+E01: PASS | expected=[(1, 3, 2), (3, 1, 1)] | actual=[(1, 3, 2), (3, 1, 1)]
+E02: PASS | expected=[(2,), (4,)] | actual=[(2,), (4,)]
+E03: PASS | expected=[(10, 2, 100), (11, 1, 0), (12, 0, 25), (13, 0, 0), (14, 0, 0)] | actual=[(10, 2, 100), (11, 1, 0), (12, 0, 25), (13, 0, 0), (14, 0, 0)]
+E04: PASS | expected=[(4, 'Finance', 30, 20.0)] | actual=[(4, 'Finance', 30, 20.0)]
+E05: PASS | expected=[('IL', 1.5), ('US', 0.5)] | actual=[('IL', 1.5), ('US', 0.5)]
+E06: PASS | expected=[('A', 200, 150), ('B', 200, None), ('C', None, 0)] | actual=[('A', 200, 150), ('B', 200, None), ('C', None, 0)]
+N01 early global filtering: PASS | expected=[(1, 2), (3, 1)] | actual=[(1, 2), (3, 1)]
+N02 NOT IN with NULL: PASS | expected=[] | actual=[]
+N03 fan-out: PASS | expected=[(4, 200)] | actual=[(4, 200)]
+N04 filter before window: PASS | expected=[(2,), (4,)] | actual=[(2,), (4,)]
+N05 wrong COUNT after LEFT JOIN: PASS | expected=[(1, 3), (2, 1), (3, 1), (4, 1)] | actual=[(1, 3), (2, 1), (3, 1), (4, 1)]
+N06 wrong pivot aggregate: PASS | expected=[('A', 100), ('B', 200), ('C', None)] | actual=[('A', 100), ('B', 200), ('C', None)]
+6 solution checks and 6 counterexample checks passed. Counterexamples pass when the known incorrect result is reproduced.
