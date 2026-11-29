@@ -2,9 +2,9 @@
 
 | מזהה | משימה | סטטוס | תלות ישירה |
 | --- | --- | --- | --- |
-| DEV-01 | הקמת תשתית הפרויקט | הושלם ב־30.11.2026 | — |
-| DEV-02 | Data Model ו־Zod Schemas | ממתין לאישור התחלה | DEV-01 |
-| DEV-03 | Knowledge Index & Retrieval | טרם החל | DEV-02 |
+| DEV-01 | הקמת תשתית הפרויקט | אושר ומוזג ל־main ב־30.11.2026 | — |
+| DEV-02 | Data Model ו־Zod Schemas | מומש, ממתין לביקורת | DEV-01 |
+| DEV-03 | Knowledge Index & Retrieval | ממתין לאישור התחלה | DEV-02 |
 | DEV-04 | OpenRouter Integration | טרם החל | DEV-03 |
 | DEV-05 | Workflow Controller | טרם החל | DEV-04 |
 | DEV-06 | State Management | טרם החל | DEV-05 |
@@ -35,3 +35,7 @@ npm run build
 `src/app` מכילה את נתיבי App Router. תיקיות `src/ai`, `src/knowledge`, `src/workflow`, `src/state`, `src/validation`, `src/schemas` ו־`src/components` מוכנות למודולים. בדיקות Vitest נמצאות ב־`tests` ונתוני בדיקה עתידיים ב־`tests/fixtures`.
 
 תלויות AI SDK ו־Zod מותקנות. שילוב מתאם OpenRouter, אימות המודלים החינמיים ואכיפת האיסור על מעבר למודלים בתשלום שייכים ל־DEV-04. המשתנה `OPENROUTER_API_KEY` ב־`.env.example` מיועד לשימוש בצד השרת.
+
+## DEV-02 — חוזי נתונים
+
+הוגדרו עשרת חוזי Zod, מיפוי 17 סעיפי הניתוח, תיאורי המחשה וגרסאות מצב. build, בדיקת טיפוסים ו־lint עברו. Vitest דיווח על 56 בדיקות שעברו בשני קבצים. [חוזי הנתונים v0.1](data-model-v0.1.md)
