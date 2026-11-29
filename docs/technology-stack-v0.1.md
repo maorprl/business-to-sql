@@ -12,6 +12,7 @@ This document complements [Technical Architecture v0.1](technical-architecture-v
 | Layer | Technology | Purpose |
 |---|---|---|
 | Frontend | React + Next.js | Chat and analysis inspection panel |
+| Visualization | React + SVG; React Flow if needed | Structured, interactive SQL explanations; no image generation |
 | Backend | Next.js + TypeScript | Server-side workflow controller and API |
 | AI integration | Vercel AI SDK with OpenRouter-compatible adapter | Provider abstraction and model calls |
 | AI gateway | OpenRouter | Access to free models only |
@@ -41,6 +42,10 @@ This document complements [Technical Architecture v0.1](technical-architecture-v
 ## 4. Cost and implementation constraints
 
 Target zero incremental service charges for the initial prototype, subject to current free-tier eligibility and quotas. This is a target, not a guarantee. Avoid unnecessary model calls, unbounded retries, vector infrastructure and a full deterministic rule engine. Vercel Hobby is intended for personal/noncommercial use; reassess hosting terms before commercial deployment. Supabase is not required for the first implementation unless persistent storage becomes necessary.
+
+## 4.1. Visualization constraint
+
+Visual SQL Explanation is mandatory for the prototype. Render validated structured specifications in React/SVG, with React Flow only if graph complexity warrants it. Avoid a dedicated AI request by default; derive visual descriptions from the same solution output. No paid visualization or image-generation service. See [implementation specification](implementation-specification-v0.1.md).
 
 ## 5. Next step — Implementation Specification
 

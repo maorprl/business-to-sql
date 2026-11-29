@@ -13,6 +13,7 @@ Build an independent, interactive AI SQL advisor covering the full analytical wo
 - Follow-up questions, clarification only when materially necessary, changes to requirements, structured analysis state alongside conversation history.
 - BigQuery as the initial SQL dialect; the fdb schema as the initial test environment, without hardcoding the product to fdb.
 - Chat plus an inspection panel for expected result, unit of analysis, sources, conditions, calculations, decisions/components and validation; exact layout remains open.
+- **Visual SQL Explanation (mandatory):** query-specific solution flow, before/after data transformations, source relationships/cardinality, calculation/CTE dependencies, fan-out, window partitions/ranking and SQL annotations as applicable. Render relevant visuals alongside textual explanations; synthetic examples must be labeled, unknown relationships remain unknown, and no unexecuted result may be presented as actual data.
 - Structured retrieval from GitHub methodology documents; hybrid AI/code workflow; JSON intermediate outputs; basic programmatic checks and evaluation logging.
 
 ## Out of scope
@@ -29,7 +30,7 @@ Direct database connections and in-app SQL execution; multi-dialect support; use
 The full available methodology remains accessible; this is a test progression, not a restriction on the knowledge base. Existing unresolved methodology gaps remain explicit.
 
 ## Acceptance objectives
-Correct interpretation; consistent methodology application; justified SQL component selection; business-correct SQL; faithful explanation; correct follow-up state transitions; traceability of errors to a stage. Quantitative thresholds and independent evaluation corpus remain to be defined. No claims of execution or verified schema when not performed.
+Correct interpretation; consistent methodology application; justified SQL component selection; business-correct SQL; faithful textual and visual explanation consistent with the same solution revision; correct follow-up state transitions; traceability of errors to a stage. Quantitative thresholds and independent evaluation corpus remain to be defined. No claims of execution or verified schema when not performed.
 
 ## References and next step
 [Product definition](product-definition-v0.1.md), [Technical architecture v0.1](technical-architecture-v0.1.md), [Active methodology](sql-decision-framework/README.md), [case study 01](product-research/case-studies/01/learning-session.html).
