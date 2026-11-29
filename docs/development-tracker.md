@@ -1,0 +1,37 @@
+# Business to SQL — מעקב פיתוח
+
+| מזהה | משימה | סטטוס | תלות ישירה |
+| --- | --- | --- | --- |
+| DEV-01 | הקמת תשתית הפרויקט | הושלם ב־30.11.2026 | — |
+| DEV-02 | Data Model ו־Zod Schemas | ממתין לאישור התחלה | DEV-01 |
+| DEV-03 | Knowledge Index & Retrieval | טרם החל | DEV-02 |
+| DEV-04 | OpenRouter Integration | טרם החל | DEV-03 |
+| DEV-05 | Workflow Controller | טרם החל | DEV-04 |
+| DEV-06 | State Management | טרם החל | DEV-05 |
+| DEV-07 | Chat UI & Analysis Panel | טרם החל | DEV-06 |
+| DEV-08 | Integration & Evaluation Tests | טרם החל | DEV-07 |
+| DEV-09 | Deployment | טרם החל | DEV-08 |
+
+סדר העבודה מבוסס על היקף האב־טיפוס, הארכיטקטורה ומפרט הטכנולוגיות. [היקף האב־טיפוס](prototype-scope-v0.1.md) · [ארכיטקטורה](technical-architecture-v0.1.md) · [טכנולוגיות](technology-stack-v0.1.md)
+
+## DEV-01 — עבודה מקומית
+
+נדרש Node.js 22.12 ומעלה בסדרת 22, או 24 ומעלה ו־npm. התקנה לפי קובץ הנעילה והרצת שרת הפיתוח:
+
+```sh
+npm ci
+npm run dev
+```
+
+פתחו `http://localhost:3000` לדף הפתיחה. ההרצה בשלב זה אינה דורשת קובץ סביבה או מפתח API.
+
+```sh
+npm run lint
+npm run typecheck
+npm test
+npm run build
+```
+
+`src/app` מכילה את נתיבי App Router. תיקיות `src/ai`, `src/knowledge`, `src/workflow`, `src/state`, `src/validation`, `src/schemas` ו־`src/components` מוכנות למודולים. בדיקות Vitest נמצאות ב־`tests` ונתוני בדיקה עתידיים ב־`tests/fixtures`.
+
+תלויות AI SDK ו־Zod מותקנות. שילוב מתאם OpenRouter, אימות המודלים החינמיים ואכיפת האיסור על מעבר למודלים בתשלום שייכים ל־DEV-04. המשתנה `OPENROUTER_API_KEY` ב־`.env.example` מיועד לשימוש בצד השרת.
