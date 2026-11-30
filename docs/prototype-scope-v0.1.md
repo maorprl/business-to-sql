@@ -35,3 +35,7 @@ Correct interpretation; consistent methodology application; justified SQL compon
 ## References and next step
 [Product definition](product-definition-v0.1.md), [Technical architecture v0.1](technical-architecture-v0.1.md), [Active methodology](sql-decision-framework/README.md), [case study 01](product-research/case-studies/01/learning-session.html).
 Next: choose technology stack and define implementation contracts, then implement and test. Methodology integration review remains open; product experiments do not constitute independent methodology validation.
+
+## Scope update — 2026-11-30
+
+Hebrew-only personal Alpha: Hebrew UI and explanations, RTL layout, LTR SQL and identifiers. A usable conversational product interface is an acceptance requirement, not merely a developer form. Schema entry must not require JSON. Add BigQuery metadata-only connection and schema import, with an optional selected source retained during the conversation; retain manual schema input and no-schema mode. This explicitly supersedes the earlier exclusion of direct database connections only for metadata discovery. No query execution or data-row retrieval in the prototype; Dry Run is deferred. Use free-only AI and no additional paid service. See [UX/UI specification](ux-ui-specification-v0.1.md). UX-01 precedes further state/UI implementation; DEV-05 live JOIN acceptance remains a separate gate until verified.
