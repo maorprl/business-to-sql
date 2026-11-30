@@ -344,26 +344,25 @@ describe("local workflow endpoint with the real adapter and mocked HTTP", () => 
     expect(completed.result.measurements).toHaveLength(4);
     expect((await POST(routeRequest(input))).status).toBe(409);
   });
-  it("protects the Preview API and resumes an encrypted checkpoint on a fresh instance", async () => {
+  it("restricts the Preview API to its Vercel host and resumes an encrypted checkpoint on a fresh instance", async () => {
     const { fetch } = mockedRouter(1_000_000, 3);
     vi.stubEnv("NODE_ENV", "production");
     vi.stubEnv("VERCEL_ENV", "preview");
     vi.stubEnv("ALPHA_ENABLED", "1");
-    vi.stubEnv("ALPHA_PASSWORD", "synthetic-authorization-test-only");
+    vi.stubEnv("VERCEL_URL", "example.vercel.app");
     vi.stubEnv("ALPHA_CHECKPOINT_KEY", "a1".repeat(32));
     vi.stubEnv("VERCEL_GIT_COMMIT_SHA", commit);
     const origin = "https://example.vercel.app";
-    const authorization = "Basic " + Buffer.from("alpha:synthetic-authorization-test-only").toString("base64");
     function preview(payload: unknown, overrides?: Record<string, string>) {
       return new Request(origin + "/api/workflow-test", { method: "POST",
-        headers: { authorization, origin, host: "example.vercel.app", "content-type": "application/json", ...overrides },
+        headers: { origin, host: "example.vercel.app", "content-type": "application/json", ...overrides },
         body: JSON.stringify(payload),
       });
     }
     async function read(response: Response) {
       return (await response.text()).trim().split("\n").map((line) => JSON.parse(line) as WorkflowEvent);
     }
-    expect((await POST(preview(defaultCase.request, { authorization: "" }))).status).toBe(401);
+    expect((await POST(preview(defaultCase.request, { host: "custom.example" }))).status).toBe(404);
     expect((await POST(preview(defaultCase.request, { origin: "https://elsewhere.example" }))).status).toBe(403);
     expect(fetch).not.toHaveBeenCalled();
     const failed = await read(await POST(preview(defaultCase.request)));
