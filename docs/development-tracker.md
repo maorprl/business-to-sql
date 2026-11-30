@@ -4,9 +4,9 @@
 | --- | --- | --- | --- |
 | DEV-01 | הקמת תשתית הפרויקט | אושר ומוזג ל־main ב־30.11.2026 | — |
 | DEV-02 | Data Model ו־Zod Schemas | אושר ומוזג ל־main | DEV-01 |
-| DEV-03 | Knowledge Index & Retrieval | מומש, ממתין לביקורת | DEV-02 |
-| DEV-04 | OpenRouter Integration | ממתין לאישור התחלה | DEV-03 |
-| DEV-05 | Workflow Controller | טרם החל | DEV-04 |
+| DEV-03 | Knowledge Index & Retrieval | אושר ומוזג ל־main | DEV-02 |
+| DEV-04 | OpenRouter Integration | מומש, ממתין לביקורת | DEV-03 |
+| DEV-05 | Workflow Controller | ממתין לאישור התחלה | DEV-04 |
 | DEV-06 | State Management | טרם החל | DEV-05 |
 | DEV-07 | Chat UI & Analysis Panel | טרם החל | DEV-06 |
 | DEV-08 | Integration & Evaluation Tests | טרם החל | DEV-07 |
@@ -43,3 +43,7 @@ npm run build
 ## DEV-03 — אינדקס ואחזור ידע
 
 נוצר אינדקס של 242 רשומות מתוך 13 מסמכי מקור פעילים. מזהי הסכימות נגזרים מהאינדקס. האחזור תומך בשלבים, במזהים, במשפחות, בסעיפי הניתוח ובקישורי תלות מתועדים. [אחזור ידע v0.1](knowledge-retrieval-v0.1.md)
+
+## DEV-04 — חיבור OpenRouter
+
+נוספו מתאם שרת ובדיקה מקומית במודל חינמי שנבדק מול הקטלוג לפני השליחה. בדיקה חיה במצב מובנה עברה עם עלות מדווחת אפס. [חיבור OpenRouter v0.1](ai-integration-v0.1.md)
