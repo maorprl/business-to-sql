@@ -1,0 +1,228 @@
+{
+  "question": {
+    "question": "Using the supplied orders table, list the order_id of orders placed on or after January 1, 2026. Return one row per qualifying order, with no ordering requirement.",
+    "dataSchema": {
+      "relationships": [],
+      "evidence": "Synthetic schema supplied for DEV-05",
+      "origin": "supplied",
+      "id": "orders-schema",
+      "tables": [
+        {
+          "name": "orders",
+          "keys": [
+            {
+              "evidence": "Synthetic schema declares order_id as primary key",
+              "columns": [
+                "order_id"
+              ],
+              "kind": "primary"
+            }
+          ],
+          "columns": [
+            {
+              "name": "order_id",
+              "nullable": false,
+              "type": "INT64",
+              "id": "order_id"
+            },
+            {
+              "name": "order_date",
+              "nullable": false,
+              "type": "DATE",
+              "id": "order_date"
+            }
+          ],
+          "id": "orders"
+        }
+      ]
+    },
+    "modelId": "particle-ai/particle-1:free"
+  },
+  "events": [
+    {
+      "type": "progress",
+      "phase": "analysis"
+    },
+    {
+      "type": "measurement",
+      "measurement": {
+        "stage": "analysis",
+        "knowledgeBytes": 40066,
+        "contextBytes": 59149,
+        "outputBudget": 5400,
+        "knowledgeEntries": 17,
+        "metrics": {
+          "modelId": "particle-ai/particle-1:free",
+          "generationCalls": 1,
+          "durationMs": 4255,
+          "responseModelId": "particle-ai/particle-1:free",
+          "inputTokens": 14308,
+          "outputTokens": 915,
+          "totalTokens": 15223,
+          "reasoningTokens": 0,
+          "reportedCost": 0
+        }
+      }
+    },
+    {
+      "type": "error",
+      "phase": "analysis",
+      "code": "invalid_output",
+      "message": "התוצר לא עבר אימות מבנה או עקיבות.",
+      "details": [
+        "analysis.sections.1.3.0.assessment.value: custom"
+      ]
+    }
+  ],
+  "unvalidatedModelAnalysis": {
+    "clarification": "",
+    "coverage": {
+      "1.1": {
+        "status": "findings",
+        "reason": "Single output column identified from the question and schema."
+      },
+      "1.2": {
+        "status": "findings",
+        "reason": "Output grain stated as one row per qualifying order."
+      },
+      "1.3": {
+        "status": "findings",
+        "reason": "Question explicitly states no ordering requirement."
+      },
+      "2.1": {
+        "status": "findings",
+        "reason": "Single supplied source table with its needed data."
+      },
+      "2.2": {
+        "status": "findings",
+        "reason": "Source grain confirmed by primary key on order_id."
+      },
+      "2.3": {
+        "status": "not-applicable",
+        "reason": "Only one source; no join or relationship."
+      },
+      "2.4": {
+        "status": "not-applicable",
+        "reason": "No combination of sources required."
+      },
+      "2.5": {
+        "status": "findings",
+        "reason": "Output population exists in the orders table."
+      },
+      "3.1": {
+        "status": "findings",
+        "reason": "Date threshold filtering condition identified."
+      },
+      "3.2": {
+        "status": "findings",
+        "reason": "Condition checked at order row level."
+      },
+      "3.3": {
+        "status": "findings",
+        "reason": "Condition applies to output population."
+      },
+      "3.4": {
+        "status": "not-applicable",
+        "reason": "Only one condition; no logical combination."
+      },
+      "4.1": {
+        "status": "findings",
+        "reason": "No computed value required beyond the existing column."
+      },
+      "4.2": {
+        "status": "not-applicable",
+        "reason": "No aggregated or computed population."
+      },
+      "4.3": {
+        "status": "not-applicable",
+        "reason": "No inter-row dependency."
+      },
+      "4.4": {
+        "status": "not-applicable",
+        "reason": "No calculation dependencies."
+      },
+      "4.5": {
+        "status": "not-applicable",
+        "reason": "No metric, rounding or null rule required."
+      }
+    },
+    "known": [
+      {
+        "section": "1.1",
+        "id": "out-order-id",
+        "valueJson": "{\"name\":\"order_id\",\"kind\":\"existing\"}"
+      },
+      {
+        "section": "1.2",
+        "id": "rows-per-order",
+        "valueJson": "{\"grain\":\"one row per qualifying order\"}"
+      },
+      {
+        "section": "1.3",
+        "id": "no-ordering",
+        "valueJson": "{}"
+      },
+      {
+        "section": "2.1",
+        "id": "src-orders",
+        "valueJson": "{\"name\":\"orders\",\"role\":\"source\",\"requiredData\":[\"order_id\",\"order_date\"]}"
+      },
+      {
+        "section": "2.5",
+        "id": "pop-existing",
+        "valueJson": "{\"population\":\"qualifying orders\",\"availability\":\"existing\",\"sourceIds\":[\"src-orders\"]}"
+      },
+      {
+        "section": "3.1",
+        "id": "cond-date",
+        "valueJson": "{\"condition\":\"order_date >= 2026-01-01\",\"purpose\":\"filtering\",\"kind\":\"predicate\"}"
+      },
+      {
+        "section": "3.2",
+        "id": "level-order",
+        "valueJson": "{\"conditionId\":\"cond-date\",\"level\":\"order\",\"calculationIds\":[]}"
+      },
+      {
+        "section": "3.3",
+        "id": "appl-pop",
+        "valueJson": "{\"conditionId\":\"cond-date\",\"scope\":\"output-population\",\"appliesTo\":\"orders in the output\"}"
+      },
+      {
+        "section": "4.1",
+        "id": "calc-none",
+        "valueJson": "{\"calculation\":\"none\",\"level\":\"row\",\"requiredBy\":[\"out-order-id\"]}"
+      }
+    ],
+    "schemaKnown": [
+      {
+        "section": "2.1",
+        "id": "tbl-orders",
+        "valueJson": "{\"name\":\"orders\",\"role\":\"source\",\"requiredData\":[\"order_id\",\"order_date\"],\"tableId\":\"orders\"}",
+        "tableId": "orders",
+        "relationshipId": ""
+      },
+      {
+        "section": "2.2",
+        "id": "grain-orders-key",
+        "valueJson": "{\"sourceId\":\"src-orders\",\"grain\":\"one row per order\",\"uniquenessOrMultiplicity\":\"order_id is primary key, unique per row\"}",
+        "tableId": "orders",
+        "relationshipId": ""
+      }
+    ],
+    "derived": [
+      {
+        "section": "1.2",
+        "id": "der-out-pop",
+        "valueJson": "{\"grain\":\"one row per qualifying order\"}",
+        "basedOn": [
+          "rows-per-order",
+          "cond-date"
+        ],
+        "basis": "known",
+        "reason": "Population limited to orders meeting the date condition."
+      }
+    ],
+    "assumptions": [],
+    "missing": []
+  }
+}

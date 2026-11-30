@@ -7,17 +7,24 @@ import type { GenerationMetrics } from "./openrouter-contracts";
 import { fromProviderStatus, OpenRouterError } from "./openrouter-errors";
 
 const maxPrice = { prompt: 0, completion: 0, request: 0, image: 0, audio: 0 };
-type GenerationRequest = { modelId: string; message: string; signal?: AbortSignal };
+type GenerationRequest = {
+  modelId: string;
+  message: string;
+  signal?: AbortSignal;
+  budget?: { maxOutputTokens: number; contextBytes: number; reasoningTokens?: number };
+  onMetrics?: (metrics: GenerationMetrics) => void;
+};
 type CallOptions = Pick<Parameters<typeof generateText>[0], "model" | "abortSignal" | "maxRetries" | "maxOutputTokens"> & { prompt: string };
 
 function recordUsage(metrics: GenerationMetrics, usage?: LanguageModelUsage) {
   metrics.inputTokens = usage?.inputTokens;
   metrics.outputTokens = usage?.outputTokens;
   metrics.totalTokens = usage?.totalTokens;
+  metrics.reasoningTokens = usage?.outputTokenDetails.reasoningTokens;
 }
 
 async function runGeneration<T>(
-  { modelId, message, signal }: GenerationRequest,
+  { modelId, message, signal, budget, onMetrics }: GenerationRequest,
   structured: boolean,
   generate: (options: CallOptions, metrics: GenerationMetrics) => Promise<T>,
 ) {
@@ -31,6 +38,11 @@ async function runGeneration<T>(
     const catalog = await fetchCatalog(key, abortSignal);
     const model = requireFreeModel(catalog, modelId);
     if (structured && !model.structuredOutput) throw new OpenRouterError("structured_unsupported");
+    if (budget && (!Number.isSafeInteger(budget.maxOutputTokens) || budget.maxOutputTokens < 1 ||
+      budget.maxOutputTokens > 8192 || !Number.isSafeInteger(budget.contextBytes) || budget.contextBytes < 0 || !model.contextLength ||
+      Math.max(budget.contextBytes, Buffer.byteLength(message, "utf8")) + budget.maxOutputTokens + 1024 > model.contextLength)) {
+      throw new OpenRouterError("context_limit");
+    }
 
     const openrouter = createOpenRouter({
       apiKey: key,
@@ -46,11 +58,16 @@ async function runGeneration<T>(
     const value = await generate({
       model: openrouter.chat(model.id, {
         provider: { allow_fallbacks: false, require_parameters: structured, max_price: maxPrice },
+        ...(model.reasoning && budget?.reasoningTokens !== undefined
+          ? { reasoning: budget.reasoningTokens === 0
+            ? { enabled: false, effort: "none", exclude: true }
+            : { max_tokens: budget.reasoningTokens, exclude: true } }
+          : {}),
       }),
       prompt: message,
       abortSignal,
       maxRetries: 0,
-      maxOutputTokens: 512,
+      maxOutputTokens: budget?.maxOutputTokens ?? 512,
     }, metrics);
 
     return { value, metrics };
@@ -62,6 +79,9 @@ async function runGeneration<T>(
     }
     const safeError = error instanceof OpenRouterError ? error
       : abortSignal.aborted ? new OpenRouterError("timed_out")
+      : (NoObjectGeneratedError.isInstance(error) && error.finishReason === "length") ||
+          (invalidOutput && budget && (metrics.outputTokens ?? 0) >= budget.maxOutputTokens)
+        ? new OpenRouterError("output_limit")
       : invalidOutput ? new OpenRouterError("invalid_output")
       : fromProviderStatus(APICallError.isInstance(error) ? error.statusCode : undefined);
     status = safeError.code;
@@ -69,6 +89,7 @@ async function runGeneration<T>(
   } finally {
     metrics.durationMs = Math.round(performance.now() - started);
     console.info("[openrouter]", { ...metrics, status });
+    onMetrics?.({ ...metrics });
   }
 }
 
