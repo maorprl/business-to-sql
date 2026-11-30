@@ -41,3 +41,9 @@ Vitest unit/integration tests for schema contracts, retrieval coverage and refer
 - DEV-08: integration and evaluation tests including visual correctness.
 - DEV-09: deployment and hands-on experimentation.
 DEV-01 may continue unchanged; visualization is mandatory from the data-model stage onward. Do not mark tasks complete without evidence. This document records the initial implementation direction; detailed contracts and quantitative acceptance thresholds remain to be defined.
+
+## 9. Implementation scope update — 2026-11-30
+
+UX-01: define and review [UX/UI specification](ux-ui-specification-v0.1.md) before DEV-06/DEV-07 implementation. Hebrew-only UI and explanations; RTL layout with LTR SQL and identifiers. Replace developer form with conversational product interface, progressive disclosure of internal analysis, and friendly schema selection/import. Retain existing validated workflow and visual requirements.
+
+DATA-01: BigQuery metadata-only schema import is an added prototype deliverable. Define its detailed contract before implementation, including server-side least-privilege credentials, project/dataset selection, explicit source provenance and refresh, table/column types and descriptions, declared keys and relationships only, and conversion to the existing DataSchema contract. Never send credentials to the browser or model; send only relevant selected metadata to the model. Do not infer cardinality from field names. No query execution, row retrieval or Dry Run at this stage. Prefer personal, free-tier-compatible operation; verify provider limits before enabling. Exact authentication and persistence design remains open. Schedule DATA-01 after UX-01 and coordinate with DEV-06/DEV-07. No change to methodology or existing data contracts without separate review.
