@@ -1,3 +1,4 @@
+import { alphaAuthorized, alphaChallenge, alphaEnabled } from "../../../ai/alpha-access";
 import { allowsLocalTest } from "../../../ai/local-test-access";
 import { generateFreeStructured, generateFreeText } from "../../../ai/openrouter";
 import { listFreeModels } from "../../../ai/openrouter-catalog";
@@ -17,7 +18,8 @@ function failure(error: unknown) {
 }
 
 export async function GET(request: Request) {
-  if (!allowsLocalTest(request.headers)) return new Response(null, { status: 404, headers: noStore });
+  if (alphaEnabled() && !alphaAuthorized(request.headers)) return alphaChallenge();
+  if (!alphaEnabled() && !allowsLocalTest(request.headers)) return new Response(null, { status: 404, headers: noStore });
   try {
     return json({ models: await listFreeModels(request.signal) });
   } catch (error) {

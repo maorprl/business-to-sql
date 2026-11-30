@@ -1,3 +1,5 @@
+import { alphaAuthorized, alphaChallenge, alphaEnabled, alphaSameOrigin } from "../../../ai/alpha-access";
+import { checkpointKeyConfigured, openCheckpoint, sealCheckpoint } from "../../../workflow/alpha-checkpoint";
 import { z } from "zod";
 import { randomUUID } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
@@ -9,8 +11,9 @@ import { workflowRequestSchema } from "../../../workflow/drafts";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+export const maxDuration = 160;
 
-const workflowPost = workflowRequestSchema.extend({ resumeToken: z.uuid().optional() });
+const workflowPost = workflowRequestSchema.extend({ resumeToken: z.string().min(1).max(1_333_400).optional() });
 const noStore = { "Cache-Control": "no-store" };
 type SavedCheckpoint = { input: WorkflowRequest; checkpoint: WorkflowCheckpoint; expires: number; busy: boolean };
 const localProcess = globalThis as typeof globalThis & { businessToSqlCheckpoints?: Map<string, SavedCheckpoint> };
@@ -18,7 +21,11 @@ const checkpoints = localProcess.businessToSqlCheckpoints ??= new Map<string, Sa
 const lifetime = 30 * 60 * 1000;
 
 export async function POST(request: Request) {
-  if (!allowsLocalTest(request.headers, true)) return new Response(null, { status: 404, headers: noStore });
+  const alpha = alphaEnabled();
+  if (alpha && !alphaAuthorized(request.headers)) return alphaChallenge();
+  if (alpha && !alphaSameOrigin(request)) return new Response(null, { status: 403, headers: noStore });
+  if (alpha && !checkpointKeyConfigured()) return Response.json({ error: "תצורת ה־Alpha חסרה." }, { status: 503, headers: noStore });
+  if (!alpha && !allowsLocalTest(request.headers, true)) return new Response(null, { status: 404, headers: noStore });
   const contentType = request.headers.get("content-type")?.split(";")[0].trim();
   const input = contentType === "application/json"
     ? workflowPost.safeParse(await request.json().catch(() => undefined))
@@ -29,20 +36,26 @@ export async function POST(request: Request) {
 
   const { resumeToken, ...workflowInput } = input.data;
   for (const [token, saved] of checkpoints) if (saved.expires <= Date.now() && !saved.busy) checkpoints.delete(token);
-  const resumed = resumeToken ? checkpoints.get(resumeToken) : undefined;
-  if (resumeToken && (!resumed || resumed.busy || !isDeepStrictEqual(workflowInput, resumed.input))) {
+  const resumed = !alpha && resumeToken ? checkpoints.get(resumeToken) : undefined;
+  const portable = alpha && resumeToken ? openCheckpoint(workflowInput, resumeToken) : undefined;
+  if (resumeToken && !portable && (!resumed || resumed.busy || !isDeepStrictEqual(workflowInput, resumed.input))) {
     return Response.json({ error: "נקודת ההמשך אינה זמינה או שהשאלה, המודל או הסכימה השתנו." }, { status: 409, headers: noStore });
   }
   if (resumed) resumed.busy = true;
-  let activeToken = resumeToken;
+  let activeToken = alpha ? undefined : resumeToken;
 
   const encoder = new TextEncoder();
   const abort = new AbortController();
-  const signal = AbortSignal.any([request.signal, abort.signal]);
+  const signal = AbortSignal.any([request.signal, abort.signal, AbortSignal.timeout(150_000)]);
   const stream = new ReadableStream<Uint8Array>({
     async start(controller) {
+      let portableCheckpoint = portable;
       function emit(event: WorkflowEvent) {
         const saved = activeToken ? checkpoints.get(activeToken) : undefined;
+        if (portableCheckpoint && event.type === "measurement") {
+          const result = portableCheckpoint.result;
+          portableCheckpoint = { ...portableCheckpoint, result: { ...result, measurements: [...result.measurements, event.measurement] } };
+        }
         if (saved && event.type === "measurement") {
           const result = saved.checkpoint.result;
           saved.checkpoint = { ...saved.checkpoint, result: { ...result, measurements: [...result.measurements, event.measurement] } };
@@ -50,14 +63,19 @@ export async function POST(request: Request) {
         if (!signal.aborted) controller.enqueue(encoder.encode(JSON.stringify(event) + "\n"));
       }
       try {
-        const index = loadKnowledgeIndex({ commit: process.env.WORKFLOW_KNOWLEDGE_COMMIT || undefined });
-        if (resumed && (resumed.checkpoint.result.knowledgeVersion !== index.version ||
-            resumed.checkpoint.result.state.knowledge.commit !== index.commit)) {
+        const index = loadKnowledgeIndex({ commit: (alpha ? process.env.VERCEL_GIT_COMMIT_SHA : process.env.WORKFLOW_KNOWLEDGE_COMMIT) || undefined });
+        const resume = portable ?? resumed?.checkpoint;
+        if (resume && (resume.result.knowledgeVersion !== index.version ||
+            resume.result.state.knowledge.commit !== index.commit)) {
           throw new WorkflowError("analysis", "checkpoint_stale", "גרסת הידע השתנתה. יש להתחיל ניתוח חדש.");
         }
         const result = await runWorkflow(workflowInput, {
-          index, signal, emit, resume: resumed?.checkpoint,
+          index, signal, emit, resume,
           save(checkpoint) {
+            if (alpha) {
+              portableCheckpoint = checkpoint;
+              return sealCheckpoint(workflowInput, checkpoint);
+            }
             if (activeToken) checkpoints.delete(activeToken);
             activeToken = undefined;
             if (checkpoints.size >= 32) {
@@ -76,6 +94,13 @@ export async function POST(request: Request) {
       } catch (error) {
         const failure = error instanceof WorkflowError ? error
           : new WorkflowError("analysis", "workflow_unavailable", "תהליך הניתוח לא זמין או שגרסת מקורות הידע אינה תקינה.");
+        if (portableCheckpoint && !signal.aborted && failure.code !== "checkpoint_stale") {
+          try {
+            emit({ type: "checkpoint", result: portableCheckpoint.result, resumeToken: sealCheckpoint(workflowInput, portableCheckpoint) });
+          } catch {
+            // Keep the original error when a checkpoint cannot be sealed.
+          }
+        }
         emit({ type: "error", phase: failure.phase, code: failure.code, message: failure.message, details: failure.details });
       } finally {
         const saved = activeToken ? checkpoints.get(activeToken) : undefined;
