@@ -11,6 +11,8 @@ export const errorMessages = {
   payment_required: [503, "OpenRouter דורש תשלום או יתרה. הבקשה הופסקה."],
   invalid_output: [502, "תשובת המודל לא תאמה לפורמט הנדרש."],
   routing_mismatch: [502, "OpenRouter דיווח על מודל שונה או על עלות שאינה אפס."],
+  output_limit: [502, "תשובת המודל נקטעה בגבול הפלט של השלב."],
+  context_limit: [422, "לא ניתן להבטיח שכל ההקשר ותקציב הפלט ייכנסו בחלון המודל. בחרו מודל תואם עם חלון גדול יותר."],
   timed_out: [504, "הבקשה ל־OpenRouter חרגה מזמן ההמתנה."],
   upstream_error: [502, "OpenRouter לא החזיר תשובה תקינה."],
   invalid_request: [400, "יש לבחור מודל ולהזין הודעה באורך של עד 4,000 תווים."],

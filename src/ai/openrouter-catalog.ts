@@ -10,6 +10,7 @@ const modelSchema = z.object({
   name: z.string(),
   pricing: z.unknown(),
   supported_parameters: z.array(z.string()).optional(),
+  context_length: z.unknown().optional(),
 });
 const catalogSchema = z.object({ data: z.array(z.unknown()) });
 const pricingSchema = z.record(z.string(), z.string().regex(/^\d+(?:\.\d+)?$/));
@@ -61,10 +62,13 @@ export function requireFreeModel(catalog: Map<string, unknown[]>, id: string): F
     throw new OpenRouterError("unknown_price");
   }
   if (!Object.values(pricing.data).every((value) => zeroPrice.test(value))) throw new OpenRouterError("model_not_free");
+  const context = z.int().positive().safeParse(model.data.context_length);
   return {
     id,
     name: model.data.name,
     structuredOutput: model.data.supported_parameters?.includes("structured_outputs") ?? false,
+    ...(context.success ? { contextLength: context.data } : {}),
+    ...(model.data.supported_parameters?.includes("reasoning") ? { reasoning: true } : {}),
   };
 }
 

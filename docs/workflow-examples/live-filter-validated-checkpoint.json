@@ -1,0 +1,846 @@
+{
+  "question": {
+    "dataSchema": {
+      "tables": [
+        {
+          "keys": [
+            {
+              "kind": "primary",
+              "evidence": "Synthetic schema declares order_id as primary key",
+              "columns": [
+                "order_id"
+              ]
+            }
+          ],
+          "columns": [
+            {
+              "nullable": false,
+              "type": "INT64",
+              "name": "order_id",
+              "id": "order_id"
+            },
+            {
+              "nullable": false,
+              "type": "DATE",
+              "name": "order_date",
+              "id": "order_date"
+            }
+          ],
+          "name": "orders",
+          "id": "orders"
+        }
+      ],
+      "origin": "supplied",
+      "relationships": [],
+      "evidence": "Synthetic schema supplied for DEV-05",
+      "id": "orders-schema"
+    },
+    "modelId": "particle-ai/particle-1:free",
+    "question": "Using the supplied orders table, list the order_id of orders placed on or after January 1, 2026. Return one row per qualifying order, with no ordering requirement."
+  },
+  "events": [
+    {
+      "type": "progress",
+      "phase": "analysis"
+    },
+    {
+      "type": "measurement",
+      "measurement": {
+        "stage": "analysis",
+        "knowledgeBytes": 40066,
+        "contextBytes": 59389,
+        "outputBudget": 5400,
+        "knowledgeEntries": 17,
+        "metrics": {
+          "modelId": "particle-ai/particle-1:free",
+          "generationCalls": 1,
+          "durationMs": 4299,
+          "responseModelId": "particle-ai/particle-1:free",
+          "inputTokens": 14360,
+          "outputTokens": 730,
+          "totalTokens": 15090,
+          "reasoningTokens": 0,
+          "reportedCost": 0
+        }
+      }
+    },
+    {
+      "type": "checkpoint",
+      "result": {
+        "state": {
+          "schemaVersion": "0.1",
+          "id": "34acc352-1025-4322-b17d-fcc40ab33e75",
+          "revision": 1,
+          "knowledge": {
+            "commit": "5fe051455bcd827af543bdf93825bb55c8d883e5",
+            "analysisVersion": "1.4"
+          },
+          "question": {
+            "id": "question-1",
+            "text": "Using the supplied orders table, list the order_id of orders placed on or after January 1, 2026. Return one row per qualifying order, with no ordering requirement.",
+            "messageId": "question-message",
+            "clarifications": []
+          },
+          "dataSchema": {
+            "id": "orders-schema",
+            "origin": "supplied",
+            "evidence": "Synthetic schema supplied for DEV-05",
+            "tables": [
+              {
+                "id": "orders",
+                "name": "orders",
+                "columns": [
+                  {
+                    "id": "order_id",
+                    "name": "order_id",
+                    "type": "INT64",
+                    "nullable": false
+                  },
+                  {
+                    "id": "order_date",
+                    "name": "order_date",
+                    "type": "DATE",
+                    "nullable": false
+                  }
+                ],
+                "keys": [
+                  {
+                    "kind": "primary",
+                    "columns": [
+                      "order_id"
+                    ],
+                    "evidence": "Synthetic schema declares order_id as primary key"
+                  }
+                ]
+              }
+            ],
+            "relationships": []
+          },
+          "analysis": {
+            "methodologyVersion": "1.4",
+            "coverage": "reviewed",
+            "sections": {
+              "1.1": [
+                {
+                  "id": "K01",
+                  "assessment": {
+                    "status": "known",
+                    "value": {
+                      "name": "order_id",
+                      "kind": "existing"
+                    },
+                    "evidence": [
+                      {
+                        "kind": "user",
+                        "messageId": "question-message"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "1.2": [
+                {
+                  "id": "K02",
+                  "assessment": {
+                    "status": "known",
+                    "value": {
+                      "grain": "one row per qualifying order"
+                    },
+                    "evidence": [
+                      {
+                        "kind": "user",
+                        "messageId": "question-message"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "1.3": [
+                {
+                  "id": "na-1.3",
+                  "assessment": {
+                    "status": "not-applicable",
+                    "reason": "No ordering or limit requested."
+                  }
+                }
+              ],
+              "2.1": [
+                {
+                  "id": "S01",
+                  "assessment": {
+                    "status": "known",
+                    "value": {
+                      "name": "orders",
+                      "role": "source",
+                      "requiredData": [
+                        "order_id",
+                        "order_date"
+                      ],
+                      "tableId": "orders"
+                    },
+                    "evidence": [
+                      {
+                        "kind": "schema",
+                        "tableId": "orders"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "2.2": [
+                {
+                  "id": "S02",
+                  "assessment": {
+                    "status": "known",
+                    "value": {
+                      "sourceId": "S01",
+                      "grain": "one order per row",
+                      "uniquenessOrMultiplicity": "order_id is primary key"
+                    },
+                    "evidence": [
+                      {
+                        "kind": "schema",
+                        "tableId": "orders"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "2.3": [
+                {
+                  "id": "na-2.3",
+                  "assessment": {
+                    "status": "not-applicable",
+                    "reason": "No relationship between sources."
+                  }
+                }
+              ],
+              "2.4": [
+                {
+                  "id": "na-2.4",
+                  "assessment": {
+                    "status": "not-applicable",
+                    "reason": "Single source, no combination."
+                  }
+                }
+              ],
+              "2.5": [
+                {
+                  "id": "S03",
+                  "assessment": {
+                    "status": "known",
+                    "value": {
+                      "population": "order rows of the orders table",
+                      "availability": "existing",
+                      "sourceIds": [
+                        "S01"
+                      ]
+                    },
+                    "evidence": [
+                      {
+                        "kind": "schema",
+                        "tableId": "orders"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "3.1": [
+                {
+                  "id": "K03",
+                  "assessment": {
+                    "status": "known",
+                    "value": {
+                      "condition": "orders placed on or after January 1, 2026",
+                      "purpose": "filtering",
+                      "kind": "predicate"
+                    },
+                    "evidence": [
+                      {
+                        "kind": "user",
+                        "messageId": "question-message"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "3.2": [
+                {
+                  "id": "K04",
+                  "assessment": {
+                    "status": "known",
+                    "value": {
+                      "conditionId": "K03",
+                      "level": "order",
+                      "calculationIds": []
+                    },
+                    "evidence": [
+                      {
+                        "kind": "user",
+                        "messageId": "question-message"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "3.3": [
+                {
+                  "id": "K05",
+                  "assessment": {
+                    "status": "known",
+                    "value": {
+                      "conditionId": "K03",
+                      "scope": "source-or-match",
+                      "appliesTo": "orders rows"
+                    },
+                    "evidence": [
+                      {
+                        "kind": "user",
+                        "messageId": "question-message"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "3.4": [
+                {
+                  "id": "na-3.4",
+                  "assessment": {
+                    "status": "not-applicable",
+                    "reason": "Single condition only."
+                  }
+                }
+              ],
+              "4.1": [
+                {
+                  "id": "na-4.1",
+                  "assessment": {
+                    "status": "not-applicable",
+                    "reason": "No calculation required."
+                  }
+                }
+              ],
+              "4.2": [
+                {
+                  "id": "na-4.2",
+                  "assessment": {
+                    "status": "not-applicable",
+                    "reason": "No calculation population defined."
+                  }
+                }
+              ],
+              "4.3": [
+                {
+                  "id": "na-4.3",
+                  "assessment": {
+                    "status": "not-applicable",
+                    "reason": "No inter-row dependency."
+                  }
+                }
+              ],
+              "4.4": [
+                {
+                  "id": "na-4.4",
+                  "assessment": {
+                    "status": "not-applicable",
+                    "reason": "No calculation dependencies."
+                  }
+                }
+              ],
+              "4.5": [
+                {
+                  "id": "na-4.5",
+                  "assessment": {
+                    "status": "not-applicable",
+                    "reason": "No computed value rules."
+                  }
+                }
+              ]
+            }
+          },
+          "patternMatches": [],
+          "decisions": [],
+          "status": "partial"
+        },
+        "measurements": [
+          {
+            "stage": "analysis",
+            "knowledgeBytes": 40066,
+            "contextBytes": 59389,
+            "outputBudget": 5400,
+            "knowledgeEntries": 17,
+            "metrics": {
+              "modelId": "particle-ai/particle-1:free",
+              "generationCalls": 1,
+              "durationMs": 4299,
+              "responseModelId": "particle-ai/particle-1:free",
+              "inputTokens": 14360,
+              "outputTokens": 730,
+              "totalTokens": 15090,
+              "reasoningTokens": 0,
+              "reportedCost": 0
+            }
+          }
+        ],
+        "knowledgeVersion": "sha256:5dd927ded6d61573f69d1685ac1c7b461d8c5c4ca6104f852c11c4f9a90c6fbe"
+      }
+    },
+    {
+      "type": "progress",
+      "phase": "recognition"
+    },
+    {
+      "type": "measurement",
+      "measurement": {
+        "stage": "recognition",
+        "knowledgeBytes": 46551,
+        "contextBytes": 51361,
+        "outputBudget": 2600,
+        "knowledgeEntries": 60,
+        "metrics": {
+          "modelId": "particle-ai/particle-1:free",
+          "generationCalls": 1,
+          "durationMs": 1964,
+          "responseModelId": "particle-ai/particle-1:free",
+          "inputTokens": 14838,
+          "outputTokens": 278,
+          "totalTokens": 15116,
+          "reasoningTokens": 0,
+          "reportedCost": 0
+        }
+      }
+    },
+    {
+      "type": "checkpoint",
+      "result": {
+        "state": {
+          "schemaVersion": "0.1",
+          "id": "34acc352-1025-4322-b17d-fcc40ab33e75",
+          "revision": 1,
+          "knowledge": {
+            "commit": "5fe051455bcd827af543bdf93825bb55c8d883e5",
+            "analysisVersion": "1.4"
+          },
+          "question": {
+            "id": "question-1",
+            "text": "Using the supplied orders table, list the order_id of orders placed on or after January 1, 2026. Return one row per qualifying order, with no ordering requirement.",
+            "messageId": "question-message",
+            "clarifications": []
+          },
+          "dataSchema": {
+            "id": "orders-schema",
+            "origin": "supplied",
+            "evidence": "Synthetic schema supplied for DEV-05",
+            "tables": [
+              {
+                "id": "orders",
+                "name": "orders",
+                "columns": [
+                  {
+                    "id": "order_id",
+                    "name": "order_id",
+                    "type": "INT64",
+                    "nullable": false
+                  },
+                  {
+                    "id": "order_date",
+                    "name": "order_date",
+                    "type": "DATE",
+                    "nullable": false
+                  }
+                ],
+                "keys": [
+                  {
+                    "kind": "primary",
+                    "columns": [
+                      "order_id"
+                    ],
+                    "evidence": "Synthetic schema declares order_id as primary key"
+                  }
+                ]
+              }
+            ],
+            "relationships": []
+          },
+          "analysis": {
+            "methodologyVersion": "1.4",
+            "coverage": "reviewed",
+            "sections": {
+              "1.1": [
+                {
+                  "id": "K01",
+                  "assessment": {
+                    "status": "known",
+                    "value": {
+                      "name": "order_id",
+                      "kind": "existing"
+                    },
+                    "evidence": [
+                      {
+                        "kind": "user",
+                        "messageId": "question-message"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "1.2": [
+                {
+                  "id": "K02",
+                  "assessment": {
+                    "status": "known",
+                    "value": {
+                      "grain": "one row per qualifying order"
+                    },
+                    "evidence": [
+                      {
+                        "kind": "user",
+                        "messageId": "question-message"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "1.3": [
+                {
+                  "id": "na-1.3",
+                  "assessment": {
+                    "status": "not-applicable",
+                    "reason": "No ordering or limit requested."
+                  }
+                }
+              ],
+              "2.1": [
+                {
+                  "id": "S01",
+                  "assessment": {
+                    "status": "known",
+                    "value": {
+                      "name": "orders",
+                      "role": "source",
+                      "requiredData": [
+                        "order_id",
+                        "order_date"
+                      ],
+                      "tableId": "orders"
+                    },
+                    "evidence": [
+                      {
+                        "kind": "schema",
+                        "tableId": "orders"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "2.2": [
+                {
+                  "id": "S02",
+                  "assessment": {
+                    "status": "known",
+                    "value": {
+                      "sourceId": "S01",
+                      "grain": "one order per row",
+                      "uniquenessOrMultiplicity": "order_id is primary key"
+                    },
+                    "evidence": [
+                      {
+                        "kind": "schema",
+                        "tableId": "orders"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "2.3": [
+                {
+                  "id": "na-2.3",
+                  "assessment": {
+                    "status": "not-applicable",
+                    "reason": "No relationship between sources."
+                  }
+                }
+              ],
+              "2.4": [
+                {
+                  "id": "na-2.4",
+                  "assessment": {
+                    "status": "not-applicable",
+                    "reason": "Single source, no combination."
+                  }
+                }
+              ],
+              "2.5": [
+                {
+                  "id": "S03",
+                  "assessment": {
+                    "status": "known",
+                    "value": {
+                      "population": "order rows of the orders table",
+                      "availability": "existing",
+                      "sourceIds": [
+                        "S01"
+                      ]
+                    },
+                    "evidence": [
+                      {
+                        "kind": "schema",
+                        "tableId": "orders"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "3.1": [
+                {
+                  "id": "K03",
+                  "assessment": {
+                    "status": "known",
+                    "value": {
+                      "condition": "orders placed on or after January 1, 2026",
+                      "purpose": "filtering",
+                      "kind": "predicate"
+                    },
+                    "evidence": [
+                      {
+                        "kind": "user",
+                        "messageId": "question-message"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "3.2": [
+                {
+                  "id": "K04",
+                  "assessment": {
+                    "status": "known",
+                    "value": {
+                      "conditionId": "K03",
+                      "level": "order",
+                      "calculationIds": []
+                    },
+                    "evidence": [
+                      {
+                        "kind": "user",
+                        "messageId": "question-message"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "3.3": [
+                {
+                  "id": "K05",
+                  "assessment": {
+                    "status": "known",
+                    "value": {
+                      "conditionId": "K03",
+                      "scope": "source-or-match",
+                      "appliesTo": "orders rows"
+                    },
+                    "evidence": [
+                      {
+                        "kind": "user",
+                        "messageId": "question-message"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "3.4": [
+                {
+                  "id": "na-3.4",
+                  "assessment": {
+                    "status": "not-applicable",
+                    "reason": "Single condition only."
+                  }
+                }
+              ],
+              "4.1": [
+                {
+                  "id": "na-4.1",
+                  "assessment": {
+                    "status": "not-applicable",
+                    "reason": "No calculation required."
+                  }
+                }
+              ],
+              "4.2": [
+                {
+                  "id": "na-4.2",
+                  "assessment": {
+                    "status": "not-applicable",
+                    "reason": "No calculation population defined."
+                  }
+                }
+              ],
+              "4.3": [
+                {
+                  "id": "na-4.3",
+                  "assessment": {
+                    "status": "not-applicable",
+                    "reason": "No inter-row dependency."
+                  }
+                }
+              ],
+              "4.4": [
+                {
+                  "id": "na-4.4",
+                  "assessment": {
+                    "status": "not-applicable",
+                    "reason": "No calculation dependencies."
+                  }
+                }
+              ],
+              "4.5": [
+                {
+                  "id": "na-4.5",
+                  "assessment": {
+                    "status": "not-applicable",
+                    "reason": "No computed value rules."
+                  }
+                }
+              ]
+            }
+          },
+          "patternMatches": [
+            {
+              "id": "match-1",
+              "findingIds": [
+                "S01",
+                "S03"
+              ],
+              "decisionItemIds": [
+                "D06"
+              ],
+              "reason": "All required data is in the single orders table.",
+              "status": "recognized",
+              "patternId": "F1-P01"
+            },
+            {
+              "id": "match-2",
+              "findingIds": [
+                "K02",
+                "S02"
+              ],
+              "decisionItemIds": [
+                "D02"
+              ],
+              "reason": "One output row per source order row; grain preserved.",
+              "status": "recognized",
+              "patternId": "F2-P01"
+            },
+            {
+              "id": "match-3",
+              "findingIds": [
+                "K03",
+                "K04",
+                "K05"
+              ],
+              "decisionItemIds": [
+                "D12",
+                "D13",
+                "D15"
+              ],
+              "reason": "Row-level predicate on order_date filters rows without changing values.",
+              "status": "recognized",
+              "patternId": "F3-P01"
+            },
+            {
+              "id": "match-4",
+              "findingIds": [
+                "K01"
+              ],
+              "decisionItemIds": [
+                "D01"
+              ],
+              "reason": "Project only order_id into the result.",
+              "status": "recognized",
+              "patternId": "F6-P01"
+            },
+            {
+              "id": "match-5",
+              "findingIds": [
+                "S01",
+                "K03"
+              ],
+              "decisionItemIds": [
+                "D24"
+              ],
+              "reason": "Filter and projection fit in a single SELECT block.",
+              "status": "recognized",
+              "patternId": "F5-P01"
+            }
+          ],
+          "decisions": [],
+          "status": "partial"
+        },
+        "measurements": [
+          {
+            "stage": "analysis",
+            "knowledgeBytes": 40066,
+            "contextBytes": 59389,
+            "outputBudget": 5400,
+            "knowledgeEntries": 17,
+            "metrics": {
+              "modelId": "particle-ai/particle-1:free",
+              "generationCalls": 1,
+              "durationMs": 4299,
+              "responseModelId": "particle-ai/particle-1:free",
+              "inputTokens": 14360,
+              "outputTokens": 730,
+              "totalTokens": 15090,
+              "reasoningTokens": 0,
+              "reportedCost": 0
+            }
+          },
+          {
+            "stage": "recognition",
+            "knowledgeBytes": 46551,
+            "contextBytes": 51361,
+            "outputBudget": 2600,
+            "knowledgeEntries": 60,
+            "metrics": {
+              "modelId": "particle-ai/particle-1:free",
+              "generationCalls": 1,
+              "durationMs": 1964,
+              "responseModelId": "particle-ai/particle-1:free",
+              "inputTokens": 14838,
+              "outputTokens": 278,
+              "totalTokens": 15116,
+              "reasoningTokens": 0,
+              "reportedCost": 0
+            }
+          }
+        ],
+        "knowledgeVersion": "sha256:5dd927ded6d61573f69d1685ac1c7b461d8c5c4ca6104f852c11c4f9a90c6fbe"
+      }
+    },
+    {
+      "type": "progress",
+      "phase": "decisions"
+    },
+    {
+      "type": "measurement",
+      "measurement": {
+        "stage": "solution",
+        "knowledgeBytes": 185385,
+        "contextBytes": 197205,
+        "outputBudget": 7600,
+        "knowledgeEntries": 231,
+        "metrics": {
+          "modelId": "particle-ai/particle-1:free",
+          "generationCalls": 1,
+          "durationMs": 1984
+        }
+      }
+    },
+    {
+      "type": "error",
+      "phase": "decisions",
+      "code": "quota_exceeded",
+      "message": "מכסת OpenRouter או מגבלת הקצב נוצלה. אפשר לנסות שוב מאוחר יותר."
+    }
+  ]
+}

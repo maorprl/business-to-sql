@@ -1,0 +1,68 @@
+{
+  "question": {
+    "question": "Using the supplied orders table, list the order_id of orders placed on or after January 1, 2026. Return one row per qualifying order, with no ordering requirement.",
+    "dataSchema": {
+      "id": "orders-schema",
+      "evidence": "Synthetic schema supplied for DEV-05",
+      "relationships": [],
+      "tables": [
+        {
+          "columns": [
+            {
+              "id": "order_id",
+              "nullable": false,
+              "name": "order_id",
+              "type": "INT64"
+            },
+            {
+              "id": "order_date",
+              "nullable": false,
+              "name": "order_date",
+              "type": "DATE"
+            }
+          ],
+          "id": "orders",
+          "name": "orders",
+          "keys": [
+            {
+              "columns": [
+                "order_id"
+              ],
+              "evidence": "Synthetic schema declares order_id as primary key",
+              "kind": "primary"
+            }
+          ]
+        }
+      ],
+      "origin": "supplied"
+    },
+    "modelId": "baidu/ernie-5.5-flash-preview:free"
+  },
+  "events": [
+    {
+      "type": "progress",
+      "phase": "analysis"
+    },
+    {
+      "type": "measurement",
+      "measurement": {
+        "stage": "analysis",
+        "knowledgeBytes": 40066,
+        "contextBytes": 54784,
+        "outputBudget": 5400,
+        "knowledgeEntries": 17,
+        "metrics": {
+          "modelId": "baidu/ernie-5.5-flash-preview:free",
+          "generationCalls": 1,
+          "durationMs": 1851
+        }
+      }
+    },
+    {
+      "type": "error",
+      "phase": "analysis",
+      "code": "quota_exceeded",
+      "message": "מכסת OpenRouter או מגבלת הקצב נוצלה. אפשר לנסות שוב מאוחר יותר."
+    }
+  ]
+}
