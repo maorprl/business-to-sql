@@ -1,4 +1,4 @@
-import { alphaAuthorized, alphaChallenge, alphaEnabled, alphaSameOrigin } from "../../../ai/alpha-access";
+import { alphaAllowedHost, alphaSameOrigin } from "../../../ai/alpha-access";
 import { checkpointKeyConfigured, openCheckpoint, sealCheckpoint } from "../../../workflow/alpha-checkpoint";
 import { z } from "zod";
 import { randomUUID } from "node:crypto";
@@ -21,8 +21,8 @@ const checkpoints = localProcess.businessToSqlCheckpoints ??= new Map<string, Sa
 const lifetime = 30 * 60 * 1000;
 
 export async function POST(request: Request) {
-  const alpha = alphaEnabled();
-  if (alpha && !alphaAuthorized(request.headers)) return alphaChallenge();
+  const alpha = alphaAllowedHost(request.headers);
+
   if (alpha && !alphaSameOrigin(request)) return new Response(null, { status: 403, headers: noStore });
   if (alpha && !checkpointKeyConfigured()) return Response.json({ error: "תצורת ה־Alpha חסרה." }, { status: 503, headers: noStore });
   if (!alpha && !allowsLocalTest(request.headers, true)) return new Response(null, { status: 404, headers: noStore });
