@@ -1,0 +1,134 @@
+{
+  "question": {
+    "dataSchema": {
+      "relationships": [],
+      "evidence": "Synthetic schema supplied for DEV-05",
+      "id": "orders-schema",
+      "origin": "supplied",
+      "tables": [
+        {
+          "name": "orders",
+          "columns": [
+            {
+              "name": "order_id",
+              "type": "INT64",
+              "id": "order_id",
+              "nullable": false
+            },
+            {
+              "name": "order_date",
+              "type": "DATE",
+              "id": "order_date",
+              "nullable": false
+            }
+          ],
+          "id": "orders",
+          "keys": [
+            {
+              "evidence": "Synthetic schema declares order_id as primary key",
+              "columns": [
+                "order_id"
+              ],
+              "kind": "primary"
+            }
+          ]
+        }
+      ]
+    },
+    "modelId": "baidu/ernie-5.5-flash-preview:free",
+    "question": "Using the supplied orders table, list the order_id of orders placed on or after January 1, 2026. Return one row per qualifying order, with no ordering requirement."
+  },
+  "events": [
+    {
+      "type": "progress",
+      "phase": "analysis"
+    },
+    {
+      "type": "measurement",
+      "measurement": {
+        "stage": "analysis",
+        "knowledgeBytes": 40066,
+        "contextBytes": 54784,
+        "outputBudget": 5400,
+        "knowledgeEntries": 17,
+        "metrics": {
+          "modelId": "baidu/ernie-5.5-flash-preview:free",
+          "generationCalls": 1,
+          "durationMs": 4315,
+          "responseModelId": "baidu/ernie-5.5-flash-preview:free",
+          "inputTokens": 14587,
+          "outputTokens": 667,
+          "totalTokens": 15254,
+          "reasoningTokens": 0,
+          "reportedCost": 0
+        }
+      }
+    },
+    {
+      "type": "progress",
+      "phase": "recognition"
+    },
+    {
+      "type": "measurement",
+      "measurement": {
+        "stage": "recognition",
+        "knowledgeBytes": 46551,
+        "contextBytes": 51918,
+        "outputBudget": 2600,
+        "knowledgeEntries": 60,
+        "metrics": {
+          "modelId": "baidu/ernie-5.5-flash-preview:free",
+          "generationCalls": 1,
+          "durationMs": 4746,
+          "responseModelId": "baidu/ernie-5.5-flash-preview:free",
+          "inputTokens": 15038,
+          "outputTokens": 245,
+          "totalTokens": 15283,
+          "reasoningTokens": 0,
+          "reportedCost": 0
+        }
+      }
+    },
+    {
+      "type": "progress",
+      "phase": "decisions"
+    },
+    {
+      "type": "measurement",
+      "measurement": {
+        "stage": "solution",
+        "knowledgeBytes": 185827,
+        "contextBytes": 195368,
+        "outputBudget": 7600,
+        "knowledgeEntries": 232,
+        "metrics": {
+          "modelId": "baidu/ernie-5.5-flash-preview:free",
+          "generationCalls": 1,
+          "durationMs": 16780,
+          "responseModelId": "baidu/ernie-5.5-flash-preview:free",
+          "inputTokens": 55138,
+          "outputTokens": 3822,
+          "totalTokens": 58960,
+          "reasoningTokens": 1801,
+          "reportedCost": 0
+        }
+      }
+    },
+    {
+      "type": "error",
+      "phase": "decisions",
+      "code": "invalid_output",
+      "message": "התוצר לא עבר אימות מבנה או עקיבות.",
+      "details": [
+        "decisions.0.rules.0: invalid_value",
+        "decisions.0.alternatives.0.rules.0: invalid_value",
+        "decisions.1.rules.0: invalid_value",
+        "decisions.1.alternatives.0.rules.0: invalid_value",
+        "decisions.2.rules.0: invalid_value",
+        "decisions.2.alternatives.0.rules.0: invalid_value",
+        "decisions.3.rules.0: invalid_value",
+        "decisions.3.alternatives.0.rules.0: invalid_value"
+      ]
+    }
+  ]
+}
