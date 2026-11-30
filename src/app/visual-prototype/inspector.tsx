@@ -46,6 +46,7 @@ function Visual({ type, data, min, jump }: {
     {type === 3 && <>
       <h3>הצירוף שומר שורה אחת ללקוח</h3>
       <p>{sample ? `ללקוח ${sample.id} יש ${fanout.length} הזמנות ששולמו. צירוף סכום הלקוח בחזרה להזמנות ישכפל אותו לפי מספר ההזמנות. בפועל מצרפים את טבלת הלקוחות הייחודית.` : "אין לקוחות זכאים בסף הנוכחי ולכן הצירוף ריק."}</p>
+      {sample && <Table caption="חלופה סינתטית · צירוף בחזרה להזמנות" headers={["לקוח", "הזמנה", "סכום לקוח משוכפל"]} rows={fanout.map(order => [sample.id, order[0], sample.revenue])} />}
       <Table caption="צירוף בפועל לאחר האגרגציה" headers={["לקוח", "סכום לפני הצירוף", "אזור אחרי הצירוף"]} rows={data.eligible.map(row => [row.id, row.revenue, row.region])} />
     </>}
     {type === 4 && <>
@@ -137,10 +138,10 @@ export default function Inspector({ phase, step, min: currentMin, schemaKnown: c
       {tab !== 0 && phase !== "done" && <div className="card empty"><h3>{tabNames[tab]} יופיעו כאן</h3><p>הממצאים הזמינים מוצגים בלשונית הניתוח.</p><button onClick={() => setTab(0)}>פתיחת הניתוח</button></div>}
       {tab === 1 && phase === "done" && <>
         <h3>למה נבחרה הגישה הזאת?</h3>
-        {data.segments.map(item => <article className="card decision" key={item.id}>
+        {data.segments.map(item => <article className={`card decision ${selected === item.id ? "chosen" : ""}`} key={item.id} id={`decision-${item.id}`}>
           <h4>{item.title}</h4><p>{item.why}</p>
           <details><summary>תבנית, פריט החלטה, כלל וחלופה</summary>
-            <dl><dt>תבנית</dt><dd><code dir="ltr">{item.pattern}</code></dd><dt>פריט החלטה</dt><dd><code dir="ltr">{({filter:"D13", totals:"D17", matching:"D08", ranking:"D19", output:"D13"} as Record<string,string>)[item.id]}</code></dd><dt>כלל בחירת חלופה</dt><dd><code dir="ltr">{item.rule}</code></dd><dt>חלופה</dt><dd>{item.alternative}</dd></dl>
+            <dl><dt>תבנית</dt><dd><code dir="ltr">{item.pattern}</code></dd><dt>פריט החלטה</dt><dd><code dir="ltr">{item.decision}</code></dd><dt>כלל בחירת חלופה</dt><dd><code dir="ltr">{item.rule}</code></dd><dt>חלופה</dt><dd>{item.alternative}</dd></dl>
             <div className="chips"><button onClick={() => openFinding(item)}>ממצא <bdi>{item.finding}</bdi></button><button onClick={() => jump(item.id)}>קטע בשאילתה</button></div>
           </details>
         </article>)}
@@ -151,7 +152,7 @@ export default function Inspector({ phase, step, min: currentMin, schemaKnown: c
         <p className="notice">מצב אימות בהדגמה · דוגמה סינתטית. בדיקת מנוע והרצה טרם בוצעו.</p>
         <div className="codebox" dir="ltr" aria-label="שאילתה לפי קטעים">{data.segments.map(item => <button key={item.id} aria-pressed={item.id === segment.id} aria-label={item.title} onClick={() => setSelected(item.id)}><code>{item.code.split(sqlTokens).map((token, index) => <span key={index} className={index % 2 ? (token.startsWith("'") || token.startsWith("`") ? "literal" : "keyword") : undefined}>{token}</span>)}</code></button>)}</div>
         <section className="card sql-info"><h4>{segment.title}</h4><p>{segment.how}</p>
-          <div className="chips"><button onClick={() => setTab(1)}>למה נבחר?</button><button onClick={() => openVisual(segment)}>פתיחת המחשה</button>{!archived && <button onClick={() => ask(`איך עובד הקטע ״${segment.title}״?`)}>שאלה על הקטע</button>}</div>
+          <div className="chips"><button onClick={() => { setTab(1); requestAnimationFrame(() => document.getElementById(`decision-${segment.id}`)?.scrollIntoView({ block: "nearest" })); }}>למה נבחר?</button><button onClick={() => openVisual(segment)}>פתיחת המחשה</button>{!archived && <button onClick={() => ask(`איך עובד הקטע ״${segment.title}״?`)}>שאלה על הקטע</button>}</div>
           <details><summary>סדר העיבוד הלוגי</summary><ol>{data.segments.map(item => <li key={item.id}><button aria-pressed={item.id === selected} onClick={() => setSelected(item.id)}>{item.title}</button></li>)}</ol><p>בכל בלוק המקור והסינון נקבעים לפני עמודות התוצאה. קיבוץ מקדים את הסינון לפי סכום.</p></details>
         </section>
       </>}

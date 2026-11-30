@@ -1,6 +1,6 @@
 @import url("https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap");
 
-body:has(.prototype) { display: block; }
+body:has(.prototype) { display: block; place-items: initial; }
 .prototype {
   --blue: #2563eb;
   --action: #245bd5;
@@ -18,6 +18,7 @@ body:has(.prototype) { display: block; }
   --code-ink: #dbe6fa;
   display: flex;
   flex-direction: column;
+  width: 100%;
   height: 100dvh;
   overflow: hidden;
   background: var(--bg);
@@ -81,12 +82,13 @@ body:has(.prototype) { display: block; }
 .side-actions { margin: 16px 0; }
 .side-actions button, .history button { display: flex; align-items: center; gap: 9px; text-align: start; border-color: transparent; background: transparent; }
 .side-actions button span, .history button span:first-child { color: var(--action); font-size: 16px; }
-.history { overflow: auto; padding-block: 10px; border-top: 1px solid var(--border); }
+.history { overflow-y: auto; overflow-x: hidden; grid-template-columns: minmax(0, 1fr); padding-block: 10px; border-top: 1px solid var(--border); }
 .history h3 { color: var(--muted); font-size: 12px; margin: 5px; }
-.history button span:last-child { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.history button span:last-child { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .side-footer { margin-top: auto; padding: 15px 0; border-top: 1px solid var(--border); }
 .side-footer small { margin-top: 8px; }
 .chat-scroll, .inspect-scroll { flex: 1; min-height: 0; overflow-y: auto; }
+.chat-pane { padding: 0; text-align: start; }
 .chat-scroll { display: flex; flex-direction: column; }
 .welcome { margin: auto; width: min(510px, 100%); padding: 22px clamp(14px, 2.4vw, 33px); text-align: right; }
 .welcome-mark { width: 57px; height: 57px; border-radius: 17px; font-size: 40px; box-shadow: 0 12px 28px #2563eb32; margin-bottom: 20px; }
@@ -141,6 +143,7 @@ body:has(.prototype) { display: block; }
 .codebox { background: var(--code); color: var(--code-ink); border-radius: 10px; padding: 7px; margin-bottom: 10px; }
 .prototype .codebox button { display: block; width: 100%; text-align: left; background: transparent; color: inherit; border-color: transparent; padding: 5px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .prototype .codebox button[aria-pressed=true], .prototype .codebox button:hover { background: #213654; border-color: #7aa6fc; }
+.codebox code { font-variant-ligatures: none; }
 .codebox .keyword { color: #a7c5ff; }
 .codebox .literal { color: #9ee1b7; }
 .copy-status { color: var(--good); }
@@ -189,3 +192,4 @@ body:has(.prototype) { display: block; }
   .prototype button.icon { width: 30px; }
 }
 .revision { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; color: var(--muted); }
+.decision.chosen { border-color: var(--action); }
