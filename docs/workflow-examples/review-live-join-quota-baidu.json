@@ -1,0 +1,118 @@
+{
+  "request": {
+    "modelId": "baidu/ernie-5.5-flash-preview:free",
+    "dataSchema": {
+      "id": "orders-schema",
+      "evidence": "Synthetic schema supplied for review",
+      "relationships": [
+        {
+          "cardinality": {
+            "value": "N:1",
+            "status": "known",
+            "evidence": "Customers are unique per customer_id"
+          },
+          "toTable": "customers",
+          "fromTable": "orders",
+          "columnPairs": [
+            {
+              "from": "customer_id",
+              "to": "customer_id"
+            }
+          ],
+          "id": "orders-customer"
+        }
+      ],
+      "origin": "supplied",
+      "tables": [
+        {
+          "name": "orders",
+          "columns": [
+            {
+              "name": "order_id",
+              "type": "INT64",
+              "nullable": false,
+              "id": "order_id"
+            },
+            {
+              "name": "order_date",
+              "type": "DATE",
+              "nullable": false,
+              "id": "order_date"
+            },
+            {
+              "name": "customer_id",
+              "type": "INT64",
+              "nullable": false,
+              "id": "customer_id"
+            }
+          ],
+          "keys": [
+            {
+              "kind": "primary",
+              "columns": [
+                "order_id"
+              ],
+              "evidence": "Synthetic schema key"
+            }
+          ],
+          "id": "orders"
+        },
+        {
+          "name": "customers",
+          "columns": [
+            {
+              "name": "customer_id",
+              "type": "INT64",
+              "nullable": false,
+              "id": "customer_id"
+            },
+            {
+              "name": "customer_name",
+              "type": "STRING",
+              "nullable": false,
+              "id": "customer_name"
+            }
+          ],
+          "keys": [
+            {
+              "kind": "primary",
+              "columns": [
+                "customer_id"
+              ],
+              "evidence": "Synthetic schema key"
+            }
+          ],
+          "id": "customers"
+        }
+      ]
+    },
+    "question": "List every order_id and its customer_name. Match orders.customer_id to customers.customer_id. Preserve orders without a matching customer and return NULL for their customer_name. customers.customer_id is unique; output one row per order."
+  },
+  "events": [
+    {
+      "type": "progress",
+      "phase": "analysis"
+    },
+    {
+      "type": "measurement",
+      "measurement": {
+        "stage": "analysis",
+        "knowledgeBytes": 40066,
+        "contextBytes": 56943,
+        "outputBudget": 5400,
+        "knowledgeEntries": 17,
+        "metrics": {
+          "modelId": "baidu/ernie-5.5-flash-preview:free",
+          "generationCalls": 1,
+          "durationMs": 998
+        }
+      }
+    },
+    {
+      "type": "error",
+      "phase": "analysis",
+      "code": "quota_exceeded",
+      "message": "מכסת OpenRouter או מגבלת הקצב נוצלה. אפשר לנסות שוב מאוחר יותר."
+    }
+  ]
+}

@@ -2,9 +2,13 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { POST } from "../src/app/api/workflow-test/route";
 import { localTestAuthority, localTestOrigin } from "../src/ai/local-test-config.mjs";
 import { OpenRouterError } from "../src/ai/openrouter-errors";
+import { retrieveKnowledge } from "../src/knowledge/retrieval.mts";
+import { buildPrompt } from "../src/workflow/prompts";
+import { retrieveSolutionKnowledge } from "../src/workflow/solution-knowledge";
 import { loadKnowledgeIndex } from "../src/knowledge/load.mts";
-import { AnalysisSectionIdSchema, AnalysisStateSchema } from "../src/schemas";
+import { AnalysisStateSchema } from "../src/schemas";
 import { workflowPhases, type WorkflowEvent } from "../src/workflow/contracts";
+import { ruleAliases } from "../src/workflow/wire";
 import { runWorkflow } from "../src/workflow/controller";
 import { fixtureModel, workflowCases, type WorkflowCase } from "./fixtures/workflow-cases";
 
@@ -27,26 +31,31 @@ function wireVersion(value: unknown) {
   if ("analysis" in value) {
     const draft = value as { clarification: string | null; analysis: WorkflowCase["analysis"] };
     const entries = Object.entries(draft.analysis.sections).flatMap(([section, items]) => (items ?? []).map(({ id, assessment }) => ({ section, id, assessment })));
+    function valueJson(value: unknown) {
+      if (typeof value === "object" && value !== null && "cardinality" in value) {
+        const cardinality = value.cardinality as { status: string; evidence?: { kind: string; relationshipId?: string }[] };
+        const relationshipId = cardinality.evidence?.find((ref) => ref.kind === "schema")?.relationshipId;
+        if (cardinality.status === "known" && relationshipId) {
+          return JSON.stringify({ ...value, cardinality: { status: "declared", relationshipId } });
+        }
+      }
+      return JSON.stringify(value);
+    }
     return {
       clarification: draft.clarification ?? "",
-      coverage: Object.fromEntries(AnalysisSectionIdSchema.options.map((section) => {
-        const members = entries.filter((item) => item.section === section);
-        const declined = members.find(({ assessment }) => assessment.status === "not-applicable")?.assessment;
-        const status = declined ? "not-applicable" : members.length ? "findings" : "unreviewed";
-        return [section, { status, reason: declined && "reason" in declined ? declined.reason : "" }];
-      })),
+      notApplicable: entries.flatMap(({ section, assessment }) => assessment.status === "not-applicable" ? [{ section, reason: assessment.reason }] : []),
       known: entries.flatMap(({ section, id, assessment }) => assessment.status === "known" && assessment.evidence[0].kind === "user"
-        ? [{ section, id, valueJson: JSON.stringify(assessment.value) }] : []),
+        ? [{ section, id, valueJson: valueJson(assessment.value) }] : []),
       schemaKnown: entries.flatMap(({ section, id, assessment }) => {
         if (assessment.status !== "known" || assessment.evidence[0].kind !== "schema") return [];
         const { tableId, relationshipId } = assessment.evidence[0];
-        return [{ section, id, valueJson: JSON.stringify(assessment.value), tableId, relationshipId: relationshipId ?? "" }];
+        return [{ section, id, valueJson: valueJson(assessment.value), tableId, relationshipId: relationshipId ?? "" }];
       }),
       derived: entries.flatMap(({ section, id, assessment }) => assessment.status === "derived" ? [{
-        section, id, valueJson: JSON.stringify(assessment.value), basis: assessment.basis, basedOn: assessment.basedOn, reason: assessment.reason,
+        section, id, valueJson: valueJson(assessment.value), basis: assessment.basis, basedOn: assessment.basedOn, reason: assessment.reason,
       }] : []),
       assumptions: entries.flatMap(({ section, id, assessment }) => assessment.status === "assumption" ? [{
-        section, id, valueJson: JSON.stringify(assessment.value), reason: assessment.reason,
+        section, id, valueJson: valueJson(assessment.value), reason: assessment.reason,
       }] : []),
       missing: entries.flatMap(({ section, id, assessment }) => assessment.status === "missing" ? [{ section, id, reason: assessment.reason }] : []),
     };
@@ -59,7 +68,11 @@ function wireVersion(value: unknown) {
     const draft = value as WorkflowCase["draft"];
     return {
       blockingIssue: draft.blockingIssue ?? "", operations: draft.operations,
-      decisions: draft.decisions.map((decision) => ({ ...decision, selectedAlternativeId: decision.selectedAlternativeId ?? "" })),
+      decisions: draft.decisions.map(({ selectedAlternativeId, ...decision }) => ({
+        ...decision,
+        rules: [...ruleAliases(decision.rules).keys()],
+        alternatives: decision.alternatives.map((alternative) => ({ ...alternative, selected: alternative.id === selectedAlternativeId, rules: [...ruleAliases(alternative.rules).keys()] })),
+      })),
       sqlKind: draft.sql?.kind ?? "none", query: draft.sql?.query ?? "", why: draft.sql?.why ?? "",
       assumptions: draft.sql?.assumptions ?? [], clauses: draft.sql?.clauses ?? [],
     };
@@ -110,6 +123,27 @@ describe("workflow over knowledge retrieval and DEV-02 state", () => {
     if (fixture.retrievedRule) expect(generate.mock.calls[2][0].message).toContain(fixture.retrievedRule);
   });
 
+  it("rejects fabricated schema relationships and conflicting analysis dispositions", async () => {
+    const ranking = workflowCases.find(({ name }) => name.startsWith("JOIN"));
+    if (!ranking) throw new Error("Missing JOIN fixture");
+    const wire = wireVersion(outputs(ranking)[0]) as {
+      known: { section: string; valueJson: string }[];
+      schemaKnown: { section: string; valueJson: string }[];
+      notApplicable: { section: string; reason: string }[];
+    };
+    const relation = [...wire.known, ...wire.schemaKnown].find(({ section }) => section === "2.3");
+    if (!relation) throw new Error("Missing relationship finding");
+    const original = relation.valueJson;
+    relation.valueJson = JSON.stringify({ ...JSON.parse(original), cardinality: { status: "declared", relationshipId: "fabricated" } });
+    const fabricated = model();
+    fabricated.mockResolvedValueOnce({ value: wire, metrics });
+    await expect(runWorkflow(ranking.request, { index, generate: fabricated })).rejects.toMatchObject({ phase: "analysis", code: "invalid_output" });
+    relation.valueJson = original;
+    wire.notApplicable.push({ section: "2.3", reason: "Conflicts with the declared relationship" });
+    const conflicting = model();
+    conflicting.mockResolvedValueOnce({ value: wire, metrics });
+    await expect(runWorkflow(ranking.request, { index, generate: conflicting })).rejects.toMatchObject({ phase: "analysis", code: "invalid_output" });
+  });
   it("returns clarification with partial state and no subsequent call", async () => {
     const generate = model({
       analysis: {
@@ -168,6 +202,20 @@ describe("workflow over knowledge retrieval and DEV-02 state", () => {
       .rejects.toMatchObject({ code: "invalid_reference", phase: "analysis" });
   });
 
+  it("rejects ambiguous alternative selections without changing internal decision validation", async () => {
+    const [analysis, matches] = outputs(defaultCase);
+    const first = defaultCase.draft.decisions[0];
+    const duplicate = { ...first.alternatives[0], id: "another" };
+    const invalid = {
+      ...defaultCase.draft,
+      decisions: [{ ...first, alternatives: [...first.alternatives, duplicate] }],
+    };
+    const wire = wireVersion(invalid) as { decisions: { alternatives: { selected: boolean }[] }[] };
+    wire.decisions[0].alternatives[1].selected = true;
+    const generate = model(analysis, matches);
+    generate.mockResolvedValueOnce({ value: wire, metrics });
+    await expect(runWorkflow(defaultCase.request, { index, generate })).rejects.toMatchObject({ phase: "decisions", code: "invalid_output" });
+  });
   it("rejects unregistered rule IDs and SQL excerpts that do not match", async () => {
     const [analysis, recognition] = outputs(defaultCase);
     const draft = structuredClone(defaultCase.draft);
@@ -189,10 +237,10 @@ describe("workflow over knowledge retrieval and DEV-02 state", () => {
   });
 });
 
-function routeRequest() {
+function routeRequest(payload: unknown = defaultCase.request) {
   return new Request(localTestOrigin + "/api/workflow-test", {
     method: "POST", headers: { host: localTestAuthority, origin: localTestOrigin, "content-type": "application/json" },
-    body: JSON.stringify(defaultCase.request),
+    body: JSON.stringify(payload),
   });
 }
 
@@ -204,7 +252,7 @@ function reply(value: unknown) {
   });
 }
 
-function mockedRouter(modelWindow: number) {
+function mockedRouter(modelWindow: number, failCall?: number) {
   const apiKey = "dev05-test-key";
   vi.stubEnv("NODE_ENV", "development");
   vi.stubEnv("OPENROUTER_LOCAL_TEST", "1");
@@ -212,11 +260,14 @@ function mockedRouter(modelWindow: number) {
   vi.stubEnv("OPENROUTER_API_KEY", apiKey);
   vi.spyOn(console, "info").mockImplementation(() => undefined);
   const remaining = outputs(defaultCase);
+  let generations = 0;
   const fetch = vi.fn<typeof globalThis.fetch>().mockImplementation(async (url) => {
     if (String(url).endsWith("/models/user")) return Response.json({ data: [{
       id: fixtureModel, name: "Test", pricing: { prompt: "0", completion: "0" },
       supported_parameters: ["structured_outputs", "reasoning"], context_length: modelWindow,
     }] });
+    generations += 1;
+    if (failCall === generations) return Response.json({ error: { message: "Rate limit" } }, { status: 429 });
     if (!remaining.length) throw new Error("Unexpected completion");
     return reply(remaining.shift());
   });
@@ -236,8 +287,15 @@ describe("local workflow endpoint with the real adapter and mocked HTTP", () => 
     const calls = fetch.mock.calls.filter(([url]) => String(url).endsWith("/chat/completions"));
     expect(calls).toHaveLength(3);
     expect(fetch).toHaveBeenCalledTimes(6);
-    const solutionSchema = JSON.parse(String(calls[2][1]?.body)).response_format.json_schema.schema;
+    const solutionBody = JSON.parse(String(calls[2][1]?.body));
+    expect(solutionBody.messages.at(-1).content).toContain('"allowedMatches":{"D12":["match"]}');
+    const solutionSchema = solutionBody.response_format.json_schema.schema;
     expect(solutionSchema.properties.decisions.items.properties.rules.items.enum).toContain("H04");
+    const operation = solutionSchema.properties.operations.items.properties;
+    expect(operation.sourceIds.items.enum).toEqual(["orders-source"]);
+    expect(operation.inputFindingIds.items.enum).toContain("condition");
+    expect(operation.inputFindingIds.items.enum).not.toContain("na-1.3");
+    expect(operation.calculationIds.maxItems).toBe(0);
     expect(calls.map(([, init]) => JSON.parse(String(init?.body)).max_tokens)).toEqual([5400, 2600, 7600]);
     expect(calls.map(([, init]) => JSON.parse(String(init?.body)).reasoning)).toEqual([
       { enabled: false, effort: "none", exclude: true },
@@ -259,10 +317,57 @@ describe("local workflow endpoint with the real adapter and mocked HTTP", () => 
     expect(fetch).toHaveBeenCalledTimes(1);
   });
 
+  it.each([2, 3])("resumes only unvalidated work after generation %i fails", async (failedCall) => {
+    const { fetch } = mockedRouter(1_000_000, failedCall);
+    async function feed(payload: unknown) {
+      const raw = await (await POST(routeRequest(payload))).text();
+      return raw.trim().split("\n").map((line) => JSON.parse(line) as WorkflowEvent);
+    }
+    const failed = await feed(defaultCase.request);
+    expect(failed.at(-1)).toMatchObject({ type: "error", code: "quota_exceeded" });
+    const checkpoint = failed.findLast((event) => event.type === "checkpoint");
+    if (checkpoint?.type !== "checkpoint" || !checkpoint.resumeToken) throw new Error("Missing resumable validation");
+    const input = { ...defaultCase.request, resumeToken: checkpoint.resumeToken };
+    const callsBefore = fetch.mock.calls.length;
+    expect((await POST(routeRequest({ ...input, question: "A different question" }))).status).toBe(409);
+    expect((await POST(routeRequest({ ...input, modelId: "example/other:free" }))).status).toBe(409);
+    expect((await POST(routeRequest({ ...input, dataSchema: workflowCases.find((fixture) => fixture.request.dataSchema)?.request.dataSchema }))).status).toBe(409);
+    vi.stubEnv("WORKFLOW_KNOWLEDGE_COMMIT", "f".repeat(40));
+    expect((await feed(input)).at(-1)).toMatchObject({ type: "error", code: "checkpoint_stale" });
+    expect(fetch.mock.calls).toHaveLength(callsBefore);
+    vi.stubEnv("WORKFLOW_KNOWLEDGE_COMMIT", commit);
+    const resumed = await feed(input);
+    expect(resumed.filter(({ type }) => type === "measurement")).toHaveLength(4 - failedCall);
+    expect(resumed.at(-1)).toMatchObject({ type: "result", result: { state: { id: checkpoint.result.state.id, status: "complete" }, measurements: expect.arrayContaining([expect.objectContaining({ metrics: expect.objectContaining({ generationCalls: 1 }) })]) } });
+    const completed = resumed.at(-1);
+    if (completed?.type !== "result") throw new Error("Missing completed result");
+    expect(completed.result.measurements).toHaveLength(4);
+    expect((await POST(routeRequest(input))).status).toBe(409);
+  });
   it("does not expose the workflow in production", async () => {
     const { fetch } = mockedRouter(1_000_000);
     vi.stubEnv("NODE_ENV", "production");
     expect((await POST(routeRequest())).status).toBe(404);
     expect(fetch).not.toHaveBeenCalled();
+  });
+});
+
+describe("focused solution retrieval", () => {
+  it.each(workflowCases)("reduces context without dropping linked decision material for $name", (fixture) => {
+    const patterns = fixture.matches.flatMap((match) => match.patternId ? [match.patternId] : []);
+    const decisions = fixture.matches.flatMap((match) => match.decisionItemIds);
+    const sections = Object.entries(fixture.analysis.sections)
+      .filter(([, findings]) => findings?.some(({ assessment }) => assessment.status !== "not-applicable"))
+      .map(([id]) => id);
+    const baseline = retrieveKnowledge(index, { stage: "solution", ids: [...patterns, ...decisions], sectionIds: sections });
+    const focus = retrieveSolutionKnowledge(index, patterns, decisions, sections);
+    const byteLength = (bundle: typeof focus) => buildPrompt("solution", bundle, {}).knowledgeBytes;
+    const included = focus.entries.map(({ id }) => id);
+    expect(included).toEqual(expect.arrayContaining([...patterns, ...decisions]));
+    expect(included.length).toBeLessThan(baseline.entries.length);
+    expect(byteLength(focus)).toBeLessThan(byteLength(baseline));
+    if (fixture.retrievedRule) expect(included).toContain(fixture.retrievedRule);
+    if (patterns.includes("F5-P05")) expect(included).toEqual(expect.arrayContaining(["F5-R11", "A19", "H03"]));
+    if (patterns.includes("F4-P07")) expect(included).toEqual(expect.arrayContaining(["F4-R12", "H05"]));
   });
 });

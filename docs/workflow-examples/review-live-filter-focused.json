@@ -1,0 +1,82 @@
+{
+  "request": {
+    "modelId": "particle-ai/particle-1:free",
+    "dataSchema": {
+      "id": "orders-schema",
+      "evidence": "Synthetic schema supplied for review",
+      "relationships": [],
+      "origin": "supplied",
+      "tables": [
+        {
+          "id": "orders",
+          "keys": [
+            {
+              "evidence": "Synthetic schema key",
+              "columns": [
+                "order_id"
+              ],
+              "kind": "primary"
+            }
+          ],
+          "columns": [
+            {
+              "id": "order_id",
+              "nullable": false,
+              "type": "INT64",
+              "name": "order_id"
+            },
+            {
+              "id": "order_date",
+              "nullable": false,
+              "type": "DATE",
+              "name": "order_date"
+            }
+          ],
+          "name": "orders"
+        }
+      ]
+    },
+    "question": "Using the supplied orders table, list the order_id of orders placed on or after January 1, 2026. Return one row per qualifying order, with no ordering requirement."
+  },
+  "events": [
+    {
+      "type": "progress",
+      "phase": "decisions"
+    },
+    {
+      "type": "measurement",
+      "measurement": {
+        "stage": "solution",
+        "knowledgeBytes": 76809,
+        "contextBytes": 88097,
+        "outputBudget": 7600,
+        "knowledgeEntries": 78,
+        "metrics": {
+          "modelId": "particle-ai/particle-1:free",
+          "generationCalls": 1,
+          "durationMs": 20603,
+          "responseModelId": "particle-ai/particle-1:free",
+          "inputTokens": 23573,
+          "outputTokens": 4907,
+          "totalTokens": 28480,
+          "reasoningTokens": 3241,
+          "reportedCost": 0
+        }
+      }
+    },
+    {
+      "type": "error",
+      "phase": "decisions",
+      "code": "invalid_output",
+      "message": "התוצר לא עבר אימות מבנה או עקיבות.",
+      "details": [
+        "decisions.0.alternatives.0.components: too_small",
+        "decisions.1.alternatives.0.components: too_small",
+        "decisions.2.alternatives.0.components: too_small",
+        "decisions.3.alternatives.0.components: too_small",
+        "decisions.4.alternatives.0.components: too_small",
+        "decisions.5.alternatives.0.components: too_small"
+      ]
+    }
+  ]
+}

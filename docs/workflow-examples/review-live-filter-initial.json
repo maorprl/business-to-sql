@@ -1,0 +1,836 @@
+{
+  "request": {
+    "modelId": "nvidia/nemotron-3.5-super-vl:free",
+    "dataSchema": {
+      "origin": "supplied",
+      "relationships": [],
+      "evidence": "Synthetic schema supplied for review",
+      "id": "orders-schema",
+      "tables": [
+        {
+          "name": "orders",
+          "keys": [
+            {
+              "kind": "primary",
+              "evidence": "Synthetic schema key",
+              "columns": [
+                "order_id"
+              ]
+            }
+          ],
+          "id": "orders",
+          "columns": [
+            {
+              "nullable": false,
+              "name": "order_id",
+              "id": "order_id",
+              "type": "INT64"
+            },
+            {
+              "nullable": false,
+              "name": "order_date",
+              "id": "order_date",
+              "type": "DATE"
+            }
+          ]
+        }
+      ]
+    },
+    "question": "Using the supplied orders table, list the order_id of orders placed on or after January 1, 2026. Return one row per qualifying order, with no ordering requirement."
+  },
+  "events": [
+    {
+      "type": "progress",
+      "phase": "analysis"
+    },
+    {
+      "type": "measurement",
+      "measurement": {
+        "stage": "analysis",
+        "knowledgeBytes": 40066,
+        "contextBytes": 59854,
+        "outputBudget": 5400,
+        "knowledgeEntries": 17,
+        "metrics": {
+          "modelId": "nvidia/nemotron-3.5-super-vl:free",
+          "generationCalls": 1,
+          "durationMs": 11486,
+          "responseModelId": "nvidia/nemotron-3.5-super-vl:free",
+          "inputTokens": 14097,
+          "outputTokens": 896,
+          "totalTokens": 14993,
+          "reasoningTokens": 0,
+          "reportedCost": 0
+        }
+      }
+    },
+    {
+      "type": "checkpoint",
+      "result": {
+        "state": {
+          "schemaVersion": "0.1",
+          "id": "ad85ff16-3346-4b34-80b1-b22d4e3d5a27",
+          "revision": 1,
+          "knowledge": {
+            "commit": "9b9bd7c46da4d5557e8c55979e5f195a49b93792",
+            "analysisVersion": "1.4"
+          },
+          "question": {
+            "id": "question-1",
+            "text": "Using the supplied orders table, list the order_id of orders placed on or after January 1, 2026. Return one row per qualifying order, with no ordering requirement.",
+            "messageId": "question-message",
+            "clarifications": []
+          },
+          "dataSchema": {
+            "id": "orders-schema",
+            "origin": "supplied",
+            "evidence": "Synthetic schema supplied for review",
+            "tables": [
+              {
+                "id": "orders",
+                "name": "orders",
+                "columns": [
+                  {
+                    "id": "order_id",
+                    "name": "order_id",
+                    "type": "INT64",
+                    "nullable": false
+                  },
+                  {
+                    "id": "order_date",
+                    "name": "order_date",
+                    "type": "DATE",
+                    "nullable": false
+                  }
+                ],
+                "keys": [
+                  {
+                    "kind": "primary",
+                    "columns": [
+                      "order_id"
+                    ],
+                    "evidence": "Synthetic schema key"
+                  }
+                ]
+              }
+            ],
+            "relationships": []
+          },
+          "analysis": {
+            "methodologyVersion": "1.4",
+            "coverage": "reviewed",
+            "sections": {
+              "1.1": [
+                {
+                  "id": "known-1.1-col1",
+                  "assessment": {
+                    "status": "known",
+                    "value": {
+                      "name": "order_id",
+                      "kind": "existing",
+                      "position": 1
+                    },
+                    "evidence": [
+                      {
+                        "kind": "user",
+                        "messageId": "question-message"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "1.2": [
+                {
+                  "id": "known-1.2-grain",
+                  "assessment": {
+                    "status": "known",
+                    "value": {
+                      "grain": "one row per qualifying order",
+                      "population": "orders placed on or after January 1, 2026"
+                    },
+                    "evidence": [
+                      {
+                        "kind": "user",
+                        "messageId": "question-message"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "1.3": [
+                {
+                  "id": "na-1.3",
+                  "assessment": {
+                    "status": "not-applicable",
+                    "reason": "No ordering or limit requirement is specified."
+                  }
+                }
+              ],
+              "2.1": [
+                {
+                  "id": "known-2.1-source1",
+                  "assessment": {
+                    "status": "known",
+                    "value": {
+                      "name": "orders",
+                      "role": "all required data",
+                      "requiredData": [
+                        "order_id",
+                        "order_date"
+                      ],
+                      "tableId": "orders"
+                    },
+                    "evidence": [
+                      {
+                        "kind": "user",
+                        "messageId": "question-message"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "2.2": [
+                {
+                  "id": "known-2.2-grain1",
+                  "assessment": {
+                    "status": "known",
+                    "value": {
+                      "sourceId": "known-2.1-source1",
+                      "grain": "one row per order",
+                      "uniquenessOrMultiplicity": "primary key order_id",
+                      "alignment": "matches output grain"
+                    },
+                    "evidence": [
+                      {
+                        "kind": "user",
+                        "messageId": "question-message"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "2.3": [
+                {
+                  "id": "na-2.3",
+                  "assessment": {
+                    "status": "not-applicable",
+                    "reason": "Only one source is required."
+                  }
+                }
+              ],
+              "2.4": [
+                {
+                  "id": "na-2.4",
+                  "assessment": {
+                    "status": "not-applicable",
+                    "reason": "No data combination is required."
+                  }
+                }
+              ],
+              "2.5": [
+                {
+                  "id": "known-2.5-pop1",
+                  "assessment": {
+                    "status": "known",
+                    "value": {
+                      "population": "orders placed on or after January 1, 2026",
+                      "availability": "existing",
+                      "sourceIds": [
+                        "known-2.1-source1"
+                      ]
+                    },
+                    "evidence": [
+                      {
+                        "kind": "user",
+                        "messageId": "question-message"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "3.1": [
+                {
+                  "id": "known-3.1-cond1",
+                  "assessment": {
+                    "status": "known",
+                    "value": {
+                      "condition": "order_date >= '2026-01-01'",
+                      "purpose": "filtering",
+                      "kind": "predicate"
+                    },
+                    "evidence": [
+                      {
+                        "kind": "user",
+                        "messageId": "question-message"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "3.2": [
+                {
+                  "id": "known-3.2-level1",
+                  "assessment": {
+                    "status": "known",
+                    "value": {
+                      "conditionId": "known-3.1-cond1",
+                      "level": "order",
+                      "calculationIds": []
+                    },
+                    "evidence": [
+                      {
+                        "kind": "user",
+                        "messageId": "question-message"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "3.3": [
+                {
+                  "id": "known-3.3-applies1",
+                  "assessment": {
+                    "status": "known",
+                    "value": {
+                      "conditionId": "known-3.1-cond1",
+                      "scope": "source-or-match",
+                      "appliesTo": "orders"
+                    },
+                    "evidence": [
+                      {
+                        "kind": "user",
+                        "messageId": "question-message"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "3.4": [
+                {
+                  "id": "na-3.4",
+                  "assessment": {
+                    "status": "not-applicable",
+                    "reason": "Only one condition exists."
+                  }
+                }
+              ],
+              "4.1": [
+                {
+                  "id": "na-4.1",
+                  "assessment": {
+                    "status": "not-applicable",
+                    "reason": "No calculation is required."
+                  }
+                }
+              ],
+              "4.2": [
+                {
+                  "id": "na-4.2",
+                  "assessment": {
+                    "status": "not-applicable",
+                    "reason": "No calculation is required."
+                  }
+                }
+              ],
+              "4.3": [
+                {
+                  "id": "na-4.3",
+                  "assessment": {
+                    "status": "not-applicable",
+                    "reason": "No inter-row dependency exists."
+                  }
+                }
+              ],
+              "4.4": [
+                {
+                  "id": "na-4.4",
+                  "assessment": {
+                    "status": "not-applicable",
+                    "reason": "No calculation dependencies exist."
+                  }
+                }
+              ],
+              "4.5": [
+                {
+                  "id": "na-4.5",
+                  "assessment": {
+                    "status": "not-applicable",
+                    "reason": "No calculation exists."
+                  }
+                }
+              ]
+            }
+          },
+          "patternMatches": [],
+          "decisions": [],
+          "status": "partial"
+        },
+        "measurements": [
+          {
+            "stage": "analysis",
+            "knowledgeBytes": 40066,
+            "contextBytes": 59854,
+            "outputBudget": 5400,
+            "knowledgeEntries": 17,
+            "metrics": {
+              "modelId": "nvidia/nemotron-3.5-super-vl:free",
+              "generationCalls": 1,
+              "durationMs": 11486,
+              "responseModelId": "nvidia/nemotron-3.5-super-vl:free",
+              "inputTokens": 14097,
+              "outputTokens": 896,
+              "totalTokens": 14993,
+              "reasoningTokens": 0,
+              "reportedCost": 0
+            }
+          }
+        ],
+        "knowledgeVersion": "sha256:5dd927ded6d61573f69d1685ac1c7b461d8c5c4ca6104f852c11c4f9a90c6fbe"
+      }
+    },
+    {
+      "type": "progress",
+      "phase": "recognition"
+    },
+    {
+      "type": "measurement",
+      "measurement": {
+        "stage": "recognition",
+        "knowledgeBytes": 46551,
+        "contextBytes": 51643,
+        "outputBudget": 2600,
+        "knowledgeEntries": 60,
+        "metrics": {
+          "modelId": "nvidia/nemotron-3.5-super-vl:free",
+          "generationCalls": 1,
+          "durationMs": 3149,
+          "responseModelId": "nvidia/nemotron-3.5-super-vl:free",
+          "inputTokens": 14818,
+          "outputTokens": 221,
+          "totalTokens": 15039,
+          "reasoningTokens": 0,
+          "reportedCost": 0
+        }
+      }
+    },
+    {
+      "type": "checkpoint",
+      "result": {
+        "state": {
+          "schemaVersion": "0.1",
+          "id": "ad85ff16-3346-4b34-80b1-b22d4e3d5a27",
+          "revision": 1,
+          "knowledge": {
+            "commit": "9b9bd7c46da4d5557e8c55979e5f195a49b93792",
+            "analysisVersion": "1.4"
+          },
+          "question": {
+            "id": "question-1",
+            "text": "Using the supplied orders table, list the order_id of orders placed on or after January 1, 2026. Return one row per qualifying order, with no ordering requirement.",
+            "messageId": "question-message",
+            "clarifications": []
+          },
+          "dataSchema": {
+            "id": "orders-schema",
+            "origin": "supplied",
+            "evidence": "Synthetic schema supplied for review",
+            "tables": [
+              {
+                "id": "orders",
+                "name": "orders",
+                "columns": [
+                  {
+                    "id": "order_id",
+                    "name": "order_id",
+                    "type": "INT64",
+                    "nullable": false
+                  },
+                  {
+                    "id": "order_date",
+                    "name": "order_date",
+                    "type": "DATE",
+                    "nullable": false
+                  }
+                ],
+                "keys": [
+                  {
+                    "kind": "primary",
+                    "columns": [
+                      "order_id"
+                    ],
+                    "evidence": "Synthetic schema key"
+                  }
+                ]
+              }
+            ],
+            "relationships": []
+          },
+          "analysis": {
+            "methodologyVersion": "1.4",
+            "coverage": "reviewed",
+            "sections": {
+              "1.1": [
+                {
+                  "id": "known-1.1-col1",
+                  "assessment": {
+                    "status": "known",
+                    "value": {
+                      "name": "order_id",
+                      "kind": "existing",
+                      "position": 1
+                    },
+                    "evidence": [
+                      {
+                        "kind": "user",
+                        "messageId": "question-message"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "1.2": [
+                {
+                  "id": "known-1.2-grain",
+                  "assessment": {
+                    "status": "known",
+                    "value": {
+                      "grain": "one row per qualifying order",
+                      "population": "orders placed on or after January 1, 2026"
+                    },
+                    "evidence": [
+                      {
+                        "kind": "user",
+                        "messageId": "question-message"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "1.3": [
+                {
+                  "id": "na-1.3",
+                  "assessment": {
+                    "status": "not-applicable",
+                    "reason": "No ordering or limit requirement is specified."
+                  }
+                }
+              ],
+              "2.1": [
+                {
+                  "id": "known-2.1-source1",
+                  "assessment": {
+                    "status": "known",
+                    "value": {
+                      "name": "orders",
+                      "role": "all required data",
+                      "requiredData": [
+                        "order_id",
+                        "order_date"
+                      ],
+                      "tableId": "orders"
+                    },
+                    "evidence": [
+                      {
+                        "kind": "user",
+                        "messageId": "question-message"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "2.2": [
+                {
+                  "id": "known-2.2-grain1",
+                  "assessment": {
+                    "status": "known",
+                    "value": {
+                      "sourceId": "known-2.1-source1",
+                      "grain": "one row per order",
+                      "uniquenessOrMultiplicity": "primary key order_id",
+                      "alignment": "matches output grain"
+                    },
+                    "evidence": [
+                      {
+                        "kind": "user",
+                        "messageId": "question-message"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "2.3": [
+                {
+                  "id": "na-2.3",
+                  "assessment": {
+                    "status": "not-applicable",
+                    "reason": "Only one source is required."
+                  }
+                }
+              ],
+              "2.4": [
+                {
+                  "id": "na-2.4",
+                  "assessment": {
+                    "status": "not-applicable",
+                    "reason": "No data combination is required."
+                  }
+                }
+              ],
+              "2.5": [
+                {
+                  "id": "known-2.5-pop1",
+                  "assessment": {
+                    "status": "known",
+                    "value": {
+                      "population": "orders placed on or after January 1, 2026",
+                      "availability": "existing",
+                      "sourceIds": [
+                        "known-2.1-source1"
+                      ]
+                    },
+                    "evidence": [
+                      {
+                        "kind": "user",
+                        "messageId": "question-message"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "3.1": [
+                {
+                  "id": "known-3.1-cond1",
+                  "assessment": {
+                    "status": "known",
+                    "value": {
+                      "condition": "order_date >= '2026-01-01'",
+                      "purpose": "filtering",
+                      "kind": "predicate"
+                    },
+                    "evidence": [
+                      {
+                        "kind": "user",
+                        "messageId": "question-message"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "3.2": [
+                {
+                  "id": "known-3.2-level1",
+                  "assessment": {
+                    "status": "known",
+                    "value": {
+                      "conditionId": "known-3.1-cond1",
+                      "level": "order",
+                      "calculationIds": []
+                    },
+                    "evidence": [
+                      {
+                        "kind": "user",
+                        "messageId": "question-message"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "3.3": [
+                {
+                  "id": "known-3.3-applies1",
+                  "assessment": {
+                    "status": "known",
+                    "value": {
+                      "conditionId": "known-3.1-cond1",
+                      "scope": "source-or-match",
+                      "appliesTo": "orders"
+                    },
+                    "evidence": [
+                      {
+                        "kind": "user",
+                        "messageId": "question-message"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "3.4": [
+                {
+                  "id": "na-3.4",
+                  "assessment": {
+                    "status": "not-applicable",
+                    "reason": "Only one condition exists."
+                  }
+                }
+              ],
+              "4.1": [
+                {
+                  "id": "na-4.1",
+                  "assessment": {
+                    "status": "not-applicable",
+                    "reason": "No calculation is required."
+                  }
+                }
+              ],
+              "4.2": [
+                {
+                  "id": "na-4.2",
+                  "assessment": {
+                    "status": "not-applicable",
+                    "reason": "No calculation is required."
+                  }
+                }
+              ],
+              "4.3": [
+                {
+                  "id": "na-4.3",
+                  "assessment": {
+                    "status": "not-applicable",
+                    "reason": "No inter-row dependency exists."
+                  }
+                }
+              ],
+              "4.4": [
+                {
+                  "id": "na-4.4",
+                  "assessment": {
+                    "status": "not-applicable",
+                    "reason": "No calculation dependencies exist."
+                  }
+                }
+              ],
+              "4.5": [
+                {
+                  "id": "na-4.5",
+                  "assessment": {
+                    "status": "not-applicable",
+                    "reason": "No calculation exists."
+                  }
+                }
+              ]
+            }
+          },
+          "patternMatches": [
+            {
+              "id": "question-1-match-1",
+              "findingIds": [
+                "known-1.1-col1",
+                "known-1.2-grain",
+                "known-2.1-source1",
+                "known-2.2-grain1",
+                "known-2.5-pop1",
+                "known-3.1-cond1",
+                "known-3.2-level1",
+                "known-3.3-applies1",
+                "na-1.3"
+              ],
+              "decisionItemIds": [
+                "D01",
+                "D03",
+                "D05",
+                "D06",
+                "D09",
+                "D12",
+                "D13",
+                "D15",
+                "D23"
+              ],
+              "reason": "All required data exists in one table. Select order_id where order_date >= '2026-01-01'; grain preserved as one row per order.",
+              "status": "recognized",
+              "patternId": "F1-P01"
+            }
+          ],
+          "decisions": [],
+          "status": "partial"
+        },
+        "measurements": [
+          {
+            "stage": "analysis",
+            "knowledgeBytes": 40066,
+            "contextBytes": 59854,
+            "outputBudget": 5400,
+            "knowledgeEntries": 17,
+            "metrics": {
+              "modelId": "nvidia/nemotron-3.5-super-vl:free",
+              "generationCalls": 1,
+              "durationMs": 11486,
+              "responseModelId": "nvidia/nemotron-3.5-super-vl:free",
+              "inputTokens": 14097,
+              "outputTokens": 896,
+              "totalTokens": 14993,
+              "reasoningTokens": 0,
+              "reportedCost": 0
+            }
+          },
+          {
+            "stage": "recognition",
+            "knowledgeBytes": 46551,
+            "contextBytes": 51643,
+            "outputBudget": 2600,
+            "knowledgeEntries": 60,
+            "metrics": {
+              "modelId": "nvidia/nemotron-3.5-super-vl:free",
+              "generationCalls": 1,
+              "durationMs": 3149,
+              "responseModelId": "nvidia/nemotron-3.5-super-vl:free",
+              "inputTokens": 14818,
+              "outputTokens": 221,
+              "totalTokens": 15039,
+              "reasoningTokens": 0,
+              "reportedCost": 0
+            }
+          }
+        ],
+        "knowledgeVersion": "sha256:5dd927ded6d61573f69d1685ac1c7b461d8c5c4ca6104f852c11c4f9a90c6fbe"
+      }
+    },
+    {
+      "type": "progress",
+      "phase": "decisions"
+    },
+    {
+      "type": "measurement",
+      "measurement": {
+        "stage": "solution",
+        "knowledgeBytes": 65674,
+        "contextBytes": 76459,
+        "outputBudget": 7600,
+        "knowledgeEntries": 62,
+        "metrics": {
+          "modelId": "nvidia/nemotron-3.5-super-vl:free",
+          "generationCalls": 1,
+          "durationMs": 25141,
+          "responseModelId": "nvidia/nemotron-3.5-super-vl:free",
+          "inputTokens": 19972,
+          "outputTokens": 3236,
+          "totalTokens": 23208,
+          "reasoningTokens": 1023,
+          "reportedCost": 0
+        }
+      }
+    },
+    {
+      "type": "progress",
+      "phase": "sql-components"
+    },
+    {
+      "type": "progress",
+      "phase": "sql"
+    },
+    {
+      "type": "progress",
+      "phase": "validation"
+    },
+    {
+      "type": "error",
+      "phase": "validation",
+      "code": "invalid_output",
+      "message": "התוצר לא עבר אימות מבנה או עקיבות.",
+      "details": [
+        "plan.operations.0.decisionIds.0: custom",
+        "plan.operations.2.decisionIds.0: custom",
+        "plan.operations.2.decisionIds.1: custom"
+      ]
+    }
+  ]
+}

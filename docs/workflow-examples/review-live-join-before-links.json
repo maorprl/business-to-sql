@@ -1,0 +1,1175 @@
+{
+  "request": {
+    "modelId": "baidu/ernie-5.5-flash-preview:free",
+    "dataSchema": {
+      "origin": "supplied",
+      "tables": [
+        {
+          "keys": [
+            {
+              "kind": "primary",
+              "columns": [
+                "order_id"
+              ],
+              "evidence": "Synthetic schema key"
+            }
+          ],
+          "columns": [
+            {
+              "type": "INT64",
+              "nullable": false,
+              "name": "order_id",
+              "id": "order_id"
+            },
+            {
+              "type": "DATE",
+              "nullable": false,
+              "name": "order_date",
+              "id": "order_date"
+            },
+            {
+              "type": "INT64",
+              "nullable": false,
+              "name": "customer_id",
+              "id": "customer_id"
+            }
+          ],
+          "name": "orders",
+          "id": "orders"
+        },
+        {
+          "keys": [
+            {
+              "kind": "primary",
+              "columns": [
+                "customer_id"
+              ],
+              "evidence": "Synthetic schema key"
+            }
+          ],
+          "columns": [
+            {
+              "type": "INT64",
+              "nullable": false,
+              "name": "customer_id",
+              "id": "customer_id"
+            },
+            {
+              "type": "STRING",
+              "nullable": false,
+              "name": "customer_name",
+              "id": "customer_name"
+            }
+          ],
+          "name": "customers",
+          "id": "customers"
+        }
+      ],
+      "relationships": [
+        {
+          "toTable": "customers",
+          "fromTable": "orders",
+          "columnPairs": [
+            {
+              "to": "customer_id",
+              "from": "customer_id"
+            }
+          ],
+          "cardinality": {
+            "evidence": "Customers are unique per customer_id",
+            "status": "known",
+            "value": "N:1"
+          },
+          "id": "orders-customer"
+        }
+      ],
+      "evidence": "Synthetic schema supplied for review",
+      "id": "orders-schema"
+    },
+    "question": "List every order_id and its customer_name. Match orders.customer_id to customers.customer_id. Preserve orders without a matching customer and return NULL for their customer_name. customers.customer_id is unique; output one row per order."
+  },
+  "events": [
+    {
+      "type": "progress",
+      "phase": "analysis"
+    },
+    {
+      "type": "measurement",
+      "measurement": {
+        "stage": "analysis",
+        "knowledgeBytes": 40066,
+        "contextBytes": 56943,
+        "outputBudget": 5400,
+        "knowledgeEntries": 17,
+        "metrics": {
+          "modelId": "baidu/ernie-5.5-flash-preview:free",
+          "generationCalls": 1,
+          "durationMs": 4461,
+          "responseModelId": "baidu/ernie-5.5-flash-preview:free",
+          "inputTokens": 16024,
+          "outputTokens": 863,
+          "totalTokens": 16887,
+          "reasoningTokens": 0,
+          "reportedCost": 0
+        }
+      }
+    },
+    {
+      "type": "checkpoint",
+      "result": {
+        "state": {
+          "schemaVersion": "0.1",
+          "id": "f8b3b1d7-804f-4989-abba-708859bf453a",
+          "revision": 1,
+          "knowledge": {
+            "commit": "9b9bd7c46da4d5557e8c55979e5f195a49b93792",
+            "analysisVersion": "1.4"
+          },
+          "question": {
+            "id": "question-1",
+            "text": "List every order_id and its customer_name. Match orders.customer_id to customers.customer_id. Preserve orders without a matching customer and return NULL for their customer_name. customers.customer_id is unique; output one row per order.",
+            "messageId": "question-message",
+            "clarifications": []
+          },
+          "dataSchema": {
+            "id": "orders-schema",
+            "origin": "supplied",
+            "evidence": "Synthetic schema supplied for review",
+            "tables": [
+              {
+                "id": "orders",
+                "name": "orders",
+                "columns": [
+                  {
+                    "id": "order_id",
+                    "name": "order_id",
+                    "type": "INT64",
+                    "nullable": false
+                  },
+                  {
+                    "id": "order_date",
+                    "name": "order_date",
+                    "type": "DATE",
+                    "nullable": false
+                  },
+                  {
+                    "id": "customer_id",
+                    "name": "customer_id",
+                    "type": "INT64",
+                    "nullable": false
+                  }
+                ],
+                "keys": [
+                  {
+                    "kind": "primary",
+                    "columns": [
+                      "order_id"
+                    ],
+                    "evidence": "Synthetic schema key"
+                  }
+                ]
+              },
+              {
+                "id": "customers",
+                "name": "customers",
+                "columns": [
+                  {
+                    "id": "customer_id",
+                    "name": "customer_id",
+                    "type": "INT64",
+                    "nullable": false
+                  },
+                  {
+                    "id": "customer_name",
+                    "name": "customer_name",
+                    "type": "STRING",
+                    "nullable": false
+                  }
+                ],
+                "keys": [
+                  {
+                    "kind": "primary",
+                    "columns": [
+                      "customer_id"
+                    ],
+                    "evidence": "Synthetic schema key"
+                  }
+                ]
+              }
+            ],
+            "relationships": [
+              {
+                "id": "orders-customer",
+                "fromTable": "orders",
+                "toTable": "customers",
+                "columnPairs": [
+                  {
+                    "from": "customer_id",
+                    "to": "customer_id"
+                  }
+                ],
+                "cardinality": {
+                  "status": "known",
+                  "value": "N:1",
+                  "evidence": "Customers are unique per customer_id"
+                }
+              }
+            ]
+          },
+          "analysis": {
+            "methodologyVersion": "1.4",
+            "coverage": "reviewed",
+            "sections": {
+              "1.1": [
+                {
+                  "id": "f-1-1-order-id",
+                  "assessment": {
+                    "status": "known",
+                    "value": {
+                      "name": "order_id",
+                      "kind": "existing",
+                      "position": 1
+                    },
+                    "evidence": [
+                      {
+                        "kind": "user",
+                        "messageId": "question-message"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "id": "f-1-1-cust-name",
+                  "assessment": {
+                    "status": "known",
+                    "value": {
+                      "name": "customer_name",
+                      "kind": "existing",
+                      "position": 2
+                    },
+                    "evidence": [
+                      {
+                        "kind": "user",
+                        "messageId": "question-message"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "1.2": [
+                {
+                  "id": "f-1-2-order",
+                  "assessment": {
+                    "status": "known",
+                    "value": {
+                      "grain": "שורה לכל הזמנה",
+                      "population": "כל ההזמנות"
+                    },
+                    "evidence": [
+                      {
+                        "kind": "user",
+                        "messageId": "question-message"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "1.3": [
+                {
+                  "id": "na-1.3",
+                  "assessment": {
+                    "status": "not-applicable",
+                    "reason": "לא נדרש מיון או הגבלת שורות"
+                  }
+                }
+              ],
+              "2.1": [
+                {
+                  "id": "f-2-1-orders",
+                  "assessment": {
+                    "status": "known",
+                    "value": {
+                      "name": "orders",
+                      "role": "מקור עובדות: order_id ו-customer_id לכל הזמנה",
+                      "requiredData": [
+                        "order_id",
+                        "customer_id"
+                      ],
+                      "tableId": "orders"
+                    },
+                    "evidence": [
+                      {
+                        "kind": "schema",
+                        "tableId": "orders"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "id": "f-2-1-customers",
+                  "assessment": {
+                    "status": "known",
+                    "value": {
+                      "name": "customers",
+                      "role": "השלמת שם הלקוח לפי customer_id",
+                      "requiredData": [
+                        "customer_id",
+                        "customer_name"
+                      ],
+                      "tableId": "customers"
+                    },
+                    "evidence": [
+                      {
+                        "kind": "schema",
+                        "tableId": "customers"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "2.2": [
+                {
+                  "id": "f-2-2-orders",
+                  "assessment": {
+                    "status": "known",
+                    "value": {
+                      "sourceId": "f-2-1-orders",
+                      "grain": "רשומה = הזמנה אחת (מפתח ראשי order_id)",
+                      "uniquenessOrMultiplicity": "order_id ייחודי; customer_id עשוי לחזור",
+                      "alignment": "רמת המקור זהה לרמת התוצאה"
+                    },
+                    "evidence": [
+                      {
+                        "kind": "schema",
+                        "tableId": "orders"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "id": "f-2-2-customers",
+                  "assessment": {
+                    "status": "known",
+                    "value": {
+                      "sourceId": "f-2-1-customers",
+                      "grain": "רשומה = לקוח אחד (מפתח ראשי customer_id)",
+                      "uniquenessOrMultiplicity": "customer_id ייחודי, ללא כפילות בהתאמה",
+                      "alignment": "רמת פירוט גבוהה יותר; נדרשת התאמה ברמת ההזמנה"
+                    },
+                    "evidence": [
+                      {
+                        "kind": "schema",
+                        "tableId": "customers"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "2.3": [
+                {
+                  "id": "f-2-3-rel",
+                  "assessment": {
+                    "status": "known",
+                    "value": {
+                      "fromSourceId": "f-2-1-orders",
+                      "toSourceId": "f-2-1-customers",
+                      "matchCondition": "orders.customer_id = customers.customer_id",
+                      "cardinality": {
+                        "status": "known",
+                        "value": "N:1",
+                        "evidence": [
+                          {
+                            "kind": "schema",
+                            "tableId": "orders",
+                            "relationshipId": "orders-customer"
+                          }
+                        ]
+                      }
+                    },
+                    "evidence": [
+                      {
+                        "kind": "schema",
+                        "tableId": "orders",
+                        "relationshipId": "orders-customer"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "2.4": [
+                {
+                  "id": "f-2-4-enrich",
+                  "assessment": {
+                    "status": "known",
+                    "value": {
+                      "sourceIds": [
+                        "f-2-1-orders",
+                        "f-2-1-customers"
+                      ],
+                      "kind": "enrichment",
+                      "purpose": "השלמת מידע: צירוף שם הלקוח לכל הזמנה"
+                    },
+                    "evidence": [
+                      {
+                        "kind": "user",
+                        "messageId": "question-message"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "2.5": [
+                {
+                  "id": "f-2-5-existing",
+                  "assessment": {
+                    "status": "known",
+                    "value": {
+                      "population": "כל ההזמנות, כולל הזמנות ללא לקוח מתאים",
+                      "availability": "existing",
+                      "sourceIds": [
+                        "f-2-1-orders"
+                      ]
+                    },
+                    "evidence": [
+                      {
+                        "kind": "user",
+                        "messageId": "question-message"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "3.1": [
+                {
+                  "id": "na-3.1",
+                  "assessment": {
+                    "status": "not-applicable",
+                    "reason": "אין תנאים; ההתאמה מתוארת ב-2.3"
+                  }
+                }
+              ],
+              "3.2": [
+                {
+                  "id": "na-3.2",
+                  "assessment": {
+                    "status": "not-applicable",
+                    "reason": "אין תנאים"
+                  }
+                }
+              ],
+              "3.3": [
+                {
+                  "id": "na-3.3",
+                  "assessment": {
+                    "status": "not-applicable",
+                    "reason": "אין תנאים"
+                  }
+                }
+              ],
+              "3.4": [
+                {
+                  "id": "na-3.4",
+                  "assessment": {
+                    "status": "not-applicable",
+                    "reason": "אין תנאים"
+                  }
+                }
+              ],
+              "4.1": [
+                {
+                  "id": "na-4.1",
+                  "assessment": {
+                    "status": "not-applicable",
+                    "reason": "אין ערך מחושב; NULL הוא כלל תוצאה בלבד"
+                  }
+                }
+              ],
+              "4.2": [
+                {
+                  "id": "na-4.2",
+                  "assessment": {
+                    "status": "not-applicable",
+                    "reason": "אין חישובים"
+                  }
+                }
+              ],
+              "4.3": [
+                {
+                  "id": "na-4.3",
+                  "assessment": {
+                    "status": "not-applicable",
+                    "reason": "אין תלות בין שורות"
+                  }
+                }
+              ],
+              "4.4": [
+                {
+                  "id": "na-4.4",
+                  "assessment": {
+                    "status": "not-applicable",
+                    "reason": "אין חישובים"
+                  }
+                }
+              ],
+              "4.5": [
+                {
+                  "id": "na-4.5",
+                  "assessment": {
+                    "status": "not-applicable",
+                    "reason": "אין חישובים"
+                  }
+                }
+              ]
+            }
+          },
+          "patternMatches": [],
+          "decisions": [],
+          "status": "partial"
+        },
+        "measurements": [
+          {
+            "stage": "analysis",
+            "knowledgeBytes": 40066,
+            "contextBytes": 56943,
+            "outputBudget": 5400,
+            "knowledgeEntries": 17,
+            "metrics": {
+              "modelId": "baidu/ernie-5.5-flash-preview:free",
+              "generationCalls": 1,
+              "durationMs": 4461,
+              "responseModelId": "baidu/ernie-5.5-flash-preview:free",
+              "inputTokens": 16024,
+              "outputTokens": 863,
+              "totalTokens": 16887,
+              "reasoningTokens": 0,
+              "reportedCost": 0
+            }
+          }
+        ],
+        "knowledgeVersion": "sha256:5dd927ded6d61573f69d1685ac1c7b461d8c5c4ca6104f852c11c4f9a90c6fbe"
+      }
+    },
+    {
+      "type": "progress",
+      "phase": "recognition"
+    },
+    {
+      "type": "measurement",
+      "measurement": {
+        "stage": "recognition",
+        "knowledgeBytes": 46551,
+        "contextBytes": 53427,
+        "outputBudget": 2600,
+        "knowledgeEntries": 60,
+        "metrics": {
+          "modelId": "baidu/ernie-5.5-flash-preview:free",
+          "generationCalls": 1,
+          "durationMs": 3652,
+          "responseModelId": "baidu/ernie-5.5-flash-preview:free",
+          "inputTokens": 15724,
+          "outputTokens": 463,
+          "totalTokens": 16187,
+          "reasoningTokens": 0,
+          "reportedCost": 0
+        }
+      }
+    },
+    {
+      "type": "checkpoint",
+      "result": {
+        "state": {
+          "schemaVersion": "0.1",
+          "id": "f8b3b1d7-804f-4989-abba-708859bf453a",
+          "revision": 1,
+          "knowledge": {
+            "commit": "9b9bd7c46da4d5557e8c55979e5f195a49b93792",
+            "analysisVersion": "1.4"
+          },
+          "question": {
+            "id": "question-1",
+            "text": "List every order_id and its customer_name. Match orders.customer_id to customers.customer_id. Preserve orders without a matching customer and return NULL for their customer_name. customers.customer_id is unique; output one row per order.",
+            "messageId": "question-message",
+            "clarifications": []
+          },
+          "dataSchema": {
+            "id": "orders-schema",
+            "origin": "supplied",
+            "evidence": "Synthetic schema supplied for review",
+            "tables": [
+              {
+                "id": "orders",
+                "name": "orders",
+                "columns": [
+                  {
+                    "id": "order_id",
+                    "name": "order_id",
+                    "type": "INT64",
+                    "nullable": false
+                  },
+                  {
+                    "id": "order_date",
+                    "name": "order_date",
+                    "type": "DATE",
+                    "nullable": false
+                  },
+                  {
+                    "id": "customer_id",
+                    "name": "customer_id",
+                    "type": "INT64",
+                    "nullable": false
+                  }
+                ],
+                "keys": [
+                  {
+                    "kind": "primary",
+                    "columns": [
+                      "order_id"
+                    ],
+                    "evidence": "Synthetic schema key"
+                  }
+                ]
+              },
+              {
+                "id": "customers",
+                "name": "customers",
+                "columns": [
+                  {
+                    "id": "customer_id",
+                    "name": "customer_id",
+                    "type": "INT64",
+                    "nullable": false
+                  },
+                  {
+                    "id": "customer_name",
+                    "name": "customer_name",
+                    "type": "STRING",
+                    "nullable": false
+                  }
+                ],
+                "keys": [
+                  {
+                    "kind": "primary",
+                    "columns": [
+                      "customer_id"
+                    ],
+                    "evidence": "Synthetic schema key"
+                  }
+                ]
+              }
+            ],
+            "relationships": [
+              {
+                "id": "orders-customer",
+                "fromTable": "orders",
+                "toTable": "customers",
+                "columnPairs": [
+                  {
+                    "from": "customer_id",
+                    "to": "customer_id"
+                  }
+                ],
+                "cardinality": {
+                  "status": "known",
+                  "value": "N:1",
+                  "evidence": "Customers are unique per customer_id"
+                }
+              }
+            ]
+          },
+          "analysis": {
+            "methodologyVersion": "1.4",
+            "coverage": "reviewed",
+            "sections": {
+              "1.1": [
+                {
+                  "id": "f-1-1-order-id",
+                  "assessment": {
+                    "status": "known",
+                    "value": {
+                      "name": "order_id",
+                      "kind": "existing",
+                      "position": 1
+                    },
+                    "evidence": [
+                      {
+                        "kind": "user",
+                        "messageId": "question-message"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "id": "f-1-1-cust-name",
+                  "assessment": {
+                    "status": "known",
+                    "value": {
+                      "name": "customer_name",
+                      "kind": "existing",
+                      "position": 2
+                    },
+                    "evidence": [
+                      {
+                        "kind": "user",
+                        "messageId": "question-message"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "1.2": [
+                {
+                  "id": "f-1-2-order",
+                  "assessment": {
+                    "status": "known",
+                    "value": {
+                      "grain": "שורה לכל הזמנה",
+                      "population": "כל ההזמנות"
+                    },
+                    "evidence": [
+                      {
+                        "kind": "user",
+                        "messageId": "question-message"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "1.3": [
+                {
+                  "id": "na-1.3",
+                  "assessment": {
+                    "status": "not-applicable",
+                    "reason": "לא נדרש מיון או הגבלת שורות"
+                  }
+                }
+              ],
+              "2.1": [
+                {
+                  "id": "f-2-1-orders",
+                  "assessment": {
+                    "status": "known",
+                    "value": {
+                      "name": "orders",
+                      "role": "מקור עובדות: order_id ו-customer_id לכל הזמנה",
+                      "requiredData": [
+                        "order_id",
+                        "customer_id"
+                      ],
+                      "tableId": "orders"
+                    },
+                    "evidence": [
+                      {
+                        "kind": "schema",
+                        "tableId": "orders"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "id": "f-2-1-customers",
+                  "assessment": {
+                    "status": "known",
+                    "value": {
+                      "name": "customers",
+                      "role": "השלמת שם הלקוח לפי customer_id",
+                      "requiredData": [
+                        "customer_id",
+                        "customer_name"
+                      ],
+                      "tableId": "customers"
+                    },
+                    "evidence": [
+                      {
+                        "kind": "schema",
+                        "tableId": "customers"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "2.2": [
+                {
+                  "id": "f-2-2-orders",
+                  "assessment": {
+                    "status": "known",
+                    "value": {
+                      "sourceId": "f-2-1-orders",
+                      "grain": "רשומה = הזמנה אחת (מפתח ראשי order_id)",
+                      "uniquenessOrMultiplicity": "order_id ייחודי; customer_id עשוי לחזור",
+                      "alignment": "רמת המקור זהה לרמת התוצאה"
+                    },
+                    "evidence": [
+                      {
+                        "kind": "schema",
+                        "tableId": "orders"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "id": "f-2-2-customers",
+                  "assessment": {
+                    "status": "known",
+                    "value": {
+                      "sourceId": "f-2-1-customers",
+                      "grain": "רשומה = לקוח אחד (מפתח ראשי customer_id)",
+                      "uniquenessOrMultiplicity": "customer_id ייחודי, ללא כפילות בהתאמה",
+                      "alignment": "רמת פירוט גבוהה יותר; נדרשת התאמה ברמת ההזמנה"
+                    },
+                    "evidence": [
+                      {
+                        "kind": "schema",
+                        "tableId": "customers"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "2.3": [
+                {
+                  "id": "f-2-3-rel",
+                  "assessment": {
+                    "status": "known",
+                    "value": {
+                      "fromSourceId": "f-2-1-orders",
+                      "toSourceId": "f-2-1-customers",
+                      "matchCondition": "orders.customer_id = customers.customer_id",
+                      "cardinality": {
+                        "status": "known",
+                        "value": "N:1",
+                        "evidence": [
+                          {
+                            "kind": "schema",
+                            "tableId": "orders",
+                            "relationshipId": "orders-customer"
+                          }
+                        ]
+                      }
+                    },
+                    "evidence": [
+                      {
+                        "kind": "schema",
+                        "tableId": "orders",
+                        "relationshipId": "orders-customer"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "2.4": [
+                {
+                  "id": "f-2-4-enrich",
+                  "assessment": {
+                    "status": "known",
+                    "value": {
+                      "sourceIds": [
+                        "f-2-1-orders",
+                        "f-2-1-customers"
+                      ],
+                      "kind": "enrichment",
+                      "purpose": "השלמת מידע: צירוף שם הלקוח לכל הזמנה"
+                    },
+                    "evidence": [
+                      {
+                        "kind": "user",
+                        "messageId": "question-message"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "2.5": [
+                {
+                  "id": "f-2-5-existing",
+                  "assessment": {
+                    "status": "known",
+                    "value": {
+                      "population": "כל ההזמנות, כולל הזמנות ללא לקוח מתאים",
+                      "availability": "existing",
+                      "sourceIds": [
+                        "f-2-1-orders"
+                      ]
+                    },
+                    "evidence": [
+                      {
+                        "kind": "user",
+                        "messageId": "question-message"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "3.1": [
+                {
+                  "id": "na-3.1",
+                  "assessment": {
+                    "status": "not-applicable",
+                    "reason": "אין תנאים; ההתאמה מתוארת ב-2.3"
+                  }
+                }
+              ],
+              "3.2": [
+                {
+                  "id": "na-3.2",
+                  "assessment": {
+                    "status": "not-applicable",
+                    "reason": "אין תנאים"
+                  }
+                }
+              ],
+              "3.3": [
+                {
+                  "id": "na-3.3",
+                  "assessment": {
+                    "status": "not-applicable",
+                    "reason": "אין תנאים"
+                  }
+                }
+              ],
+              "3.4": [
+                {
+                  "id": "na-3.4",
+                  "assessment": {
+                    "status": "not-applicable",
+                    "reason": "אין תנאים"
+                  }
+                }
+              ],
+              "4.1": [
+                {
+                  "id": "na-4.1",
+                  "assessment": {
+                    "status": "not-applicable",
+                    "reason": "אין ערך מחושב; NULL הוא כלל תוצאה בלבד"
+                  }
+                }
+              ],
+              "4.2": [
+                {
+                  "id": "na-4.2",
+                  "assessment": {
+                    "status": "not-applicable",
+                    "reason": "אין חישובים"
+                  }
+                }
+              ],
+              "4.3": [
+                {
+                  "id": "na-4.3",
+                  "assessment": {
+                    "status": "not-applicable",
+                    "reason": "אין תלות בין שורות"
+                  }
+                }
+              ],
+              "4.4": [
+                {
+                  "id": "na-4.4",
+                  "assessment": {
+                    "status": "not-applicable",
+                    "reason": "אין חישובים"
+                  }
+                }
+              ],
+              "4.5": [
+                {
+                  "id": "na-4.5",
+                  "assessment": {
+                    "status": "not-applicable",
+                    "reason": "אין חישובים"
+                  }
+                }
+              ]
+            }
+          },
+          "patternMatches": [
+            {
+              "id": "m-1",
+              "findingIds": [
+                "f-2-1-orders",
+                "f-2-1-customers",
+                "f-2-3-rel",
+                "f-2-4-enrich"
+              ],
+              "decisionItemIds": [
+                "D06",
+                "D07",
+                "D08",
+                "D11"
+              ],
+              "reason": "השלמת שם לקוח להזמנה לפי התאמת מפתח",
+              "status": "recognized",
+              "patternId": "F1-P02"
+            },
+            {
+              "id": "m-2",
+              "findingIds": [
+                "f-1-2-order",
+                "f-2-2-orders"
+              ],
+              "decisionItemIds": [
+                "D02"
+              ],
+              "reason": "שורה אחת לכל הזמנה, ללא הכפלה",
+              "status": "recognized",
+              "patternId": "F2-P01"
+            },
+            {
+              "id": "m-3",
+              "findingIds": [
+                "f-2-1-orders",
+                "f-2-1-customers"
+              ],
+              "decisionItemIds": [
+                "D06"
+              ],
+              "reason": "ברירת מחדל: גישה ישירה למקורות",
+              "status": "recognized",
+              "patternId": "F1-P01"
+            },
+            {
+              "id": "m-4",
+              "findingIds": [
+                "f-1-1-order-id",
+                "f-1-1-cust-name"
+              ],
+              "decisionItemIds": [
+                "D01"
+              ],
+              "reason": "בחירת order_id ו-customer_name לתוצאה",
+              "status": "recognized",
+              "patternId": "F6-P01"
+            },
+            {
+              "id": "m-5",
+              "findingIds": [
+                "f-2-5-existing",
+                "f-2-4-enrich"
+              ],
+              "decisionItemIds": [
+                "D03"
+              ],
+              "reason": "LEFT JOIN שומר הזמנות ללא לקוח מתאים",
+              "status": "recognized",
+              "patternId": "F1-P02"
+            },
+            {
+              "id": "m-6",
+              "findingIds": [
+                "f-2-2-customers",
+                "f-2-3-rel"
+              ],
+              "decisionItemIds": [
+                "D09"
+              ],
+              "reason": "מפתח ייחודי ב-customers; אין הרחבת פירוט",
+              "status": "recognized",
+              "patternId": "F2-P05"
+            },
+            {
+              "id": "m-7",
+              "findingIds": [
+                "f-2-4-enrich",
+                "f-1-2-order"
+              ],
+              "decisionItemIds": [
+                "D23",
+                "D24"
+              ],
+              "reason": "הפעולה בבלוק SELECT אחד",
+              "status": "recognized",
+              "patternId": "F5-P01"
+            }
+          ],
+          "decisions": [],
+          "status": "partial"
+        },
+        "measurements": [
+          {
+            "stage": "analysis",
+            "knowledgeBytes": 40066,
+            "contextBytes": 56943,
+            "outputBudget": 5400,
+            "knowledgeEntries": 17,
+            "metrics": {
+              "modelId": "baidu/ernie-5.5-flash-preview:free",
+              "generationCalls": 1,
+              "durationMs": 4461,
+              "responseModelId": "baidu/ernie-5.5-flash-preview:free",
+              "inputTokens": 16024,
+              "outputTokens": 863,
+              "totalTokens": 16887,
+              "reasoningTokens": 0,
+              "reportedCost": 0
+            }
+          },
+          {
+            "stage": "recognition",
+            "knowledgeBytes": 46551,
+            "contextBytes": 53427,
+            "outputBudget": 2600,
+            "knowledgeEntries": 60,
+            "metrics": {
+              "modelId": "baidu/ernie-5.5-flash-preview:free",
+              "generationCalls": 1,
+              "durationMs": 3652,
+              "responseModelId": "baidu/ernie-5.5-flash-preview:free",
+              "inputTokens": 15724,
+              "outputTokens": 463,
+              "totalTokens": 16187,
+              "reasoningTokens": 0,
+              "reportedCost": 0
+            }
+          }
+        ],
+        "knowledgeVersion": "sha256:5dd927ded6d61573f69d1685ac1c7b461d8c5c4ca6104f852c11c4f9a90c6fbe"
+      }
+    },
+    {
+      "type": "progress",
+      "phase": "decisions"
+    },
+    {
+      "type": "measurement",
+      "measurement": {
+        "stage": "solution",
+        "knowledgeBytes": 90451,
+        "contextBytes": 105582,
+        "outputBudget": 7600,
+        "knowledgeEntries": 102,
+        "metrics": {
+          "modelId": "baidu/ernie-5.5-flash-preview:free",
+          "generationCalls": 1,
+          "durationMs": 18776,
+          "responseModelId": "baidu/ernie-5.5-flash-preview:free",
+          "inputTokens": 30856,
+          "outputTokens": 4488,
+          "totalTokens": 35344,
+          "reasoningTokens": 2801,
+          "reportedCost": 0
+        }
+      }
+    },
+    {
+      "type": "progress",
+      "phase": "sql-components"
+    },
+    {
+      "type": "progress",
+      "phase": "sql"
+    },
+    {
+      "type": "progress",
+      "phase": "validation"
+    },
+    {
+      "type": "error",
+      "phase": "validation",
+      "code": "invalid_output",
+      "message": "התוצר לא עבר אימות מבנה או עקיבות.",
+      "details": [
+        "decisions.2.patternMatchIds: custom"
+      ]
+    }
+  ]
+}

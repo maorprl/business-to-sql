@@ -1,0 +1,947 @@
+{
+  "request": {
+    "modelId": "baidu/ernie-5.5-flash-preview:free",
+    "dataSchema": {
+      "id": "orders-schema",
+      "evidence": "Synthetic schema supplied for review",
+      "relationships": [],
+      "tables": [
+        {
+          "id": "orders",
+          "name": "orders",
+          "keys": [
+            {
+              "kind": "primary",
+              "evidence": "Synthetic schema key",
+              "columns": [
+                "order_id"
+              ]
+            }
+          ],
+          "columns": [
+            {
+              "type": "INT64",
+              "id": "order_id",
+              "nullable": false,
+              "name": "order_id"
+            },
+            {
+              "type": "DATE",
+              "id": "order_date",
+              "nullable": false,
+              "name": "order_date"
+            },
+            {
+              "type": "STRING",
+              "id": "region",
+              "nullable": false,
+              "name": "region"
+            }
+          ]
+        }
+      ],
+      "origin": "supplied"
+    },
+    "question": "Using orders, return region and the count of orders as order_count for each region represented in orders. Each row is an order. No sorting required."
+  },
+  "events": [
+    {
+      "type": "progress",
+      "phase": "analysis"
+    },
+    {
+      "type": "measurement",
+      "measurement": {
+        "stage": "analysis",
+        "knowledgeBytes": 40066,
+        "contextBytes": 56302,
+        "outputBudget": 5400,
+        "knowledgeEntries": 17,
+        "metrics": {
+          "modelId": "baidu/ernie-5.5-flash-preview:free",
+          "generationCalls": 1,
+          "durationMs": 3799,
+          "responseModelId": "baidu/ernie-5.5-flash-preview:free",
+          "inputTokens": 15881,
+          "outputTokens": 685,
+          "totalTokens": 16566,
+          "reasoningTokens": 0,
+          "reportedCost": 0
+        }
+      }
+    },
+    {
+      "type": "checkpoint",
+      "result": {
+        "state": {
+          "schemaVersion": "0.1",
+          "id": "86ac9317-5756-4856-bf24-fe08b9adc2ce",
+          "revision": 1,
+          "knowledge": {
+            "commit": "9b9bd7c46da4d5557e8c55979e5f195a49b93792",
+            "analysisVersion": "1.4"
+          },
+          "question": {
+            "id": "question-1",
+            "text": "Using orders, return region and the count of orders as order_count for each region represented in orders. Each row is an order. No sorting required.",
+            "messageId": "question-message",
+            "clarifications": []
+          },
+          "dataSchema": {
+            "id": "orders-schema",
+            "origin": "supplied",
+            "evidence": "Synthetic schema supplied for review",
+            "tables": [
+              {
+                "id": "orders",
+                "name": "orders",
+                "columns": [
+                  {
+                    "id": "order_id",
+                    "name": "order_id",
+                    "type": "INT64",
+                    "nullable": false
+                  },
+                  {
+                    "id": "order_date",
+                    "name": "order_date",
+                    "type": "DATE",
+                    "nullable": false
+                  },
+                  {
+                    "id": "region",
+                    "name": "region",
+                    "type": "STRING",
+                    "nullable": false
+                  }
+                ],
+                "keys": [
+                  {
+                    "kind": "primary",
+                    "columns": [
+                      "order_id"
+                    ],
+                    "evidence": "Synthetic schema key"
+                  }
+                ]
+              }
+            ],
+            "relationships": []
+          },
+          "analysis": {
+            "methodologyVersion": "1.4",
+            "coverage": "reviewed",
+            "sections": {
+              "1.1": [
+                {
+                  "id": "known-1-1-1",
+                  "assessment": {
+                    "status": "known",
+                    "value": {
+                      "name": "region",
+                      "kind": "existing",
+                      "position": 1
+                    },
+                    "evidence": [
+                      {
+                        "kind": "user",
+                        "messageId": "question-message"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "id": "known-1-1-2",
+                  "assessment": {
+                    "status": "known",
+                    "value": {
+                      "name": "order_count",
+                      "kind": "aggregated",
+                      "position": 2
+                    },
+                    "evidence": [
+                      {
+                        "kind": "user",
+                        "messageId": "question-message"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "1.2": [
+                {
+                  "id": "known-1-2",
+                  "assessment": {
+                    "status": "known",
+                    "value": {
+                      "grain": "one row per region represented in orders"
+                    },
+                    "evidence": [
+                      {
+                        "kind": "user",
+                        "messageId": "question-message"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "1.3": [
+                {
+                  "id": "na-1.3",
+                  "assessment": {
+                    "status": "not-applicable",
+                    "reason": "No sorting or row limit requested"
+                  }
+                }
+              ],
+              "2.1": [
+                {
+                  "id": "schema-2-1",
+                  "assessment": {
+                    "status": "known",
+                    "value": {
+                      "name": "orders",
+                      "role": "source of region and order rows",
+                      "requiredData": [
+                        "region",
+                        "order_id"
+                      ],
+                      "tableId": "orders"
+                    },
+                    "evidence": [
+                      {
+                        "kind": "schema",
+                        "tableId": "orders"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "2.2": [
+                {
+                  "id": "schema-2-2",
+                  "assessment": {
+                    "status": "known",
+                    "value": {
+                      "sourceId": "schema-2-1",
+                      "grain": "one row per order (order_id primary key)",
+                      "uniquenessOrMultiplicity": "order_id unique",
+                      "alignment": "finer than region output grain; grouped up"
+                    },
+                    "evidence": [
+                      {
+                        "kind": "schema",
+                        "tableId": "orders"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "2.3": [
+                {
+                  "id": "na-2.3",
+                  "assessment": {
+                    "status": "not-applicable",
+                    "reason": "Only one source, no joins or match conditions"
+                  }
+                }
+              ],
+              "2.4": [
+                {
+                  "id": "na-2.4",
+                  "assessment": {
+                    "status": "not-applicable",
+                    "reason": "Single source, no data combination"
+                  }
+                }
+              ],
+              "2.5": [
+                {
+                  "id": "derived-2-5",
+                  "assessment": {
+                    "status": "derived",
+                    "value": {
+                      "population": "regions represented in orders",
+                      "availability": "grouped",
+                      "sourceIds": [
+                        "schema-2-1"
+                      ]
+                    },
+                    "basedOn": [
+                      "known-1-2"
+                    ],
+                    "basis": "known",
+                    "reason": "Regions come from grouping existing order rows"
+                  }
+                }
+              ],
+              "3.1": [
+                {
+                  "id": "na-3.1",
+                  "assessment": {
+                    "status": "not-applicable",
+                    "reason": "No conditions stated"
+                  }
+                }
+              ],
+              "3.2": [
+                {
+                  "id": "na-3.2",
+                  "assessment": {
+                    "status": "not-applicable",
+                    "reason": "No conditions to place at a level"
+                  }
+                }
+              ],
+              "3.3": [
+                {
+                  "id": "na-3.3",
+                  "assessment": {
+                    "status": "not-applicable",
+                    "reason": "No condition scope to define"
+                  }
+                }
+              ],
+              "3.4": [
+                {
+                  "id": "na-3.4",
+                  "assessment": {
+                    "status": "not-applicable",
+                    "reason": "Only one condition set absent, no logical relations"
+                  }
+                }
+              ],
+              "4.1": [
+                {
+                  "id": "derived-4-1-1",
+                  "assessment": {
+                    "status": "derived",
+                    "value": {
+                      "calculation": "order_count per region",
+                      "level": "group",
+                      "requiredBy": [
+                        "known-1-1-2"
+                      ]
+                    },
+                    "basedOn": [
+                      "known-1-1-2",
+                      "known-1-2"
+                    ],
+                    "basis": "known",
+                    "reason": "Count is computed at region level from order rows"
+                  }
+                }
+              ],
+              "4.2": [
+                {
+                  "id": "derived-4-2-1",
+                  "assessment": {
+                    "status": "derived",
+                    "value": {
+                      "calculationId": "derived-4-1-1",
+                      "population": "all orders in the region",
+                      "details": "one row per order in orders"
+                    },
+                    "basedOn": [
+                      "derived-4-1-1"
+                    ],
+                    "basis": "known",
+                    "reason": "All order rows in each region participate"
+                  }
+                }
+              ],
+              "4.3": [
+                {
+                  "id": "na-4.3",
+                  "assessment": {
+                    "status": "not-applicable",
+                    "reason": "Aggregation without dependence on other rows"
+                  }
+                }
+              ],
+              "4.4": [
+                {
+                  "id": "na-4.4",
+                  "assessment": {
+                    "status": "not-applicable",
+                    "reason": "Single calculation, no inter-calculation dependency"
+                  }
+                }
+              ],
+              "4.5": [
+                {
+                  "id": "derived-4-5-1",
+                  "assessment": {
+                    "status": "derived",
+                    "value": {
+                      "calculationId": "derived-4-1-1",
+                      "topic": "counting",
+                      "rule": "count order rows per region"
+                    },
+                    "basedOn": [
+                      "derived-4-1-1",
+                      "schema-2-2"
+                    ],
+                    "basis": "known",
+                    "reason": "Counting rows, not distinct orders, per stated grain"
+                  }
+                }
+              ]
+            }
+          },
+          "patternMatches": [],
+          "decisions": [],
+          "status": "partial"
+        },
+        "measurements": [
+          {
+            "stage": "analysis",
+            "knowledgeBytes": 40066,
+            "contextBytes": 56302,
+            "outputBudget": 5400,
+            "knowledgeEntries": 17,
+            "metrics": {
+              "modelId": "baidu/ernie-5.5-flash-preview:free",
+              "generationCalls": 1,
+              "durationMs": 3799,
+              "responseModelId": "baidu/ernie-5.5-flash-preview:free",
+              "inputTokens": 15881,
+              "outputTokens": 685,
+              "totalTokens": 16566,
+              "reasoningTokens": 0,
+              "reportedCost": 0
+            }
+          }
+        ],
+        "knowledgeVersion": "sha256:5dd927ded6d61573f69d1685ac1c7b461d8c5c4ca6104f852c11c4f9a90c6fbe"
+      }
+    },
+    {
+      "type": "progress",
+      "phase": "recognition"
+    },
+    {
+      "type": "measurement",
+      "measurement": {
+        "stage": "recognition",
+        "knowledgeBytes": 46551,
+        "contextBytes": 52111,
+        "outputBudget": 2600,
+        "knowledgeEntries": 60,
+        "metrics": {
+          "modelId": "baidu/ernie-5.5-flash-preview:free",
+          "generationCalls": 1,
+          "durationMs": 2629,
+          "responseModelId": "baidu/ernie-5.5-flash-preview:free",
+          "inputTokens": 15338,
+          "outputTokens": 360,
+          "totalTokens": 15698,
+          "reasoningTokens": 0,
+          "reportedCost": 0
+        }
+      }
+    },
+    {
+      "type": "checkpoint",
+      "result": {
+        "state": {
+          "schemaVersion": "0.1",
+          "id": "86ac9317-5756-4856-bf24-fe08b9adc2ce",
+          "revision": 1,
+          "knowledge": {
+            "commit": "9b9bd7c46da4d5557e8c55979e5f195a49b93792",
+            "analysisVersion": "1.4"
+          },
+          "question": {
+            "id": "question-1",
+            "text": "Using orders, return region and the count of orders as order_count for each region represented in orders. Each row is an order. No sorting required.",
+            "messageId": "question-message",
+            "clarifications": []
+          },
+          "dataSchema": {
+            "id": "orders-schema",
+            "origin": "supplied",
+            "evidence": "Synthetic schema supplied for review",
+            "tables": [
+              {
+                "id": "orders",
+                "name": "orders",
+                "columns": [
+                  {
+                    "id": "order_id",
+                    "name": "order_id",
+                    "type": "INT64",
+                    "nullable": false
+                  },
+                  {
+                    "id": "order_date",
+                    "name": "order_date",
+                    "type": "DATE",
+                    "nullable": false
+                  },
+                  {
+                    "id": "region",
+                    "name": "region",
+                    "type": "STRING",
+                    "nullable": false
+                  }
+                ],
+                "keys": [
+                  {
+                    "kind": "primary",
+                    "columns": [
+                      "order_id"
+                    ],
+                    "evidence": "Synthetic schema key"
+                  }
+                ]
+              }
+            ],
+            "relationships": []
+          },
+          "analysis": {
+            "methodologyVersion": "1.4",
+            "coverage": "reviewed",
+            "sections": {
+              "1.1": [
+                {
+                  "id": "known-1-1-1",
+                  "assessment": {
+                    "status": "known",
+                    "value": {
+                      "name": "region",
+                      "kind": "existing",
+                      "position": 1
+                    },
+                    "evidence": [
+                      {
+                        "kind": "user",
+                        "messageId": "question-message"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "id": "known-1-1-2",
+                  "assessment": {
+                    "status": "known",
+                    "value": {
+                      "name": "order_count",
+                      "kind": "aggregated",
+                      "position": 2
+                    },
+                    "evidence": [
+                      {
+                        "kind": "user",
+                        "messageId": "question-message"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "1.2": [
+                {
+                  "id": "known-1-2",
+                  "assessment": {
+                    "status": "known",
+                    "value": {
+                      "grain": "one row per region represented in orders"
+                    },
+                    "evidence": [
+                      {
+                        "kind": "user",
+                        "messageId": "question-message"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "1.3": [
+                {
+                  "id": "na-1.3",
+                  "assessment": {
+                    "status": "not-applicable",
+                    "reason": "No sorting or row limit requested"
+                  }
+                }
+              ],
+              "2.1": [
+                {
+                  "id": "schema-2-1",
+                  "assessment": {
+                    "status": "known",
+                    "value": {
+                      "name": "orders",
+                      "role": "source of region and order rows",
+                      "requiredData": [
+                        "region",
+                        "order_id"
+                      ],
+                      "tableId": "orders"
+                    },
+                    "evidence": [
+                      {
+                        "kind": "schema",
+                        "tableId": "orders"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "2.2": [
+                {
+                  "id": "schema-2-2",
+                  "assessment": {
+                    "status": "known",
+                    "value": {
+                      "sourceId": "schema-2-1",
+                      "grain": "one row per order (order_id primary key)",
+                      "uniquenessOrMultiplicity": "order_id unique",
+                      "alignment": "finer than region output grain; grouped up"
+                    },
+                    "evidence": [
+                      {
+                        "kind": "schema",
+                        "tableId": "orders"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "2.3": [
+                {
+                  "id": "na-2.3",
+                  "assessment": {
+                    "status": "not-applicable",
+                    "reason": "Only one source, no joins or match conditions"
+                  }
+                }
+              ],
+              "2.4": [
+                {
+                  "id": "na-2.4",
+                  "assessment": {
+                    "status": "not-applicable",
+                    "reason": "Single source, no data combination"
+                  }
+                }
+              ],
+              "2.5": [
+                {
+                  "id": "derived-2-5",
+                  "assessment": {
+                    "status": "derived",
+                    "value": {
+                      "population": "regions represented in orders",
+                      "availability": "grouped",
+                      "sourceIds": [
+                        "schema-2-1"
+                      ]
+                    },
+                    "basedOn": [
+                      "known-1-2"
+                    ],
+                    "basis": "known",
+                    "reason": "Regions come from grouping existing order rows"
+                  }
+                }
+              ],
+              "3.1": [
+                {
+                  "id": "na-3.1",
+                  "assessment": {
+                    "status": "not-applicable",
+                    "reason": "No conditions stated"
+                  }
+                }
+              ],
+              "3.2": [
+                {
+                  "id": "na-3.2",
+                  "assessment": {
+                    "status": "not-applicable",
+                    "reason": "No conditions to place at a level"
+                  }
+                }
+              ],
+              "3.3": [
+                {
+                  "id": "na-3.3",
+                  "assessment": {
+                    "status": "not-applicable",
+                    "reason": "No condition scope to define"
+                  }
+                }
+              ],
+              "3.4": [
+                {
+                  "id": "na-3.4",
+                  "assessment": {
+                    "status": "not-applicable",
+                    "reason": "Only one condition set absent, no logical relations"
+                  }
+                }
+              ],
+              "4.1": [
+                {
+                  "id": "derived-4-1-1",
+                  "assessment": {
+                    "status": "derived",
+                    "value": {
+                      "calculation": "order_count per region",
+                      "level": "group",
+                      "requiredBy": [
+                        "known-1-1-2"
+                      ]
+                    },
+                    "basedOn": [
+                      "known-1-1-2",
+                      "known-1-2"
+                    ],
+                    "basis": "known",
+                    "reason": "Count is computed at region level from order rows"
+                  }
+                }
+              ],
+              "4.2": [
+                {
+                  "id": "derived-4-2-1",
+                  "assessment": {
+                    "status": "derived",
+                    "value": {
+                      "calculationId": "derived-4-1-1",
+                      "population": "all orders in the region",
+                      "details": "one row per order in orders"
+                    },
+                    "basedOn": [
+                      "derived-4-1-1"
+                    ],
+                    "basis": "known",
+                    "reason": "All order rows in each region participate"
+                  }
+                }
+              ],
+              "4.3": [
+                {
+                  "id": "na-4.3",
+                  "assessment": {
+                    "status": "not-applicable",
+                    "reason": "Aggregation without dependence on other rows"
+                  }
+                }
+              ],
+              "4.4": [
+                {
+                  "id": "na-4.4",
+                  "assessment": {
+                    "status": "not-applicable",
+                    "reason": "Single calculation, no inter-calculation dependency"
+                  }
+                }
+              ],
+              "4.5": [
+                {
+                  "id": "derived-4-5-1",
+                  "assessment": {
+                    "status": "derived",
+                    "value": {
+                      "calculationId": "derived-4-1-1",
+                      "topic": "counting",
+                      "rule": "count order rows per region"
+                    },
+                    "basedOn": [
+                      "derived-4-1-1",
+                      "schema-2-2"
+                    ],
+                    "basis": "known",
+                    "reason": "Counting rows, not distinct orders, per stated grain"
+                  }
+                }
+              ]
+            }
+          },
+          "patternMatches": [
+            {
+              "id": "match-1",
+              "findingIds": [
+                "schema-2-1"
+              ],
+              "decisionItemIds": [
+                "D06"
+              ],
+              "reason": "Single source orders covers all data",
+              "status": "recognized",
+              "patternId": "F1-P01"
+            },
+            {
+              "id": "match-2",
+              "findingIds": [
+                "schema-2-2",
+                "known-1-2"
+              ],
+              "decisionItemIds": [
+                "D02",
+                "D10"
+              ],
+              "reason": "Order rows reduced to one row per region",
+              "status": "recognized",
+              "patternId": "F2-P03"
+            },
+            {
+              "id": "match-3",
+              "findingIds": [
+                "schema-2-2"
+              ],
+              "decisionItemIds": [
+                "D09"
+              ],
+              "reason": "Grain coarsening check, no expansion risk",
+              "status": "recognized",
+              "patternId": "F2-P05"
+            },
+            {
+              "id": "match-4",
+              "findingIds": [
+                "derived-4-1-1",
+                "derived-4-2-1",
+                "derived-4-5-1"
+              ],
+              "decisionItemIds": [
+                "D17",
+                "D21",
+                "D22"
+              ],
+              "reason": "Count of order rows per region group",
+              "status": "recognized",
+              "patternId": "F4-P02"
+            },
+            {
+              "id": "match-5",
+              "findingIds": [
+                "known-1-1-1",
+                "known-1-1-2"
+              ],
+              "decisionItemIds": [
+                "D01"
+              ],
+              "reason": "Output region and order_count columns",
+              "status": "recognized",
+              "patternId": "F6-P01"
+            },
+            {
+              "id": "match-6",
+              "findingIds": [
+                "derived-4-1-1"
+              ],
+              "decisionItemIds": [
+                "D24"
+              ],
+              "reason": "Grouping and count fit one SELECT block",
+              "status": "recognized",
+              "patternId": "F5-P01"
+            },
+            {
+              "id": "match-7",
+              "findingIds": [
+                "na-1.3"
+              ],
+              "decisionItemIds": [
+                "D05"
+              ],
+              "reason": "No sorting requested",
+              "status": "not-matched",
+              "patternId": "F6-P05"
+            }
+          ],
+          "decisions": [],
+          "status": "partial"
+        },
+        "measurements": [
+          {
+            "stage": "analysis",
+            "knowledgeBytes": 40066,
+            "contextBytes": 56302,
+            "outputBudget": 5400,
+            "knowledgeEntries": 17,
+            "metrics": {
+              "modelId": "baidu/ernie-5.5-flash-preview:free",
+              "generationCalls": 1,
+              "durationMs": 3799,
+              "responseModelId": "baidu/ernie-5.5-flash-preview:free",
+              "inputTokens": 15881,
+              "outputTokens": 685,
+              "totalTokens": 16566,
+              "reasoningTokens": 0,
+              "reportedCost": 0
+            }
+          },
+          {
+            "stage": "recognition",
+            "knowledgeBytes": 46551,
+            "contextBytes": 52111,
+            "outputBudget": 2600,
+            "knowledgeEntries": 60,
+            "metrics": {
+              "modelId": "baidu/ernie-5.5-flash-preview:free",
+              "generationCalls": 1,
+              "durationMs": 2629,
+              "responseModelId": "baidu/ernie-5.5-flash-preview:free",
+              "inputTokens": 15338,
+              "outputTokens": 360,
+              "totalTokens": 15698,
+              "reasoningTokens": 0,
+              "reportedCost": 0
+            }
+          }
+        ],
+        "knowledgeVersion": "sha256:5dd927ded6d61573f69d1685ac1c7b461d8c5c4ca6104f852c11c4f9a90c6fbe"
+      }
+    },
+    {
+      "type": "progress",
+      "phase": "decisions"
+    },
+    {
+      "type": "measurement",
+      "measurement": {
+        "stage": "solution",
+        "knowledgeBytes": 99459,
+        "contextBytes": 113310,
+        "outputBudget": 7600,
+        "knowledgeEntries": 111,
+        "metrics": {
+          "modelId": "baidu/ernie-5.5-flash-preview:free",
+          "generationCalls": 1,
+          "durationMs": 11015,
+          "responseModelId": "baidu/ernie-5.5-flash-preview:free",
+          "inputTokens": 33061,
+          "outputTokens": 2525,
+          "totalTokens": 35586,
+          "reasoningTokens": 1117,
+          "reportedCost": 0
+        }
+      }
+    },
+    {
+      "type": "progress",
+      "phase": "sql-components"
+    },
+    {
+      "type": "progress",
+      "phase": "sql"
+    },
+    {
+      "type": "progress",
+      "phase": "validation"
+    },
+    {
+      "type": "error",
+      "phase": "validation",
+      "code": "invalid_output",
+      "message": "התוצר לא עבר אימות מבנה או עקיבות.",
+      "details": [
+        "decisions.1.patternMatchIds: custom"
+      ]
+    }
+  ]
+}

@@ -28,5 +28,6 @@ export type WorkflowResult = {
 export type WorkflowEvent =
   | { type: "progress"; phase: WorkflowPhase }
   | { type: "measurement"; measurement: StageMeasurement }
-  | { type: "checkpoint" | "result"; result: WorkflowResult }
+  | { type: "checkpoint"; result: WorkflowResult; resumeToken?: string }
+  | { type: "result"; result: WorkflowResult }
   | { type: "error"; phase: WorkflowPhase; code: string; message: string; details?: string[] };
