@@ -12,7 +12,10 @@
     "lint": "eslint . --max-warnings=0",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "knowledge:generate": "node --experimental-strip-types scripts/generate-knowledge-ids.mts",
+    "knowledge:check": "node --experimental-strip-types scripts/generate-knowledge-ids.mts --check",
+    "prebuild": "npm run knowledge:check"
   },
   "dependencies": {
     "ai": "6.0.339",
