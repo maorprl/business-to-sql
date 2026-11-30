@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { FreeModel } from "../../ai/openrouter-contracts";
-import { workflowPhases, type StageMeasurement, type WorkflowEvent, type WorkflowPhase, type WorkflowResult } from "../../workflow/contracts";
+import { workflowPhases, type StageMeasurement, type WorkflowPhase, type WorkflowResult } from "../../workflow/contracts";
+import { readEvents } from "../../workflow/read-events";
 import { WorkflowResultView } from "./workflow-result";
 import styles from "./workflow.module.css";
 
@@ -16,34 +17,6 @@ const schemaExample = JSON.stringify({
   tables: [{ id: "orders", name: "orders", columns: [{ id: "region", name: "region", type: "STRING" }], keys: [] }],
   relationships: [],
 }, null, 2);
-
-async function readEvents(response: Response, onEvent: (event: WorkflowEvent) => void) {
-  if (!response.ok || !response.body) {
-    const failure = await response.json().catch(() => undefined);
-    throw new Error(typeof failure?.error === "string" ? failure.error : "לא התקבלה תשובה מהשרת המקומי.");
-  }
-  const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
-  let buffer = "";
-  let terminal = false;
-  try {
-    for (;;) {
-      const chunk = await reader.read();
-      if (chunk.done) break;
-      buffer += chunk.value;
-      const lines = buffer.split("\n");
-      buffer = lines.pop() ?? "";
-      for (const line of lines) {
-        if (!line) continue;
-        const event = JSON.parse(line) as WorkflowEvent;
-        onEvent(event);
-        if (event.type === "result" || event.type === "error") terminal = true;
-      }
-    }
-    if (!terminal || buffer.trim()) throw new Error("החיבור נסגר לפני סיום התהליך.");
-  } finally {
-    reader.releaseLock();
-  }
-}
 
 export function WorkflowForm() {
   const [models, setModels] = useState<FreeModel[]>([]);

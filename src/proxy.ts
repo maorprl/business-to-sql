@@ -5,7 +5,7 @@ export function proxy(request: NextRequest) {
   if (!alphaAllowedHost(request.headers)) return NextResponse.next();
 
   if (request.nextUrl.pathname === "/") {
-    return NextResponse.redirect(new URL("/workflow-test", request.url), {
+    return NextResponse.redirect(new URL("/alpha", request.url), {
       headers: { "Cache-Control": "private, no-store" },
     });
   }
@@ -13,5 +13,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/", "/workflow-test", "/api/workflow-test", "/api/openrouter-test"],
+  matcher: ["/", "/alpha", "/workflow-test", "/api/workflow-test", "/api/openrouter-test"],
 };

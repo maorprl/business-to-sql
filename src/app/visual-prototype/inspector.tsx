@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { customers, orderRows, solution, stages, visualTypes, type Segment } from "./demo";
+import { stages } from "../../components/analysis-stages";
+import { customers, orderRows, solution, visualTypes, type Segment } from "./demo";
 
 const tabNames = ["ניתוח", "החלטות", "SQL", "המחשות"];
 const states = { known: "ידוע", derived: "נגזר", assumption: "הנחה", missing: "חסר", na: "לא רלוונטי" };
