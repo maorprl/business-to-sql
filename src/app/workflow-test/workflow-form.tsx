@@ -57,6 +57,7 @@ export function WorkflowForm() {
   const [details, setDetails] = useState<string[]>([]);
   const [result, setResult] = useState<WorkflowResult>();
   const [measurements, setMeasurements] = useState<StageMeasurement[]>([]);
+  const [resumeToken, setResumeToken] = useState<string>();
   const current = useRef<AbortController | null>(null);
 
   useEffect(() => {
@@ -81,11 +82,14 @@ export function WorkflowForm() {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    await start();
+  }
+
+  async function start(token?: string) {
     if (current.current || !modelId || !question.trim()) return;
     setError("");
     setDetails([]);
-    setResult(undefined);
-    setMeasurements([]);
+    if (!token) { setResult(undefined); setMeasurements([]); setResumeToken(undefined); }
     setPhase(undefined);
     let dataSchema: unknown;
     try {
@@ -100,12 +104,14 @@ export function WorkflowForm() {
     try {
       const response = await fetch("/api/workflow-test", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ modelId, question, dataSchema }), signal: abort.signal,
+        body: JSON.stringify({ modelId, question, dataSchema, resumeToken: token }), signal: abort.signal,
       });
       await readEvents(response, (event) => {
         if (event.type === "progress") setPhase(event.phase);
         if (event.type === "measurement") setMeasurements((current) => [...current, event.measurement]);
         if (event.type === "checkpoint" || event.type === "result") setResult(event.result);
+        if (event.type === "checkpoint") setResumeToken(event.resumeToken);
+        if (event.type === "result") setResumeToken(undefined);
         if (event.type === "error") {
           setPhase(event.phase);
           setError(`${labels[event.phase]} — ${event.message}`);
@@ -125,22 +131,23 @@ export function WorkflowForm() {
       <form className={styles.form} onSubmit={submit}>
         <label htmlFor="workflow-model">מודל חינמי</label>
         <select id="workflow-model" dir="ltr" required disabled={loading || running} value={modelId}
-          onChange={(event) => setModelId(event.target.value)}>
+          onChange={(event) => { setModelId(event.target.value); setResumeToken(undefined); }}>
           <option value="">{loading ? "טוען מודלים…" : "בחרו מודל"}</option>
           {models.map(({ id, name, contextLength }) => <option key={id} value={id}>{name} · {contextLength?.toLocaleString()} context</option>)}
         </select>
         <label htmlFor="workflow-question">שאלה עסקית</label>
         <textarea id="workflow-question" dir="auto" required maxLength={4000} rows={3} disabled={running}
-          value={question} onChange={(event) => setQuestion(event.target.value)} />
+          value={question} onChange={(event) => { setQuestion(event.target.value); setResumeToken(undefined); }} />
         <label htmlFor="workflow-schema">סכימת נתונים ב־JSON (אופציונלי)</label>
         <textarea id="workflow-schema" dir="ltr" rows={4} disabled={running}
-          value={schemaText} onChange={(event) => setSchemaText(event.target.value)} />
+          value={schemaText} onChange={(event) => { setSchemaText(event.target.value); setResumeToken(undefined); }} />
         <details>
           <summary>דוגמת פורמט לסכימה</summary>
           <pre dir="ltr">{schemaExample}</pre>
         </details>
         <div className={styles.actions}>
           <button type="submit" disabled={running || !modelId || !question.trim()}>{running ? "מנתח…" : "ניתוח ויצירת SQL"}</button>
+          {!running && error && resumeToken && <button type="button" onClick={() => void start(resumeToken)}>המשך מנקודת האימות</button>}
           {running && <button type="button" onClick={() => current.current?.abort()}>עצירה</button>}
         </div>
       </form>
@@ -158,8 +165,8 @@ export function WorkflowForm() {
         <details className={styles.block}>
           <summary>מדידות הקריאות</summary>
           <ul>
-            {measurements.map(({ stage, contextBytes, knowledgeBytes, outputBudget, metrics }) => (
-              <li key={stage}>{callLabels[stage]} — {metrics.generationCalls} קריאות, {metrics.durationMs} מ״ש,
+            {measurements.map(({ stage, contextBytes, knowledgeBytes, outputBudget, metrics }, attempt) => (
+              <li key={attempt}>{callLabels[stage]} — {metrics.generationCalls} קריאות, {metrics.durationMs} מ״ש,
                 {" "}{contextBytes.toLocaleString()} בתים בהקשר ({knowledgeBytes.toLocaleString()} מהם ידע), תקציב {outputBudget} טוקנים
                 {metrics.totalTokens !== undefined ? `, שימוש ${metrics.totalTokens} טוקנים` : ""}
                 {metrics.inputTokens !== undefined ? ` (קלט ${metrics.inputTokens}, פלט ${metrics.outputTokens ?? "לא דווח"})` : ""}

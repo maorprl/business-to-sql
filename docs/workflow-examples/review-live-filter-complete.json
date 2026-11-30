@@ -1,0 +1,1157 @@
+{
+  "request": {
+    "modelId": "nvidia/nemotron-3.5-super-vl:free",
+    "dataSchema": {
+      "origin": "supplied",
+      "relationships": [],
+      "evidence": "Synthetic schema supplied for review",
+      "id": "orders-schema",
+      "tables": [
+        {
+          "name": "orders",
+          "keys": [
+            {
+              "kind": "primary",
+              "evidence": "Synthetic schema key",
+              "columns": [
+                "order_id"
+              ]
+            }
+          ],
+          "id": "orders",
+          "columns": [
+            {
+              "nullable": false,
+              "name": "order_id",
+              "id": "order_id",
+              "type": "INT64"
+            },
+            {
+              "nullable": false,
+              "name": "order_date",
+              "id": "order_date",
+              "type": "DATE"
+            }
+          ]
+        }
+      ]
+    },
+    "question": "Using the supplied orders table, list the order_id of orders placed on or after January 1, 2026. Return one row per qualifying order, with no ordering requirement."
+  },
+  "events": [
+    {
+      "type": "progress",
+      "phase": "decisions"
+    },
+    {
+      "type": "measurement",
+      "measurement": {
+        "stage": "solution",
+        "knowledgeBytes": 65674,
+        "contextBytes": 76459,
+        "outputBudget": 7600,
+        "knowledgeEntries": 62,
+        "metrics": {
+          "modelId": "nvidia/nemotron-3.5-super-vl:free",
+          "generationCalls": 1,
+          "durationMs": 21522,
+          "responseModelId": "nvidia/nemotron-3.5-super-vl:free",
+          "inputTokens": 19972,
+          "outputTokens": 2944,
+          "totalTokens": 22916,
+          "reasoningTokens": 1023,
+          "reportedCost": 0
+        }
+      }
+    },
+    {
+      "type": "progress",
+      "phase": "sql-components"
+    },
+    {
+      "type": "progress",
+      "phase": "sql"
+    },
+    {
+      "type": "progress",
+      "phase": "validation"
+    },
+    {
+      "type": "progress",
+      "phase": "explanation"
+    },
+    {
+      "type": "result",
+      "result": {
+        "state": {
+          "schemaVersion": "0.1",
+          "id": "ad85ff16-3346-4b34-80b1-b22d4e3d5a27",
+          "revision": 1,
+          "knowledge": {
+            "commit": "9b9bd7c46da4d5557e8c55979e5f195a49b93792",
+            "analysisVersion": "1.4"
+          },
+          "question": {
+            "id": "question-1",
+            "text": "Using the supplied orders table, list the order_id of orders placed on or after January 1, 2026. Return one row per qualifying order, with no ordering requirement.",
+            "messageId": "question-message",
+            "clarifications": []
+          },
+          "dataSchema": {
+            "id": "orders-schema",
+            "origin": "supplied",
+            "evidence": "Synthetic schema supplied for review",
+            "tables": [
+              {
+                "id": "orders",
+                "name": "orders",
+                "columns": [
+                  {
+                    "id": "order_id",
+                    "name": "order_id",
+                    "type": "INT64",
+                    "nullable": false
+                  },
+                  {
+                    "id": "order_date",
+                    "name": "order_date",
+                    "type": "DATE",
+                    "nullable": false
+                  }
+                ],
+                "keys": [
+                  {
+                    "kind": "primary",
+                    "columns": [
+                      "order_id"
+                    ],
+                    "evidence": "Synthetic schema key"
+                  }
+                ]
+              }
+            ],
+            "relationships": []
+          },
+          "analysis": {
+            "methodologyVersion": "1.4",
+            "coverage": "reviewed",
+            "sections": {
+              "1.1": [
+                {
+                  "id": "known-1.1-col1",
+                  "assessment": {
+                    "status": "known",
+                    "value": {
+                      "name": "order_id",
+                      "kind": "existing",
+                      "position": 1
+                    },
+                    "evidence": [
+                      {
+                        "kind": "user",
+                        "messageId": "question-message"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "1.2": [
+                {
+                  "id": "known-1.2-grain",
+                  "assessment": {
+                    "status": "known",
+                    "value": {
+                      "grain": "one row per qualifying order",
+                      "population": "orders placed on or after January 1, 2026"
+                    },
+                    "evidence": [
+                      {
+                        "kind": "user",
+                        "messageId": "question-message"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "1.3": [
+                {
+                  "id": "na-1.3",
+                  "assessment": {
+                    "status": "not-applicable",
+                    "reason": "No ordering or limit requirement is specified."
+                  }
+                }
+              ],
+              "2.1": [
+                {
+                  "id": "known-2.1-source1",
+                  "assessment": {
+                    "status": "known",
+                    "value": {
+                      "name": "orders",
+                      "role": "all required data",
+                      "requiredData": [
+                        "order_id",
+                        "order_date"
+                      ],
+                      "tableId": "orders"
+                    },
+                    "evidence": [
+                      {
+                        "kind": "user",
+                        "messageId": "question-message"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "2.2": [
+                {
+                  "id": "known-2.2-grain1",
+                  "assessment": {
+                    "status": "known",
+                    "value": {
+                      "sourceId": "known-2.1-source1",
+                      "grain": "one row per order",
+                      "uniquenessOrMultiplicity": "primary key order_id",
+                      "alignment": "matches output grain"
+                    },
+                    "evidence": [
+                      {
+                        "kind": "user",
+                        "messageId": "question-message"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "2.3": [
+                {
+                  "id": "na-2.3",
+                  "assessment": {
+                    "status": "not-applicable",
+                    "reason": "Only one source is required."
+                  }
+                }
+              ],
+              "2.4": [
+                {
+                  "id": "na-2.4",
+                  "assessment": {
+                    "status": "not-applicable",
+                    "reason": "No data combination is required."
+                  }
+                }
+              ],
+              "2.5": [
+                {
+                  "id": "known-2.5-pop1",
+                  "assessment": {
+                    "status": "known",
+                    "value": {
+                      "population": "orders placed on or after January 1, 2026",
+                      "availability": "existing",
+                      "sourceIds": [
+                        "known-2.1-source1"
+                      ]
+                    },
+                    "evidence": [
+                      {
+                        "kind": "user",
+                        "messageId": "question-message"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "3.1": [
+                {
+                  "id": "known-3.1-cond1",
+                  "assessment": {
+                    "status": "known",
+                    "value": {
+                      "condition": "order_date >= '2026-01-01'",
+                      "purpose": "filtering",
+                      "kind": "predicate"
+                    },
+                    "evidence": [
+                      {
+                        "kind": "user",
+                        "messageId": "question-message"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "3.2": [
+                {
+                  "id": "known-3.2-level1",
+                  "assessment": {
+                    "status": "known",
+                    "value": {
+                      "conditionId": "known-3.1-cond1",
+                      "level": "order",
+                      "calculationIds": []
+                    },
+                    "evidence": [
+                      {
+                        "kind": "user",
+                        "messageId": "question-message"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "3.3": [
+                {
+                  "id": "known-3.3-applies1",
+                  "assessment": {
+                    "status": "known",
+                    "value": {
+                      "conditionId": "known-3.1-cond1",
+                      "scope": "source-or-match",
+                      "appliesTo": "orders"
+                    },
+                    "evidence": [
+                      {
+                        "kind": "user",
+                        "messageId": "question-message"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "3.4": [
+                {
+                  "id": "na-3.4",
+                  "assessment": {
+                    "status": "not-applicable",
+                    "reason": "Only one condition exists."
+                  }
+                }
+              ],
+              "4.1": [
+                {
+                  "id": "na-4.1",
+                  "assessment": {
+                    "status": "not-applicable",
+                    "reason": "No calculation is required."
+                  }
+                }
+              ],
+              "4.2": [
+                {
+                  "id": "na-4.2",
+                  "assessment": {
+                    "status": "not-applicable",
+                    "reason": "No calculation is required."
+                  }
+                }
+              ],
+              "4.3": [
+                {
+                  "id": "na-4.3",
+                  "assessment": {
+                    "status": "not-applicable",
+                    "reason": "No inter-row dependency exists."
+                  }
+                }
+              ],
+              "4.4": [
+                {
+                  "id": "na-4.4",
+                  "assessment": {
+                    "status": "not-applicable",
+                    "reason": "No calculation dependencies exist."
+                  }
+                }
+              ],
+              "4.5": [
+                {
+                  "id": "na-4.5",
+                  "assessment": {
+                    "status": "not-applicable",
+                    "reason": "No calculation exists."
+                  }
+                }
+              ]
+            }
+          },
+          "patternMatches": [
+            {
+              "id": "question-1-match-1",
+              "findingIds": [
+                "known-1.1-col1",
+                "known-1.2-grain",
+                "known-2.1-source1",
+                "known-2.2-grain1",
+                "known-2.5-pop1",
+                "known-3.1-cond1",
+                "known-3.2-level1",
+                "known-3.3-applies1",
+                "na-1.3"
+              ],
+              "decisionItemIds": [
+                "D01",
+                "D03",
+                "D05",
+                "D06",
+                "D09",
+                "D12",
+                "D13",
+                "D15",
+                "D23"
+              ],
+              "reason": "All required data exists in one table. Select order_id where order_date >= '2026-01-01'; grain preserved as one row per order.",
+              "status": "recognized",
+              "patternId": "F1-P01"
+            }
+          ],
+          "decisions": [
+            {
+              "id": "D06",
+              "decisionItemId": "D06",
+              "rationale": "All required data comes from one table; no join or additional source is needed.",
+              "findingIds": [
+                "known-2.1-source1",
+                "known-2.2-grain1"
+              ],
+              "patternMatchIds": [
+                "question-1-match-1"
+              ],
+              "rules": [
+                {
+                  "id": "H08",
+                  "source": {
+                    "path": "docs/sql-decision-framework/stages/sql-decision-framework-stage-3.md",
+                    "anchor": "L104"
+                  }
+                },
+                {
+                  "id": "A23",
+                  "source": {
+                    "path": "docs/sql-decision-framework/rules/sql-alternative-selection-rules.md",
+                    "anchor": "L46"
+                  }
+                },
+                {
+                  "id": "F5-R01",
+                  "source": {
+                    "path": "docs/sql-decision-framework/families/sql-decision-framework-F5.md",
+                    "anchor": "L43"
+                  }
+                },
+                {
+                  "id": "F1-E01",
+                  "source": {
+                    "path": "docs/sql-decision-framework/families/sql-decision-framework-F1.md",
+                    "anchor": "L60"
+                  }
+                }
+              ],
+              "dependencies": [],
+              "alternatives": [
+                {
+                  "id": "alt-D06-1",
+                  "components": [
+                    "FROM orders"
+                  ],
+                  "status": "applicable",
+                  "reason": "Direct table access supplies order_id and order_date without duplication.",
+                  "rules": [
+                    {
+                      "id": "F1-E01",
+                      "source": {
+                        "path": "docs/sql-decision-framework/families/sql-decision-framework-F1.md",
+                        "anchor": "L60"
+                      }
+                    },
+                    {
+                      "id": "F5-R01",
+                      "source": {
+                        "path": "docs/sql-decision-framework/families/sql-decision-framework-F5.md",
+                        "anchor": "L43"
+                      }
+                    },
+                    {
+                      "id": "A23",
+                      "source": {
+                        "path": "docs/sql-decision-framework/rules/sql-alternative-selection-rules.md",
+                        "anchor": "L46"
+                      }
+                    },
+                    {
+                      "id": "H08",
+                      "source": {
+                        "path": "docs/sql-decision-framework/stages/sql-decision-framework-stage-3.md",
+                        "anchor": "L104"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "id": "alt-D06-2",
+                  "components": [
+                    "CTE"
+                  ],
+                  "status": "not-applicable",
+                  "reason": "No intermediate step is required for a single-table filter.",
+                  "rules": [
+                    {
+                      "id": "F5-R04",
+                      "source": {
+                        "path": "docs/sql-decision-framework/families/sql-decision-framework-F5.md",
+                        "anchor": "L46"
+                      }
+                    },
+                    {
+                      "id": "H08",
+                      "source": {
+                        "path": "docs/sql-decision-framework/stages/sql-decision-framework-stage-3.md",
+                        "anchor": "L104"
+                      }
+                    }
+                  ]
+                }
+              ],
+              "status": "selected",
+              "selectedAlternativeId": "alt-D06-1"
+            },
+            {
+              "id": "D12",
+              "decisionItemId": "D12",
+              "rationale": "Apply the row-level date filter before output so only qualifying orders remain.",
+              "findingIds": [
+                "known-3.1-cond1",
+                "known-3.3-applies1"
+              ],
+              "patternMatchIds": [
+                "question-1-match-1"
+              ],
+              "rules": [
+                {
+                  "id": "H04",
+                  "source": {
+                    "path": "docs/sql-decision-framework/stages/sql-decision-framework-stage-3.md",
+                    "anchor": "L100"
+                  }
+                },
+                {
+                  "id": "F3-R04",
+                  "source": {
+                    "path": "docs/sql-decision-framework/families/sql-decision-framework-F3.md",
+                    "anchor": "L67"
+                  }
+                },
+                {
+                  "id": "A15",
+                  "source": {
+                    "path": "docs/sql-decision-framework/rules/sql-alternative-selection-rules.md",
+                    "anchor": "L38"
+                  }
+                },
+                {
+                  "id": "F5-R02",
+                  "source": {
+                    "path": "docs/sql-decision-framework/families/sql-decision-framework-F5.md",
+                    "anchor": "L44"
+                  }
+                }
+              ],
+              "dependencies": [
+                "D06"
+              ],
+              "alternatives": [
+                {
+                  "id": "alt-D12-1",
+                  "components": [
+                    "WHERE order_date >= DATE '2026-01-01'"
+                  ],
+                  "status": "applicable",
+                  "reason": "Source-level predicate preserves one row per order and excludes non-qualifying orders.",
+                  "rules": [
+                    {
+                      "id": "H04",
+                      "source": {
+                        "path": "docs/sql-decision-framework/stages/sql-decision-framework-stage-3.md",
+                        "anchor": "L100"
+                      }
+                    },
+                    {
+                      "id": "A15",
+                      "source": {
+                        "path": "docs/sql-decision-framework/rules/sql-alternative-selection-rules.md",
+                        "anchor": "L38"
+                      }
+                    },
+                    {
+                      "id": "F5-R02",
+                      "source": {
+                        "path": "docs/sql-decision-framework/families/sql-decision-framework-F5.md",
+                        "anchor": "L44"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "id": "alt-D12-2",
+                  "components": [
+                    "HAVING"
+                  ],
+                  "status": "not-applicable",
+                  "reason": "No GROUP BY or aggregate is involved, so HAVING is unsuitable.",
+                  "rules": [
+                    {
+                      "id": "F3-R04",
+                      "source": {
+                        "path": "docs/sql-decision-framework/families/sql-decision-framework-F3.md",
+                        "anchor": "L67"
+                      }
+                    },
+                    {
+                      "id": "A15",
+                      "source": {
+                        "path": "docs/sql-decision-framework/rules/sql-alternative-selection-rules.md",
+                        "anchor": "L38"
+                      }
+                    }
+                  ]
+                }
+              ],
+              "status": "selected",
+              "selectedAlternativeId": "alt-D12-1"
+            },
+            {
+              "id": "D01",
+              "decisionItemId": "D01",
+              "rationale": "Return order_id as an existing column with one row per qualifying order.",
+              "findingIds": [
+                "known-1.1-col1",
+                "known-1.2-grain"
+              ],
+              "patternMatchIds": [
+                "question-1-match-1"
+              ],
+              "rules": [
+                {
+                  "id": "H06",
+                  "source": {
+                    "path": "docs/sql-decision-framework/stages/sql-decision-framework-stage-3.md",
+                    "anchor": "L102"
+                  }
+                },
+                {
+                  "id": "F5-R01",
+                  "source": {
+                    "path": "docs/sql-decision-framework/families/sql-decision-framework-F5.md",
+                    "anchor": "L43"
+                  }
+                },
+                {
+                  "id": "A23",
+                  "source": {
+                    "path": "docs/sql-decision-framework/rules/sql-alternative-selection-rules.md",
+                    "anchor": "L46"
+                  }
+                },
+                {
+                  "id": "H08",
+                  "source": {
+                    "path": "docs/sql-decision-framework/stages/sql-decision-framework-stage-3.md",
+                    "anchor": "L104"
+                  }
+                }
+              ],
+              "dependencies": [
+                "D12"
+              ],
+              "alternatives": [
+                {
+                  "id": "alt-D01-1",
+                  "components": [
+                    "SELECT order_id"
+                  ],
+                  "status": "applicable",
+                  "reason": "Directly projects the required existing column without derived transformation.",
+                  "rules": [
+                    {
+                      "id": "H06",
+                      "source": {
+                        "path": "docs/sql-decision-framework/stages/sql-decision-framework-stage-3.md",
+                        "anchor": "L102"
+                      }
+                    },
+                    {
+                      "id": "F5-R01",
+                      "source": {
+                        "path": "docs/sql-decision-framework/families/sql-decision-framework-F5.md",
+                        "anchor": "L43"
+                      }
+                    },
+                    {
+                      "id": "A23",
+                      "source": {
+                        "path": "docs/sql-decision-framework/rules/sql-alternative-selection-rules.md",
+                        "anchor": "L46"
+                      }
+                    },
+                    {
+                      "id": "H08",
+                      "source": {
+                        "path": "docs/sql-decision-framework/stages/sql-decision-framework-stage-3.md",
+                        "anchor": "L104"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "id": "alt-D01-2",
+                  "components": [
+                    "SELECT DISTINCT order_id"
+                  ],
+                  "status": "not-applicable",
+                  "reason": "Primary key order_id already guarantees uniqueness; DISTINCT adds unnecessary removal logic.",
+                  "rules": [
+                    {
+                      "id": "H06",
+                      "source": {
+                        "path": "docs/sql-decision-framework/stages/sql-decision-framework-stage-3.md",
+                        "anchor": "L102"
+                      }
+                    },
+                    {
+                      "id": "F5-R01",
+                      "source": {
+                        "path": "docs/sql-decision-framework/families/sql-decision-framework-F5.md",
+                        "anchor": "L43"
+                      }
+                    },
+                    {
+                      "id": "H08",
+                      "source": {
+                        "path": "docs/sql-decision-framework/stages/sql-decision-framework-stage-3.md",
+                        "anchor": "L104"
+                      }
+                    }
+                  ]
+                }
+              ],
+              "status": "selected",
+              "selectedAlternativeId": "alt-D01-1"
+            },
+            {
+              "id": "D05",
+              "decisionItemId": "D05",
+              "rationale": "No ordering or limit is requested; output order is unspecified.",
+              "findingIds": [
+                "na-1.3"
+              ],
+              "patternMatchIds": [
+                "question-1-match-1"
+              ],
+              "rules": [
+                {
+                  "id": "F5-R01",
+                  "source": {
+                    "path": "docs/sql-decision-framework/families/sql-decision-framework-F5.md",
+                    "anchor": "L43"
+                  }
+                },
+                {
+                  "id": "H08",
+                  "source": {
+                    "path": "docs/sql-decision-framework/stages/sql-decision-framework-stage-3.md",
+                    "anchor": "L104"
+                  }
+                },
+                {
+                  "id": "F3-R28",
+                  "source": {
+                    "path": "docs/sql-decision-framework/families/sql-decision-framework-F3.md",
+                    "anchor": "L123"
+                  }
+                }
+              ],
+              "dependencies": [
+                "D01"
+              ],
+              "alternatives": [
+                {
+                  "id": "alt-D05-1",
+                  "components": [
+                    "SELECT order_id",
+                    "FROM orders",
+                    "WHERE order_date >= DATE '2026-01-01'"
+                  ],
+                  "status": "applicable",
+                  "reason": "Complete statement matches grain, filter, and output column without extra ordering or limiting.",
+                  "rules": [
+                    {
+                      "id": "F5-R01",
+                      "source": {
+                        "path": "docs/sql-decision-framework/families/sql-decision-framework-F5.md",
+                        "anchor": "L43"
+                      }
+                    },
+                    {
+                      "id": "H08",
+                      "source": {
+                        "path": "docs/sql-decision-framework/stages/sql-decision-framework-stage-3.md",
+                        "anchor": "L104"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "id": "alt-D05-2",
+                  "components": [
+                    "ORDER BY order_id",
+                    "LIMIT"
+                  ],
+                  "status": "not-applicable",
+                  "reason": "The question explicitly states no ordering requirement and no row limit.",
+                  "rules": [
+                    {
+                      "id": "F3-R28",
+                      "source": {
+                        "path": "docs/sql-decision-framework/families/sql-decision-framework-F3.md",
+                        "anchor": "L123"
+                      }
+                    },
+                    {
+                      "id": "H05",
+                      "source": {
+                        "path": "docs/sql-decision-framework/stages/sql-decision-framework-stage-3.md",
+                        "anchor": "L101"
+                      }
+                    },
+                    {
+                      "id": "H08",
+                      "source": {
+                        "path": "docs/sql-decision-framework/stages/sql-decision-framework-stage-3.md",
+                        "anchor": "L104"
+                      }
+                    }
+                  ]
+                }
+              ],
+              "status": "selected",
+              "selectedAlternativeId": "alt-D05-1"
+            }
+          ],
+          "plan": {
+            "id": "plan-1",
+            "revision": 1,
+            "status": "complete",
+            "operations": [
+              {
+                "id": "op-1",
+                "purpose": "Filter orders to those placed on or after 2026-01-01 and return one order_id per qualifying order.",
+                "sourceIds": [
+                  "known-2.1-source1"
+                ],
+                "dependencies": [],
+                "findingIds": [
+                  "known-1.1-col1",
+                  "known-1.2-grain",
+                  "known-2.1-source1",
+                  "known-2.2-grain1",
+                  "known-2.5-pop1",
+                  "known-3.1-cond1",
+                  "known-3.2-level1",
+                  "known-3.3-applies1",
+                  "na-1.3"
+                ],
+                "inputFindingIds": [
+                  "known-2.1-source1",
+                  "known-3.1-cond1"
+                ],
+                "decisionIds": [
+                  "D06",
+                  "D12",
+                  "D01",
+                  "D05"
+                ],
+                "calculationIds": [],
+                "components": [
+                  "SELECT order_id",
+                  "FROM orders",
+                  "WHERE order_date >= DATE '2026-01-01'"
+                ],
+                "output": {
+                  "columns": [
+                    "order_id"
+                  ],
+                  "grain": "one row per qualifying order",
+                  "population": "orders placed on or after January 1, 2026"
+                },
+                "constraints": [
+                  "one row per order",
+                  "order_id is NOT NULL primary key",
+                  "order_date is NOT NULL DATE"
+                ]
+              },
+              {
+                "id": "op-2",
+                "purpose": "Present final filtered order_id values without additional ordering or row limiting.",
+                "sourceIds": [],
+                "dependencies": [
+                  "op-1"
+                ],
+                "findingIds": [
+                  "na-1.3",
+                  "known-1.2-grain"
+                ],
+                "inputFindingIds": [],
+                "decisionIds": [
+                  "D05"
+                ],
+                "calculationIds": [],
+                "components": [
+                  "SELECT order_id",
+                  "FROM orders",
+                  "WHERE order_date >= DATE '2026-01-01'"
+                ],
+                "output": {
+                  "columns": [
+                    "order_id"
+                  ],
+                  "grain": "one row per qualifying order",
+                  "population": "orders placed on or after January 1, 2026"
+                },
+                "constraints": [
+                  "no ORDER BY",
+                  "no LIMIT"
+                ]
+              }
+            ],
+            "unresolvedDecisionIds": []
+          },
+          "sql": {
+            "id": "sql-1",
+            "revision": 1,
+            "planId": "plan-1",
+            "dialect": "bigquery",
+            "query": "SELECT order_id FROM orders WHERE order_date >= DATE '2026-01-01'",
+            "why": "The schema supplies all required columns in a single table with order_id as primary key, so direct table access preserves the one-row-per-order grain. The date predicate is source-level and non-nullable, so WHERE safely filters without population loss. No aggregate, join, ordering, or limit is needed; adding DISTINCT, ORDER BY, LIMIT, CTE, or HAVING would introduce unnecessary constructs without changing the result.",
+            "clauses": [
+              {
+                "id": "cl-1",
+                "excerpt": "SELECT order_id",
+                "start": 0,
+                "end": 15,
+                "operationIds": [
+                  "op-1",
+                  "op-2"
+                ],
+                "decisionIds": [
+                  "D01",
+                  "D05"
+                ],
+                "explanation": "Projects the existing order_id column as the required output column."
+              },
+              {
+                "id": "cl-2",
+                "excerpt": "FROM orders",
+                "start": 16,
+                "end": 27,
+                "operationIds": [
+                  "op-1",
+                  "op-2"
+                ],
+                "decisionIds": [
+                  "D06",
+                  "D05"
+                ],
+                "explanation": "Accesses the single supplied table containing all required data."
+              },
+              {
+                "id": "cl-3",
+                "excerpt": "WHERE order_date >= DATE '2026-01-01'",
+                "start": 28,
+                "end": 65,
+                "operationIds": [
+                  "op-1"
+                ],
+                "decisionIds": [
+                  "D12",
+                  "D05"
+                ],
+                "explanation": "Keeps only orders whose order_date is on or after January 1, 2026, preserving one row per order."
+              }
+            ],
+            "kind": "schema-adapted",
+            "schemaId": "orders-schema"
+          },
+          "validation": {
+            "revision": 1,
+            "solution": {
+              "revision": 1,
+              "solutionId": "sql-1"
+            },
+            "checks": [
+              {
+                "id": "structural",
+                "stage": "visual-explanation",
+                "method": "structural",
+                "status": "passed",
+                "description": "מבנה, הפניות ותלויות בפתרון ובהמחשה",
+                "evidence": "AnalysisStateSchema ואימות מקורות הידע",
+                "findingIds": [],
+                "operationIds": []
+              },
+              {
+                "id": "logical-review",
+                "stage": "sql",
+                "method": "logical-review",
+                "status": "not-run",
+                "description": "בדיקת נכונות אנליטית עצמאית",
+                "findingIds": [],
+                "operationIds": []
+              },
+              {
+                "id": "offline-execution",
+                "stage": "sql",
+                "method": "offline-execution",
+                "status": "not-run",
+                "description": "בדיקת הרצה",
+                "findingIds": [],
+                "operationIds": []
+              }
+            ],
+            "assumptionFindingIds": [],
+            "missingFindingIds": [],
+            "openIssues": []
+          },
+          "status": "complete",
+          "visualExplanation": {
+            "solution": {
+              "revision": 1,
+              "solutionId": "sql-1"
+            },
+            "views": [
+              {
+                "id": "solution-flow",
+                "title": "זרימת הפתרון",
+                "purpose": "תלויות לוגיות בין פעולות השאילתה",
+                "operationIds": [
+                  "op-1",
+                  "op-2"
+                ],
+                "decisionIds": [
+                  "D06",
+                  "D12",
+                  "D01",
+                  "D05"
+                ],
+                "sourceIds": [
+                  "known-2.1-source1"
+                ],
+                "clauseIds": [
+                  "cl-1",
+                  "cl-2",
+                  "cl-3"
+                ],
+                "kind": "solution-flow",
+                "coverage": {
+                  "kind": "complete"
+                },
+                "nodes": [
+                  {
+                    "id": "op-1",
+                    "label": "Filter orders to those placed on or after 2026-01-01 and return one order_id per qualifying order.",
+                    "operationId": "op-1",
+                    "dependencies": []
+                  },
+                  {
+                    "id": "op-2",
+                    "label": "Present final filtered order_id values without additional ordering or row limiting.",
+                    "operationId": "op-2",
+                    "dependencies": [
+                      "op-1"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "measurements": [
+          {
+            "stage": "analysis",
+            "knowledgeBytes": 40066,
+            "contextBytes": 59854,
+            "outputBudget": 5400,
+            "knowledgeEntries": 17,
+            "metrics": {
+              "modelId": "nvidia/nemotron-3.5-super-vl:free",
+              "generationCalls": 1,
+              "durationMs": 11486,
+              "responseModelId": "nvidia/nemotron-3.5-super-vl:free",
+              "inputTokens": 14097,
+              "outputTokens": 896,
+              "totalTokens": 14993,
+              "reasoningTokens": 0,
+              "reportedCost": 0
+            }
+          },
+          {
+            "stage": "recognition",
+            "knowledgeBytes": 46551,
+            "contextBytes": 51643,
+            "outputBudget": 2600,
+            "knowledgeEntries": 60,
+            "metrics": {
+              "modelId": "nvidia/nemotron-3.5-super-vl:free",
+              "generationCalls": 1,
+              "durationMs": 3149,
+              "responseModelId": "nvidia/nemotron-3.5-super-vl:free",
+              "inputTokens": 14818,
+              "outputTokens": 221,
+              "totalTokens": 15039,
+              "reasoningTokens": 0,
+              "reportedCost": 0
+            }
+          },
+          {
+            "stage": "solution",
+            "knowledgeBytes": 65674,
+            "contextBytes": 76459,
+            "outputBudget": 7600,
+            "knowledgeEntries": 62,
+            "metrics": {
+              "modelId": "nvidia/nemotron-3.5-super-vl:free",
+              "generationCalls": 1,
+              "durationMs": 25141,
+              "responseModelId": "nvidia/nemotron-3.5-super-vl:free",
+              "inputTokens": 19972,
+              "outputTokens": 3236,
+              "totalTokens": 23208,
+              "reasoningTokens": 1023,
+              "reportedCost": 0
+            }
+          },
+          {
+            "stage": "solution",
+            "knowledgeBytes": 65674,
+            "contextBytes": 76459,
+            "outputBudget": 7600,
+            "knowledgeEntries": 62,
+            "metrics": {
+              "modelId": "nvidia/nemotron-3.5-super-vl:free",
+              "generationCalls": 1,
+              "durationMs": 21522,
+              "responseModelId": "nvidia/nemotron-3.5-super-vl:free",
+              "inputTokens": 19972,
+              "outputTokens": 2944,
+              "totalTokens": 22916,
+              "reasoningTokens": 1023,
+              "reportedCost": 0
+            }
+          }
+        ],
+        "knowledgeVersion": "sha256:5dd927ded6d61573f69d1685ac1c7b461d8c5c4ca6104f852c11c4f9a90c6fbe"
+      }
+    }
+  ]
+}

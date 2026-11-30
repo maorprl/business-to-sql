@@ -6,7 +6,7 @@
 | DEV-02 | Data Model ו־Zod Schemas | אושר ומוזג ל־main | DEV-01 |
 | DEV-03 | Knowledge Index & Retrieval | אושר ומוזג ל־main | DEV-02 |
 | DEV-04 | OpenRouter Integration | אושר ומוזג ל־main | DEV-03 |
-| DEV-05 | Workflow Controller | ממתין לביקורת ולאימות SQL חי | DEV-04 |
+| DEV-05 | Workflow Controller | תוקן לביקורת חוזרת, JOIN חי ממתין להשלמה | DEV-04 |
 | DEV-06 | State Management | ממתין לאישור התחלה | DEV-05 |
 | DEV-07 | Chat UI & Analysis Panel | טרם החל | DEV-06 |
 | DEV-08 | Integration & Evaluation Tests | טרם החל | DEV-07 |

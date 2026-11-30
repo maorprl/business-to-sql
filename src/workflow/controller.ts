@@ -10,9 +10,10 @@ import { AnalysisStateSchema, DecisionSchema, SolutionPlanSchema,
   type AnalysisState, type ProblemAnalysis, type SQLSolution, type ValidationResult, type VisualExplanation,
 } from "../schemas";
 import { assessmentBasis, type Assessment } from "../schemas/shared";
+import { retrieveSolutionKnowledge } from "./solution-knowledge";
 import { buildPrompt } from "./prompts";
 import { analysisDraftSchema, recognitionDraftSchema, solutionDraftSchema, type SolutionDraft } from "./drafts";
-import { analysisWireFor, solutionWireFor, unpackAnalysis, unpackRecognition, unpackSolution, wireSchemas } from "./wire";
+import { AnalysisWireError, analysisWireFor, ruleAliases, solutionWireFor, unpackAnalysis, unpackRecognition, unpackSolution, wireSchemas } from "./wire";
 import type { ModelStage, StageMeasurement, WorkflowEvent, WorkflowPhase, WorkflowRequest, WorkflowResult } from "./contracts";
 
 const budgets = { analysis: 5400, recognition: 2600, solution: 7600 } satisfies Record<ModelStage, number>;
@@ -126,16 +127,18 @@ function validationOf(analysis: ProblemAnalysis, sql: SQLSolution): ValidationRe
   };
 }
 
+export type WorkflowCheckpoint = { next: "recognition" | "solution"; result: WorkflowResult };
+
 type ModelRequest = Parameters<typeof generateFreeStructured>[0];
 type Generate = (request: ModelRequest, schema: z.ZodType<unknown>) => Promise<{ value: unknown; metrics: GenerationMetrics }>;
 
 export async function runWorkflow(
   input: WorkflowRequest,
-  { index, generate = generateFreeStructured, signal, emit = () => undefined }:
-  { index: KnowledgeIndex; generate?: Generate; signal?: AbortSignal; emit?: (event: WorkflowEvent) => void },
+  { index, generate = generateFreeStructured, signal, emit = () => undefined, resume, save = () => undefined }:
+  { index: KnowledgeIndex; generate?: Generate; signal?: AbortSignal; emit?: (event: WorkflowEvent) => void; resume?: WorkflowCheckpoint; save?: (checkpoint: WorkflowCheckpoint) => string | void },
 ): Promise<WorkflowResult> {
   if (!index.commit) throw new WorkflowError("analysis", "knowledge_unavailable", "לא ניתן לאמת את גרסת מקורות הידע.");
-  const measurements: StageMeasurement[] = [];
+  const measurements: StageMeasurement[] = [...(resume?.result.measurements ?? [])];
   function progress(phase: WorkflowPhase) { emit({ type: "progress", phase }); }
   async function call(
     stage: ModelStage, phase: WorkflowPhase, knowledge: ReturnType<typeof retrieveKnowledge>, payload: unknown,
@@ -175,48 +178,83 @@ export async function runWorkflow(
 
   const question = { id: "question-1", messageId: "question-message", text: input.question, clarifications: [] };
   const questionContext = { question, dataSchema: input.dataSchema ?? null };
-  const analysisSchema = analysisWireFor(input.dataSchema?.tables.map(({ id }) => id) ?? [],
-    input.dataSchema?.relationships.map(({ id }) => id) ?? []);
-  const wireAnalysis = parse(analysisSchema, await call("analysis", "analysis",
-    retrieveKnowledge(index, { stage: "analysis" }), questionContext, analysisSchema), "analysis");
-  let analysisDraft: unknown;
-  try {
-    analysisDraft = unpackAnalysis(wireAnalysis);
-  } catch {
-    throw new WorkflowError("analysis", "invalid_output", "ערך של ממצא ניתוח אינו JSON תקין או שסעיף סומן באופן סותר.");
+  async function analyse() {
+    const analysisSchema = analysisWireFor(input.dataSchema?.tables.map(({ id }) => id) ?? [],
+      input.dataSchema?.relationships.map(({ id }) => id) ?? []);
+    const wireAnalysis = parse(analysisSchema, await call("analysis", "analysis",
+      retrieveKnowledge(index, { stage: "analysis" }), questionContext, analysisSchema), "analysis");
+    let analysisDraft: unknown;
+    try {
+      analysisDraft = unpackAnalysis(wireAnalysis, input.dataSchema);
+    } catch (error) {
+      throw new WorkflowError("analysis", "invalid_output", "ערך או הפניה בממצאי הניתוח אינם תקינים.",
+        error instanceof AnalysisWireError ? [`${error.section}: ${error.issue}`] : undefined);
+    }
+    const analysed = parse(analysisDraftSchema, analysisDraft, "analysis");
+    validateAnalysisReferences(index, analysed.analysis);
+    const early = parse(AnalysisStateSchema, {
+      schemaVersion: "0.1", status: "partial", id: randomUUID(), revision: 1,
+      knowledge: { commit: index.commit, analysisVersion: "1.4" }, dataSchema: input.dataSchema,
+      question, analysis: analysed.analysis, patternMatches: [], decisions: [],
+    }, "analysis");
+    if (analysed.clarification) return { state: early, reason: analysed.clarification };
+    if (analysed.analysis.coverage !== "reviewed") {
+      throw new WorkflowError("analysis", "invalid_output", "ניתוח שממשיך לפתרון חייב לכסות את כל סעיפי הניתוח.");
+    }
+    return { state: early, reason: null };
   }
-  const analysed = parse(analysisDraftSchema, analysisDraft, "analysis");
-  validateAnalysisReferences(index, analysed.analysis);
-  const early = parse(AnalysisStateSchema, {
-    schemaVersion: "0.1", status: "partial", id: randomUUID(), revision: 1,
-    knowledge: { commit: index.commit, analysisVersion: "1.4" }, dataSchema: input.dataSchema,
-    question, analysis: analysed.analysis, patternMatches: [], decisions: [],
-  }, "analysis");
-  if (analysed.clarification) return finish(early, analysed.clarification);
-  if (analysed.analysis.coverage !== "reviewed") {
-    throw new WorkflowError("analysis", "invalid_output", "ניתוח שממשיך לפתרון חייב לכסות את כל סעיפי הניתוח.");
+  function checkpoint(next: WorkflowCheckpoint["next"], state: AnalysisState) {
+    const result = finish(state);
+    const resumeToken = save({ next, result }) || undefined;
+    emit({ type: "checkpoint", result, resumeToken });
   }
-
-  emit({ type: "checkpoint", result: finish(early) });
+  const analysis = resume ? { state: parse(AnalysisStateSchema, resume.result.state, "analysis"), reason: null } : await analyse();
+  const early = analysis.state;
+  if (analysis.reason) return finish(early, analysis.reason);
   const analysisContext = { ...questionContext, analysis: early.analysis };
-  const wireRecognition = parse(wireSchemas.recognition, await call("recognition", "recognition",
-    retrieveKnowledge(index, { stage: "recognition" }), analysisContext), "recognition");
-  const recognised = parse(recognitionDraftSchema, unpackRecognition(wireRecognition), "recognition");
-  const recognizedState = parse(AnalysisStateSchema, { ...early, patternMatches: recognised.matches }, "recognition");
-  if (recognised.blockingIssue) return finish(recognizedState, recognised.blockingIssue);
-  emit({ type: "checkpoint", result: finish(recognizedState) });
-  const patterns = recognised.matches.flatMap((match) => match.status === "recognized" && match.patternId ? [match.patternId] : []);
+  if (!resume) checkpoint("recognition", early);
+  async function recognize() {
+    const wireRecognition = parse(wireSchemas.recognition, await call("recognition", "recognition",
+      retrieveKnowledge(index, { stage: "recognition" }), analysisContext), "recognition");
+    const recognised = parse(recognitionDraftSchema, unpackRecognition(wireRecognition), "recognition");
+    const recognizedState = parse(AnalysisStateSchema, { ...early, patternMatches: recognised.matches }, "recognition");
+    return { state: recognizedState, reason: recognised.blockingIssue };
+  }
+  const recognition = resume?.next === "solution" ? { state: early, reason: null } : await recognize();
+  const recognizedState = recognition.state;
+  if (recognition.reason) return finish(recognizedState, recognition.reason);
+  const matches = recognizedState.patternMatches;
+  const patterns = matches.flatMap((match) => match.status === "recognized" && match.patternId ? [match.patternId] : []);
   if (!patterns.length) throw new WorkflowError("recognition", "invalid_output", "לא זוהתה תבנית והמודל לא ציין חסם.");
+  if (resume?.next !== "solution") checkpoint("solution", recognizedState);
   const sectionIds = Object.entries(early.analysis.sections)
     .filter(([, items]) => items?.some(({ assessment }) => assessment.status !== "not-applicable"))
     .map(([section]) => section);
-  const decisionItems = recognised.matches.flatMap((match) => match.decisionItemIds);
-  const retrieved = retrieveKnowledge(index, { stage: "solution", sectionIds, ids: [...patterns, ...decisionItems] });
-  const solutionSchema = solutionWireFor(retrieved.entries.filter(({ kind }) => kind.endsWith("-rule")).map(({ id }) => id));
+  const decisionItems = matches.flatMap((match) => match.status === "not-matched" ? [] : match.decisionItemIds);
+  const allowedMatches = Object.fromEntries([...new Set(decisionItems)].map((id) => [
+    id, matches.filter((match) => match.status !== "not-matched" && match.decisionItemIds.includes(id)).map((match) => match.id),
+  ]));
+  const retrieved = retrieveSolutionKnowledge(index, patterns, decisionItems, sectionIds);
+  const aliases = ruleAliases(retrieved.entries.filter(({ kind }) => kind.endsWith("-rule")).map(({ id }) => id));
+  const entries = findings(early.analysis);
+  const solutionSchema = solutionWireFor({
+    ruleIds: [...aliases.keys()],
+    findingIds: entries.map(({ id }) => id),
+    inputFindingIds: entries.filter(({ basis }) => basis !== undefined).map(({ id }) => id),
+    sourceIds: early.analysis.sections["2.1"]?.filter(({ assessment }) => "value" in assessment).map(({ id }) => id) ?? [],
+    calculationIds: early.analysis.sections["4.1"]?.filter(({ assessment }) => "value" in assessment).map(({ id }) => id) ?? [],
+    patternMatchIds: matches.map(({ id }) => id),
+  });
   const wireSolution = parse(solutionSchema, await call("solution", "decisions", retrieved, {
-    ...analysisContext, patternMatches: recognised.matches,
+    ...analysisContext, patternMatches: matches, allowedMatches, ruleAliases: Object.fromEntries(aliases),
   }, solutionSchema), "decisions");
-  const draft = parse(solutionDraftSchema, unpackSolution(wireSolution), "decisions");
+  let unpackedSolution;
+  try {
+    unpackedSolution = unpackSolution(wireSolution, aliases);
+  } catch {
+    throw new WorkflowError("decisions", "invalid_output", "בחירת החלופות או ההפניות לכללים אינה תקינה.");
+  }
+  const draft = parse(solutionDraftSchema, unpackedSolution, "decisions");
   const decisions = materializeDecisions(draft, index, new Set(retrieved.entries.map(({ id }) => id)));
   progress("sql-components");
   const plan = draft.operations.length ? parse(SolutionPlanSchema, {

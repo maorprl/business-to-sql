@@ -1,0 +1,118 @@
+{
+  "request": {
+    "dataSchema": {
+      "origin": "supplied",
+      "id": "orders-schema",
+      "evidence": "Synthetic schema supplied for review",
+      "tables": [
+        {
+          "id": "orders",
+          "columns": [
+            {
+              "id": "order_id",
+              "nullable": false,
+              "type": "INT64",
+              "name": "order_id"
+            },
+            {
+              "id": "order_date",
+              "nullable": false,
+              "type": "DATE",
+              "name": "order_date"
+            },
+            {
+              "id": "customer_id",
+              "nullable": false,
+              "type": "INT64",
+              "name": "customer_id"
+            }
+          ],
+          "name": "orders",
+          "keys": [
+            {
+              "kind": "primary",
+              "columns": [
+                "order_id"
+              ],
+              "evidence": "Synthetic schema key"
+            }
+          ]
+        },
+        {
+          "id": "customers",
+          "columns": [
+            {
+              "id": "customer_id",
+              "nullable": false,
+              "type": "INT64",
+              "name": "customer_id"
+            },
+            {
+              "id": "customer_name",
+              "nullable": false,
+              "type": "STRING",
+              "name": "customer_name"
+            }
+          ],
+          "name": "customers",
+          "keys": [
+            {
+              "kind": "primary",
+              "columns": [
+                "customer_id"
+              ],
+              "evidence": "Synthetic schema key"
+            }
+          ]
+        }
+      ],
+      "relationships": [
+        {
+          "id": "orders-customer",
+          "fromTable": "orders",
+          "columnPairs": [
+            {
+              "to": "customer_id",
+              "from": "customer_id"
+            }
+          ],
+          "cardinality": {
+            "status": "known",
+            "evidence": "Customers are unique per customer_id",
+            "value": "N:1"
+          },
+          "toTable": "customers"
+        }
+      ]
+    },
+    "question": "List every order_id and its customer_name. Match orders.customer_id to customers.customer_id. Preserve orders without a matching customer and return NULL for their customer_name. customers.customer_id is unique; output one row per order.",
+    "modelId": "particle-ai/particle-1:free"
+  },
+  "events": [
+    {
+      "type": "progress",
+      "phase": "analysis"
+    },
+    {
+      "type": "measurement",
+      "measurement": {
+        "stage": "analysis",
+        "knowledgeBytes": 40066,
+        "contextBytes": 56943,
+        "outputBudget": 5400,
+        "knowledgeEntries": 17,
+        "metrics": {
+          "modelId": "particle-ai/particle-1:free",
+          "generationCalls": 1,
+          "durationMs": 883
+        }
+      }
+    },
+    {
+      "type": "error",
+      "phase": "analysis",
+      "code": "quota_exceeded",
+      "message": "מכסת OpenRouter או מגבלת הקצב נוצלה. אפשר לנסות שוב מאוחר יותר."
+    }
+  ]
+}
