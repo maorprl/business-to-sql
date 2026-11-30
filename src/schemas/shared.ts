@@ -13,17 +13,32 @@ export const sourceReference = z.strictObject({
 
 export const provenance = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("user"), messageId: id }),
-  z.strictObject({ kind: z.literal("schema"), tableId: id }),
+  z.strictObject({ kind: z.literal("schema"), tableId: id, relationshipId: id.optional() }),
   z.strictObject({ kind: z.literal("methodology"), source: sourceReference }),
 ]);
 
 export function assessment<T extends z.ZodType>(value: T) {
   return z.discriminatedUnion("status", [
     z.strictObject({ status: z.literal("known"), value, evidence: z.array(provenance).min(1) }),
-    z.strictObject({ status: z.literal("derived"), value, basedOn: ids.refine((items) => items.length > 0), reason: text }),
+    z.strictObject({
+      status: z.literal("derived"), value, basedOn: ids.refine((items) => items.length > 0),
+      basis: z.enum(["known", "assumption"]), reason: text,
+    }),
     z.strictObject({ status: z.literal("assumption"), value, reason: text }),
     z.strictObject({ status: z.literal(["missing", "not-applicable"]), reason: text }),
   ]);
+}
+
+export type Assessment = z.infer<ReturnType<typeof assessment>>;
+
+export function assessmentBasis(value: Assessment, nested?: Assessment): "known" | "assumption" | undefined {
+  const basis = value.status === "derived" ? value.basis : value.status;
+  if (basis !== "known" && basis !== "assumption") return;
+  if (!nested) return basis;
+
+  const nestedBasis = assessmentBasis(nested);
+  if (nestedBasis === undefined) return;
+  return nestedBasis === "assumption" ? nestedBasis : basis;
 }
 
 export const ordering = z.strictObject({ expression: text, direction: z.enum(["asc", "desc"]), nulls: z.enum(["first", "last"]).optional() });

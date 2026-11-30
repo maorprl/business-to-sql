@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { assessment, cardinality, checkGraph, checkRefs, id, ids, ordering, text } from "./shared";
+import { assessment, assessmentBasis, cardinality, checkGraph, checkRefs, id, ids, ordering, text, type Assessment } from "./shared";
 
 function section<T extends z.ZodType>(value: T) {
   return z.array(z.strictObject({ id, assessment: assessment(value) })).min(1).optional();
@@ -67,13 +67,49 @@ export const ProblemAnalysisSchema = z.strictObject({
       if (!sections[section]) report(["sections", section], "Reviewed analysis accounts for this section");
     }
   }
-  checkGraph(findings.map(({ id, assessment }) => ({
+  const assessments = new Map(findings.map(({ id, assessment }) => [id, assessment]));
+  const nested = new Map((sections["2.3"] ?? []).flatMap(({ id, assessment }) =>
+    "value" in assessment ? [[id, assessment.value.cardinality] as const] : [],
+  ));
+  const available = new Set(findings.filter(({ id, assessment }) => assessmentBasis(assessment, nested.get(id)) !== undefined).map(({ id }) => id));
+  const graph = findings.map(({ id, assessment }) => ({
     id,
-    dependencies: assessment.status === "derived" ? assessment.basedOn : [],
-  })), report, ["sections"]);
+    dependencies: [
+      ...(assessment.status === "derived" ? assessment.basedOn : []),
+      ...(nested.get(id)?.status === "derived" ? [`${id}#cardinality`] : []),
+    ],
+  }));
+  for (const [id, cardinality] of nested) {
+    if (cardinality.status === "derived") graph.push({ id: `${id}#cardinality`, dependencies: cardinality.basedOn });
+  }
+  checkGraph(graph, report, ["sections"]);
+
+  function checkDerivation(assessment: Assessment, path: (number | string)[]) {
+    if (assessment.status !== "derived") return;
+    checkRefs(assessment.basedOn, available, report, [...path, "basedOn"]);
+    const assumptionBased = assessment.basedOn.some((id) => {
+      const input = assessments.get(id);
+      return input && assessmentBasis(input, nested.get(id)) === "assumption";
+    });
+    if (assessment.basis !== (assumptionBased ? "assumption" : "known")) {
+      report([...path, "basis"], "Derived basis must reflect the provenance of its inputs");
+    }
+  }
+  for (const [section, items] of Object.entries(sections)) {
+    items?.forEach(({ assessment }, index) => checkDerivation(assessment, ["sections", section, index, "assessment"]));
+  }
+  sections["2.3"]?.forEach(({ assessment }, index) => {
+    if (!("value" in assessment)) return;
+    const path = ["sections", "2.3", index, "assessment", "value", "cardinality"];
+    const cardinality = assessment.value.cardinality;
+    checkDerivation(cardinality, path);
+    if (assessmentBasis(assessment) === "assumption" && assessmentBasis(cardinality) === "known") {
+      report(path, "Cardinality cannot be known for an assumed relationship");
+    }
+  });
 
   function check(section: string, index: number, refs: string[], target: keyof typeof sections) {
-    checkRefs(refs, new Set(sections[target]?.map((item) => item.id)), report, ["sections", section, index, "assessment", "value"]);
+    checkRefs(refs, new Set(sections[target]?.filter((item) => available.has(item.id)).map((item) => item.id)), report, ["sections", section, index, "assessment", "value"]);
   }
   function values<Key extends keyof typeof sections>(section: Key) {
     type Value = Extract<NonNullable<(typeof sections)[Key]>[number]["assessment"], { value: unknown }>["value"];

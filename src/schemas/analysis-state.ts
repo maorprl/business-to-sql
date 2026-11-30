@@ -1,9 +1,10 @@
 import { z } from "zod";
 import { BusinessQuestionSchema, DataSchemaSchema } from "./inputs";
 import { ProblemAnalysisSchema } from "./problem-analysis";
-import { checkGraph, checkRefs, id, provenance, revision, uniqueEntityIds, type ReportIssue } from "./shared";
+import { assessmentBasis, checkGraph, checkRefs, id, provenance, revision, uniqueEntityIds, type ReportIssue } from "./shared";
 import { DecisionSchema, PatternMatchSchema, SolutionPlanSchema, SQLSolutionSchema, ValidationResultSchema } from "./solution";
-import { VisualExplanationSchema } from "./visual-explanation";
+import { checkVisualGraph } from "./visual-graph";
+import { createVisualExplanationSchema, type TrustedVisualObservation } from "./visual-explanation";
 
 const stateShape = {
   schemaVersion: z.literal("0.1"),
@@ -17,33 +18,53 @@ const stateShape = {
   decisions: z.array(DecisionSchema),
   plan: SolutionPlanSchema.optional(),
   sql: SQLSolutionSchema.optional(),
-  visualExplanation: VisualExplanationSchema.optional(),
   validation: ValidationResultSchema.optional(),
 };
 
-const analysisState = z.discriminatedUnion("status", [
-  z.strictObject({ ...stateShape, status: z.literal("partial") }),
-  z.strictObject({
-    ...stateShape,
-    status: z.literal("complete"),
-    plan: SolutionPlanSchema,
-    sql: SQLSolutionSchema,
-    visualExplanation: VisualExplanationSchema,
-    validation: ValidationResultSchema,
-  }),
-]);
+function stateShapeFor(observations: readonly TrustedVisualObservation[]) {
+  const visuals = createVisualExplanationSchema(observations);
+  return z.discriminatedUnion("status", [
+    z.strictObject({ ...stateShape, status: z.literal("partial"), visualExplanation: visuals.optional() }),
+    z.strictObject({
+      ...stateShape,
+      status: z.literal("complete"),
+      plan: SolutionPlanSchema,
+      sql: SQLSolutionSchema,
+      visualExplanation: visuals,
+      validation: ValidationResultSchema,
+    }),
+  ]);
+}
+type State = z.infer<ReturnType<typeof stateShapeFor>>;
 
-function checkAnalysis(state: z.infer<typeof analysisState>, report: ReportIssue) {
+function checkAnalysis(state: State, report: ReportIssue) {
   const { question, analysis, dataSchema } = state;
   const messageIds = new Set([question.messageId, ...question.clarifications.map(({ id }) => id)]);
   const tableIds = new Set(dataSchema?.tables.map(({ id }) => id));
-  const findings = Object.values(analysis.sections).flatMap((items) => (items ?? []).map(({ id, assessment }) => ({ id, status: assessment.status })));
+  const schemaRelationships = new Map(dataSchema?.relationships.map((relation) => [relation.id, relation]));
+  const sourceTables = new Map(analysis.sections["2.1"]?.flatMap(({ id, assessment }) =>
+    "value" in assessment ? [[id, assessment.value.tableId] as const] : [],
+  ));
+  const cardinalityByFinding = new Map(analysis.sections["2.3"]?.flatMap(({ id, assessment }) =>
+    "value" in assessment ? [[id, assessment.value.cardinality] as const] : [],
+  ));
+  const findings = Object.values(analysis.sections).flatMap((items) =>
+    (items ?? []).map(({ id, assessment }) => ({
+      id, status: assessment.status, basis: assessmentBasis(assessment, cardinalityByFinding.get(id)),
+    })),
+  );
 
   function evidence(refs: z.infer<typeof provenance>[], path: (number | string)[]) {
     refs.forEach((ref, index) => {
       if (ref.kind === "user") checkRefs([ref.messageId], messageIds, report, [...path, index, "messageId"]);
       if (ref.kind === "schema") {
         checkRefs([ref.tableId], tableIds, report, [...path, index, "tableId"]);
+        if (ref.relationshipId) {
+          const relation = schemaRelationships.get(ref.relationshipId);
+          if (!relation || (relation.fromTable !== ref.tableId && relation.toTable !== ref.tableId)) {
+            report([...path, index, "relationshipId"], "Schema relationship must exist and belong to the cited table");
+          }
+        }
         if (dataSchema?.origin === "hypothetical") report([...path, index], "Hypothetical schema cannot serve as known evidence");
       }
     });
@@ -56,24 +77,42 @@ function checkAnalysis(state: z.infer<typeof analysisState>, report: ReportIssue
   }
   analysis.sections["2.1"]?.forEach(({ assessment }, index) => {
     if ("value" in assessment && assessment.value.tableId) {
-      checkRefs([assessment.value.tableId], tableIds, report, ["analysis", "sections", "2.1", index, "assessment", "value", "tableId"]);
+      const path = ["analysis", "sections", "2.1", index, "assessment", "value", "tableId"];
+      checkRefs([assessment.value.tableId], tableIds, report, path);
+      if (dataSchema?.origin === "hypothetical" && assessmentBasis(assessment) === "known") {
+        report(path, "A source linked to a hypothetical table cannot be known");
+      }
     }
   });
   analysis.sections["2.3"]?.forEach(({ assessment }, index) => {
-    if ("value" in assessment && assessment.value.cardinality.status === "known") {
-      evidence(assessment.value.cardinality.evidence, ["analysis", "sections", "2.3", index, "assessment", "value", "cardinality", "evidence"]);
+    if (!("value" in assessment) || assessment.value.cardinality.status !== "known") return;
+    const { fromSourceId, toSourceId, cardinality } = assessment.value;
+    const path = ["analysis", "sections", "2.3", index, "assessment", "value", "cardinality", "evidence"];
+    evidence(cardinality.evidence, path);
+    if (cardinality.evidence.every((ref) => ref.kind === "methodology")) {
+      report(path, "Known cardinality requires evidence about these sources");
     }
+    cardinality.evidence.forEach((ref, evidenceIndex) => {
+      if (ref.kind !== "schema") return;
+      const relation = ref.relationshipId ? schemaRelationships.get(ref.relationshipId) : undefined;
+      if (relation?.fromTable !== sourceTables.get(fromSourceId) || relation?.toTable !== sourceTables.get(toSourceId) ||
+        relation?.cardinality.status !== "known" || relation.cardinality.value !== cardinality.value) {
+        report([...path, evidenceIndex], "Schema evidence must identify the declared relationship and cardinality");
+      }
+    });
   });
   return {
     findingIds: new Set(findings.map(({ id }) => id)),
-    assumptionIds: new Set(findings.filter(({ status }) => status === "assumption").map(({ id }) => id)),
+    assumptionIds: new Set(findings.filter(({ basis }) => basis === "assumption").map(({ id }) => id)),
+    valueIds: new Set(findings.filter(({ basis }) => basis !== undefined).map(({ id }) => id)),
+    knownIds: new Set(findings.filter(({ basis }) => basis === "known").map(({ id }) => id)),
     missingIds: new Set(findings.filter(({ status }) => status === "missing").map(({ id }) => id)),
     sourceIds: new Set(analysis.sections["2.1"]?.filter(({ assessment }) => "value" in assessment).map(({ id }) => id)),
     calculationIds: new Set(analysis.sections["4.1"]?.filter(({ assessment }) => "value" in assessment).map(({ id }) => id)),
   };
 }
 
-function checkVisuals(state: z.infer<typeof analysisState>, report: ReportIssue, refs: ReturnType<typeof checkAnalysis>) {
+function checkVisuals(state: State, report: ReportIssue, refs: ReturnType<typeof checkAnalysis>) {
   const { visualExplanation, sql, plan, dataSchema, analysis } = state;
   if (!visualExplanation) return;
   if (visualExplanation.solution.solutionId !== sql?.id || visualExplanation.solution.revision !== sql.revision) {
@@ -103,19 +142,7 @@ function checkVisuals(state: z.infer<typeof analysisState>, report: ReportIssue,
     });
 
     if (view.kind === "solution-flow" || view.kind === "dependency-graph") {
-      const nodes = new Map(view.nodes.map((node) => [node.id, node]));
-      view.nodes.forEach((node, nodeIndex) => {
-        const operation = operations.get(node.operationId);
-        if ("calculationId" in node && typeof node.calculationId === "string" && !operation?.calculationIds.includes(node.calculationId)) {
-          report([...path, "nodes", nodeIndex, "calculationId"], "Calculation does not belong to this operation");
-        }
-        for (const input of node.dependencies) {
-          const dependency = nodes.get(input);
-          if (dependency && dependency.operationId !== node.operationId && !operation?.dependencies.includes(dependency.operationId)) {
-            report([...path, "nodes", nodeIndex, "dependencies"], "Graph edge does not match a plan dependency");
-          }
-        }
-      });
+      checkVisualGraph(view, operations, analysis, report, path);
     }
 
     if (view.kind === "sql-annotations") {
@@ -142,19 +169,57 @@ function checkVisuals(state: z.infer<typeof analysisState>, report: ReportIssue,
         const finding = relationshipFindings.get(relation.basis.findingId);
         if (!finding || !("value" in finding) || finding.value.fromSourceId !== relation.fromSourceId || finding.value.toSourceId !== relation.toSourceId) {
           report([...location, "basis"], "Relationship does not match the analysis finding endpoints");
-        } else if (finding.status !== "assumption" && finding.value.cardinality.status === "known") {
+        } else if (assessmentBasis(finding) === "known" && assessmentBasis(finding.value.cardinality) === "known" && "value" in finding.value.cardinality) {
           knownCardinality = finding.value.cardinality.value;
         }
       }
-      if (relation.cardinality.status === "known" && relation.cardinality.value !== knownCardinality) {
+      const knownSources = refs.knownIds.has(relation.fromSourceId) && refs.knownIds.has(relation.toSourceId);
+      if (relation.cardinality.status === "known" && (!knownSources || relation.cardinality.value !== knownCardinality)) {
         report([...location, "cardinality"], "Known cardinality must match known source evidence");
       }
     });
   });
 }
 
-export const AnalysisStateSchema = analysisState.superRefine((state, ctx) => {
-  const report = (path: (string | number)[], message: string) => ctx.addIssue({ code: "custom", path, message });
+function checkPlanDecisions(state: State, report: ReportIssue) {
+  const { plan, decisions } = state;
+  if (!plan) return;
+  const byId = new Map(decisions.map((decision) => [decision.id, decision]));
+  const open = new Set(decisions.filter(({ status }) => status !== "selected").map(({ id }) => id));
+  checkRefs(plan.unresolvedDecisionIds, open, report, ["plan", "unresolvedDecisionIds"]);
+  const recorded = new Set(plan.unresolvedDecisionIds);
+  for (const id of open) {
+    if (!recorded.has(id)) report(["plan", "unresolvedDecisionIds"], `Unrecorded open decision: ${id}`);
+    if (plan.status === "complete" && byId.get(id)?.status !== "open-preference") {
+      report(["plan", "unresolvedDecisionIds"], `Complete plan has a material unresolved decision: ${id}`);
+    }
+  }
+  if (plan.status !== "complete") return;
+  plan.operations.forEach((operation, index) => {
+    const pending = [...operation.decisionIds];
+    const visited = new Set<string>();
+    while (pending.length) {
+      const id = pending.pop();
+      if (id === undefined) break;
+      if (visited.has(id)) continue;
+      visited.add(id);
+      const decision = byId.get(id);
+      if (!decision) continue; // The reference and decision graph are checked separately.
+      if (decision.selectedAlternativeId === undefined) {
+        report(["plan", "operations", index, "decisionIds"], `Operation depends on a decision without an applicable selection: ${id}`);
+      }
+      pending.push(...decision.dependencies);
+    }
+  });
+}
+
+export function createAnalysisStateSchema(observations: readonly TrustedVisualObservation[] = []) {
+  return stateShapeFor(observations).superRefine((state, ctx) => validateState(state,
+    (path, message) => ctx.addIssue({ code: "custom", path, message }),
+  ));
+}
+
+function validateState(state: State, report: ReportIssue) {
   const { plan, sql, validation } = state;
   const refs = checkAnalysis(state, report);
   const matchIds = uniqueEntityIds(state.patternMatches, report, ["patternMatches"]);
@@ -177,18 +242,18 @@ export const AnalysisStateSchema = analysisState.superRefine((state, ctx) => {
   const operations = new Map(plan?.operations.map((operation) => [operation.id, operation]));
   const operationIds = new Set(operations.keys());
   if (plan) {
-    checkRefs(plan.unresolvedDecisionIds, decisionIds, report, ["plan", "unresolvedDecisionIds"]);
-    const unresolvedIds = new Set(state.decisions.filter(({ status, selectedAlternativeId }) =>
-      status !== "selected" && selectedAlternativeId === undefined).map(({ id }) => id));
-    checkRefs(plan.unresolvedDecisionIds, unresolvedIds, report, ["plan", "unresolvedDecisionIds"]);
+    checkPlanDecisions(state, report);
+    const inputs = sql?.kind === "schema-adapted" ? refs.knownIds : refs.valueIds;
     plan.operations.forEach((operation, index) => {
       const path = ["plan", "operations", index];
       checkRefs(operation.findingIds, refs.findingIds, report, [...path, "findingIds"]);
       checkRefs(operation.decisionIds, decisionIds, report, [...path, "decisionIds"]);
       checkRefs(operation.sourceIds, refs.sourceIds, report, [...path, "sourceIds"]);
       checkRefs(operation.calculationIds, refs.calculationIds, report, [...path, "calculationIds"]);
-      if (plan.status === "complete" && operation.decisionIds.some((id) => unresolvedIds.has(id))) {
-        report([...path, "decisionIds"], "Complete operations must resolve their referenced decisions");
+      checkRefs(operation.inputFindingIds, inputs, report, [...path, "inputFindingIds"]);
+      if (sql?.kind === "schema-adapted") {
+        checkRefs(operation.sourceIds, refs.knownIds, report, [...path, "sourceIds"]);
+        checkRefs(operation.calculationIds, refs.knownIds, report, [...path, "calculationIds"]);
       }
     });
   }
@@ -225,6 +290,7 @@ export const AnalysisStateSchema = analysisState.superRefine((state, ctx) => {
     if (state.analysis.coverage !== "reviewed") report(["analysis", "coverage"], "Complete state requires reviewed analysis");
     if (state.plan.status !== "complete") report(["plan", "status"], "Complete state requires a complete plan");
   }
-});
+}
 
+export const AnalysisStateSchema = createAnalysisStateSchema();
 export type AnalysisState = z.infer<typeof AnalysisStateSchema>;

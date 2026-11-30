@@ -139,8 +139,8 @@ describe("visual descriptors", () => {
     const { example } = transformation;
     rejects(VisualDescriptorSchema, { ...transformation, example: { ...example, origin: { kind: "actual", label: "Recorded rows" } } });
     expect(VisualDescriptorSchema.safeParse({
-      ...transformation, example: { ...example, origin: { kind: "actual", label: "Recorded rows", evidence: "External observation reference" } },
-    }).success).toBe(true);
+      ...transformation, example: { ...example, origin: { kind: "actual", label: "Recorded rows", observationId: "external-observation" } },
+    }).success).toBe(false);
     rejects(VisualDescriptorSchema, { ...transformation, example: { ...example, after: { ...example.after, rows: [[1]] } } });
   });
 

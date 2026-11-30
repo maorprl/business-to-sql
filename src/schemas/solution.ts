@@ -58,6 +58,7 @@ const operation = z.strictObject({
   sourceIds: ids,
   dependencies: ids,
   findingIds: evidenceIds,
+  inputFindingIds: ids,
   decisionIds: ids,
   calculationIds: ids,
   components: z.array(text),
@@ -75,7 +76,6 @@ export const SolutionPlanSchema = z.strictObject({
   const report = (path: (string | number)[], message: string) => ctx.addIssue({ code: "custom", path, message });
   checkGraph(plan.operations, report, ["operations"]);
   if (plan.status === "complete") {
-    if (plan.unresolvedDecisionIds.length) report(["unresolvedDecisionIds"], "Complete plan has unresolved decisions");
     plan.operations.forEach((step, index) => {
       if (!step.output) report(["operations", index, "output"], "Complete plan requires an output for each operation");
     });

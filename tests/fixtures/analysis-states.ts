@@ -39,7 +39,7 @@ export const aggregationWithoutSchema = {
       "2.2": [{ id: "order-grain-unknown", assessment: { status: "missing", reason: "Order uniqueness has not been confirmed" } }],
       "4.1": [{ id: "monthly-count", assessment: {
         status: "derived", value: { calculation: "Count orders", level: "Month", requiredBy: ["order_count"] },
-        basedOn: ["order-count-column", "monthly-grain"], reason: "The requested output is a count per month",
+        basedOn: ["order-count-column", "monthly-grain"], basis: "known", reason: "The requested output is a count per month",
       } }],
     },
   },
@@ -91,7 +91,7 @@ const reviewed = {
     known("order-source-grain", { sourceId: "orders", grain: "One row per order" })],
   "2.3": [known("customers-orders", {
     fromSourceId: "customers", toSourceId: "orders", matchCondition: "customers.customer_id = orders.customer_id",
-    cardinality: { status: "known" as const, value: "1:N" as const, evidence: [{ kind: "schema" as const, tableId: "customers-table" }] },
+    cardinality: { status: "known" as const, value: "1:N" as const, evidence: [{ kind: "schema" as const, tableId: "customers-table", relationshipId: "orders-customer" }] },
   })],
   "2.4": [known("combine", { sourceIds: ["customers", "orders"], kind: "enrichment" as const, purpose: "Count each customer's orders" })],
   "2.5": [known("population-source", { population: "All customers", availability: "existing" as const, sourceIds: ["customers"] })],
@@ -181,10 +181,10 @@ export const regionalCustomerRanking = {
     id: "plan-1", revision: 1, status: "complete", unresolvedDecisionIds: [],
     operations: [
       { id: "count-orders", purpose: "Count matched orders per customer", sourceIds: ["customers", "orders"], dependencies: [],
-        findingIds: ["count-calc", "count-zero"], decisionIds: ["count-method"], calculationIds: ["count-calc"], components: ["LEFT JOIN", "GROUP BY", "COUNT"],
+        findingIds: ["count-calc", "count-zero"], inputFindingIds: ["count-calc", "count-zero"], decisionIds: ["count-method"], calculationIds: ["count-calc"], components: ["LEFT JOIN", "GROUP BY", "COUNT"],
         output: { columns: ["customer_id", "region", "order_count"], grain: "Customer", population: "All customers" }, constraints: ["Preserve customers without orders"] },
       { id: "rank-customers", purpose: "Rank counts within each region", sourceIds: [], dependencies: ["count-orders"],
-        findingIds: ["rank-calc", "rank-input", "rank-ties"], decisionIds: ["rank-method"], calculationIds: ["rank-calc"], components: ["RANK"],
+        findingIds: ["rank-calc", "rank-input", "rank-ties"], inputFindingIds: ["rank-input", "rank-ties"], decisionIds: ["rank-method"], calculationIds: ["rank-calc"], components: ["RANK"],
         output: { columns: ["customer_id", "region", "order_count", "region_rank"], grain: "Customer", population: "All customers" }, constraints: ["Ties share ranks"] },
     ],
   },
@@ -204,11 +204,11 @@ export const regionalCustomerRanking = {
       { ...visualBase, id: "fan-out", kind: "fan-out", title: "Rows at the join", purpose: "Explain why customer rows can repeat before aggregation",
         relationship, effectOnMultiplicity: "A customer's joined row repeats for every matched order" },
       { ...visualBase, id: "before-after", kind: "transformation", title: "Orders to customer counts", purpose: "Show zero for the customer who placed no orders", example },
-      { ...visualBase, id: "flow", kind: "solution-flow", title: "Count then rank", purpose: "Explain the order of operations", nodes: [
+      { ...visualBase, id: "flow", kind: "solution-flow", coverage: { kind: "complete" }, title: "Count then rank", purpose: "Explain the order of operations", nodes: [
         { id: "count", label: "Count matched orders", operationId: "count-orders", dependencies: [] },
         { id: "rank", label: "Rank customers", operationId: "rank-customers", dependencies: ["count"] },
       ] },
-      { ...visualBase, id: "deps", kind: "dependency-graph", title: "Rank calculation inputs", purpose: "Trace the count used for ranking", nodes: [
+      { ...visualBase, id: "deps", kind: "dependency-graph", coverage: { kind: "complete" }, title: "Rank calculation inputs", purpose: "Trace the count used for ranking", nodes: [
         { id: "counts-cte", kind: "cte", label: "customer_counts", operationId: "count-orders", dependencies: [] },
         { id: "rank", kind: "calculation", label: "Regional rank", operationId: "rank-customers", calculationId: "rank-calc", dependencies: ["counts-cte"] },
       ] },
