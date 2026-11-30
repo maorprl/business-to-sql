@@ -12,6 +12,7 @@
     "esModuleInterop": true,
     "module": "esnext",
     "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
     "resolveJsonModule": true,
     "isolatedModules": true,
     "jsx": "react-jsx",
@@ -26,6 +27,8 @@
   "include": [
     "next-env.d.ts",
     "src/**/*.ts",
+    "src/**/*.mts",
+    "scripts/**/*.mts",
     "src/**/*.tsx",
     "tests/**/*.ts",
     "tests/**/*.tsx",

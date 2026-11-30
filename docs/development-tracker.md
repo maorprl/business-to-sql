@@ -3,9 +3,9 @@
 | מזהה | משימה | סטטוס | תלות ישירה |
 | --- | --- | --- | --- |
 | DEV-01 | הקמת תשתית הפרויקט | אושר ומוזג ל־main ב־30.11.2026 | — |
-| DEV-02 | Data Model ו־Zod Schemas | מומש, ממתין לביקורת | DEV-01 |
-| DEV-03 | Knowledge Index & Retrieval | ממתין לאישור התחלה | DEV-02 |
-| DEV-04 | OpenRouter Integration | טרם החל | DEV-03 |
+| DEV-02 | Data Model ו־Zod Schemas | אושר ומוזג ל־main | DEV-01 |
+| DEV-03 | Knowledge Index & Retrieval | מומש, ממתין לביקורת | DEV-02 |
+| DEV-04 | OpenRouter Integration | ממתין לאישור התחלה | DEV-03 |
 | DEV-05 | Workflow Controller | טרם החל | DEV-04 |
 | DEV-06 | State Management | טרם החל | DEV-05 |
 | DEV-07 | Chat UI & Analysis Panel | טרם החל | DEV-06 |
@@ -39,3 +39,7 @@ npm run build
 ## DEV-02 — חוזי נתונים
 
 הוגדרו עשרת חוזי Zod, מיפוי 17 סעיפי הניתוח, תיאורי המחשה וגרסאות מצב. build, בדיקת טיפוסים ו־lint עברו. Vitest דיווח על 56 בדיקות שעברו בשני קבצים. [חוזי הנתונים v0.1](data-model-v0.1.md)
+
+## DEV-03 — אינדקס ואחזור ידע
+
+נוצר אינדקס של 242 רשומות מתוך 13 מסמכי מקור פעילים. מזהי הסכימות נגזרים מהאינדקס. האחזור תומך בשלבים, במזהים, במשפחות, בסעיפי הניתוח ובקישורי תלות מתועדים. [אחזור ידע v0.1](knowledge-retrieval-v0.1.md)
