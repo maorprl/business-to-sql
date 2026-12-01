@@ -89,9 +89,10 @@ export async function generateGemini<T>(request: GenerationRequest, schema: z.Zo
     return { value: checked.data, metrics };
   } catch (error) {
     if (error instanceof OpenRouterError) { outcome = error.code; throw error; }
-    outcome = signal.aborted ? "timed_out" : error instanceof SyntaxError ? "invalid_output" : "upstream_error";
+    const code = signal.aborted ? "timed_out" : error instanceof SyntaxError ? "invalid_output" : "upstream_error";
+    outcome = code;
     diagnostic = [timeout.aborted ? (httpStatus === undefined ? "זמן ההמתנה הסתיים לפני שהתקבלה תגובת HTTP מ־Google." : "זמן ההמתנה הסתיים במהלך קריאת תשובת Google.") : request.signal?.aborted ? "הבקשה בוטלה." : `נקודת הכשל: ${checkpoint}`];
-    throw new OpenRouterError(outcome, undefined, outcome === "timed_out" ? "תם זמן ההמתנה ל־Gemini." : "Gemini לא השלים את הבקשה.", diagnostic);
+    throw new OpenRouterError(code, undefined, code === "timed_out" ? "תם זמן ההמתנה ל־Gemini." : "Gemini לא השלים את הבקשה.", diagnostic);
   } finally {
     metrics.durationMs = Math.round(performance.now() - started);
     console.info("[gemini]", { modelId: geminiId, checkpoint, httpStatus, outcome, diagnostic, generationCalls: metrics.generationCalls, durationMs: metrics.durationMs });

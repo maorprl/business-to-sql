@@ -144,6 +144,18 @@ describe("workflow over knowledge retrieval and DEV-02 state", () => {
     conflicting.mockResolvedValueOnce({ value: wire, metrics });
     await expect(runWorkflow(ranking.request, { index, generate: conflicting })).rejects.toMatchObject({ phase: "analysis", code: "invalid_output" });
   });
+  it("reports why required sections are missing without allowing a solution", async () => {
+    const analysis = structuredClone(defaultCase.analysis);
+    const omitted = ["1.1", "2.2", "3.1", "4.1"] as const;
+    for (const section of omitted) delete analysis.sections[section];
+    const generate = model({ analysis, clarification: null });
+    await expect(runWorkflow({ ...defaultCase.request, question: "כמה חברות יש עם השקעות" }, { index, generate })).rejects.toMatchObject({
+      phase: "analysis", code: "invalid_output",
+      details: expect.arrayContaining(omitted.map(section => expect.stringContaining(`analysis.sections.${section}: סעיף חובה חסר`))),
+    });
+    expect(generate).toHaveBeenCalledTimes(1);
+  });
+
   it("returns clarification with partial state and no subsequent call", async () => {
     const generate = model({
       analysis: {
