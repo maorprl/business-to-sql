@@ -7,7 +7,7 @@ import type { GenerationMetrics } from "./openrouter-contracts";
 import { fromProviderStatus, OpenRouterError } from "./openrouter-errors";
 
 const maxPrice = { prompt: 0, completion: 0, request: 0, image: 0, audio: 0 };
-type GenerationRequest = {
+export type GenerationRequest = {
   modelId: string;
   message: string;
   signal?: AbortSignal;
@@ -31,7 +31,7 @@ async function runGeneration<T>(
   const started = performance.now();
   const timeout = AbortSignal.timeout(45_000);
   const abortSignal = signal ? AbortSignal.any([signal, timeout]) : timeout;
-  const metrics: GenerationMetrics = { modelId, generationCalls: 0, durationMs: 0 };
+  const metrics: GenerationMetrics = { modelId, provider: "openrouter", generationCalls: 0, durationMs: 0 };
   let status = "ok";
   try {
     const key = configuredKey();
@@ -83,13 +83,14 @@ async function runGeneration<T>(
           (invalidOutput && budget && (metrics.outputTokens ?? 0) >= budget.maxOutputTokens)
         ? new OpenRouterError("output_limit")
       : invalidOutput ? new OpenRouterError("invalid_output")
-      : fromProviderStatus(APICallError.isInstance(error) ? error.statusCode : undefined);
+      : fromProviderStatus(APICallError.isInstance(error) ? error.statusCode : undefined, APICallError.isInstance(error) ? error.responseBody : undefined);
     status = safeError.code;
+    metrics.quotaScope = safeError.quotaScope;
     throw safeError;
   } finally {
     metrics.durationMs = Math.round(performance.now() - started);
     console.info("[openrouter]", { ...metrics, status });
-    onMetrics?.({ ...metrics });
+    onMetrics?.({ ...metrics, outcome: status === "ok" ? "received" : status });
   }
 }
 

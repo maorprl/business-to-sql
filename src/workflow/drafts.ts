@@ -5,7 +5,7 @@ import { ruleId } from "../schemas/methodology";
 import { text } from "../schemas/shared";
 
 export const workflowRequestSchema = z.strictObject({
-  modelId: z.string().max(160).regex(/^[a-zA-Z0-9._-]+\/[a-zA-Z0-9._-]+:free$/),
+  modelId: z.union([z.literal("auto"), z.literal("google/gemini-3.8-flash"), z.string().max(160).regex(/^[a-zA-Z0-9._-]+\/[a-zA-Z0-9._-]+:free$/)]),
   question: z.string().trim().min(1).max(4000),
   dataSchema: DataSchemaSchema.refine((schema) => schema.origin === "supplied").optional(),
 });

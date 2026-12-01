@@ -21,14 +21,14 @@ export const errorMessages = {
 export class OpenRouterError extends Error {
   readonly status: number;
 
-  constructor(readonly code: keyof typeof errorMessages) {
-    const [status, message] = errorMessages[code];
-    super(message);
+  constructor(readonly code: keyof typeof errorMessages, readonly quotaScope?: "provider" | "model" | "unknown", message?: string) {
+    const [status, defaultMessage] = errorMessages[code];
+    super(message ?? defaultMessage);
     this.status = status;
   }
 }
 
-export function fromProviderStatus(status: number | undefined) {
+export function fromProviderStatus(status: number | undefined, body?: string) {
   switch (status) {
     case 401:
     case 403:
@@ -42,8 +42,17 @@ export function fromProviderStatus(status: number | undefined) {
     case 504:
       return new OpenRouterError("timed_out");
     case 429:
-      return new OpenRouterError("quota_exceeded");
+      return new OpenRouterError("quota_exceeded", quotaScope(body));
     default:
       return new OpenRouterError("upstream_error");
   }
+}
+
+function quotaScope(body?: string) {
+  try {
+    const error = JSON.parse(body ?? "").error;
+    if (typeof error?.metadata?.provider_name === "string") return "model";
+    if (/free.model.*(?:per day|daily)|key.*rate limit|account.*rate limit/i.test(error?.message ?? "")) return "provider";
+  } catch { /* An unclassified 429 stays unknown. */ }
+  return "unknown";
 }

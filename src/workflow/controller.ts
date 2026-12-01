@@ -1,7 +1,8 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
-import { generateFreeStructured } from "../ai/openrouter";
+import { createFreeModelRouter } from "../ai/free-model-router";
+import type { generateFreeStructured } from "../ai/openrouter";
 import { OpenRouterError } from "../ai/openrouter-errors";
 import type { GenerationMetrics } from "../ai/openrouter-contracts";
 import { getKnowledgeEntry, resolveKnowledgeReference, retrieveKnowledge } from "../knowledge/retrieval.mts";
@@ -134,7 +135,7 @@ type Generate = (request: ModelRequest, schema: z.ZodType<unknown>) => Promise<{
 
 export async function runWorkflow(
   input: WorkflowRequest,
-  { index, generate = generateFreeStructured, signal, emit = () => undefined, resume, save = () => undefined }:
+  { index, generate = createFreeModelRouter(), signal, emit = () => undefined, resume, save = () => undefined }:
   { index: KnowledgeIndex; generate?: Generate; signal?: AbortSignal; emit?: (event: WorkflowEvent) => void; resume?: WorkflowCheckpoint; save?: (checkpoint: WorkflowCheckpoint) => string | void },
 ): Promise<WorkflowResult> {
   if (!index.commit) throw new WorkflowError("analysis", "knowledge_unavailable", "לא ניתן לאמת את גרסת מקורות הידע.");
@@ -149,27 +150,27 @@ export async function runWorkflow(
     const providerSchemaBytes = Buffer.byteLength(JSON.stringify(z.toJSONSchema(schema)), "utf8");
     const contextBytes = Buffer.byteLength(prompt, "utf8") + providerSchemaBytes;
     const outputBudget = budgets[stage];
-    let metrics: GenerationMetrics | undefined;
+    const attempts: GenerationMetrics[] = [];
     const started = performance.now();
     try {
       const result = await generate({
         modelId: input.modelId, message: prompt, signal,
         budget: { maxOutputTokens: outputBudget, contextBytes, reasoningTokens: stage === "solution" ? 1024 : 0 },
-        onMetrics: (value) => { metrics = value; },
+        onMetrics: (value) => { attempts.push(value); },
       }, schema);
-      metrics ??= result.metrics;
+      if (!attempts.length) attempts.push(result.metrics);
       return result.value;
     } catch (error) {
       if (error instanceof WorkflowError) throw error;
       if (error instanceof OpenRouterError) throw new WorkflowError(phase, error.code, error.message);
       throw new WorkflowError(phase, "model_error", "לא ניתן להשלים את הקריאה למודל בשלב זה.");
     } finally {
-      const measurement = {
-        stage, knowledgeBytes, contextBytes, outputBudget, knowledgeEntries: knowledge.entries.length,
-        metrics: metrics ?? { modelId: input.modelId, generationCalls: 0, durationMs: Math.round(performance.now() - started) },
-      };
-      measurements.push(measurement);
-      emit({ type: "measurement", measurement });
+      if (!attempts.length) attempts.push({ modelId: input.modelId, generationCalls: 0, durationMs: Math.round(performance.now() - started) });
+      for (const metrics of attempts) {
+        const measurement = { stage, knowledgeBytes, contextBytes, outputBudget, knowledgeEntries: knowledge.entries.length, metrics };
+        measurements.push(measurement);
+        emit({ type: "measurement", measurement });
+      }
     }
   }
   function finish(state: AnalysisState, stoppingReason?: string): WorkflowResult {

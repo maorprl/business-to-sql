@@ -1,7 +1,7 @@
 import { alphaAllowedHost } from "../../../ai/alpha-access";
 import { allowsLocalTest } from "../../../ai/local-test-access";
 import { generateFreeStructured, generateFreeText } from "../../../ai/openrouter";
-import { listFreeModels } from "../../../ai/openrouter-catalog";
+import { listWorkflowModels } from "../../../ai/free-model-router";
 import { testOutputSchema, testRequestSchema } from "../../../ai/openrouter-contracts";
 import { OpenRouterError } from "../../../ai/openrouter-errors";
 
@@ -21,7 +21,7 @@ export async function GET(request: Request) {
 
   if (!alphaAllowedHost(request.headers) && !allowsLocalTest(request.headers)) return new Response(null, { status: 404, headers: noStore });
   try {
-    return json({ models: await listFreeModels(request.signal) });
+    return json({ models: await listWorkflowModels(request.signal) });
   } catch (error) {
     return failure(error);
   }

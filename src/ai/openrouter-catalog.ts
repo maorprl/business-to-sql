@@ -32,7 +32,7 @@ export async function fetchCatalog(apiKey: string, signal?: AbortSignal) {
       redirect: "error",
       signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
     });
-    if (!response.ok) throw fromProviderStatus(response.status);
+    if (!response.ok) throw (response.status === 429 ? new OpenRouterError("quota_exceeded", "provider") : fromProviderStatus(response.status));
     const { data } = catalogSchema.parse(await response.json());
     const records = new Map<string, unknown[]>();
     for (const row of data) {

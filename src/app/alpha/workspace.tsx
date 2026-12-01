@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import type { FreeModel } from "../../ai/openrouter-contracts";
 import type { DataSchema } from "../../schemas/inputs";
-import type { WorkflowPhase, WorkflowRequest, WorkflowResult } from "../../workflow/contracts";
+import type { StageMeasurement, WorkflowPhase, WorkflowRequest, WorkflowResult } from "../../workflow/contracts";
 import { readEvents } from "../../workflow/read-events";
 import Inspector from "./inspector";
 import SchemaEditor from "./schema-editor";
@@ -13,7 +13,7 @@ const labels: Record<WorkflowPhase, string> = {
   "sql-components": "בחירת רכיבי SQL", sql: "יצירת שאילתה", validation: "אימות", explanation: "הסבר והמחשה",
 };
 type Area = "nav" | "chat" | "solution";
-type Attempt = { input: WorkflowRequest; question: string; result?: WorkflowResult; token?: string; phase?: WorkflowPhase; error?: string; code?: string; details?: string[] };
+type Attempt = { input: WorkflowRequest; question: string; result?: WorkflowResult; token?: string; phase?: WorkflowPhase; error?: string; code?: string; details?: string[]; measurements?: StageMeasurement[] };
 
 export default function AlphaWorkspace() {
   const [draft, setDraft] = useState("");
@@ -44,10 +44,10 @@ export default function AlphaWorkspace() {
         const response = await fetch("/api/openrouter-test", { signal: controller.signal, cache: "no-store" });
         const payload = await response.json().catch(() => undefined);
         if (!response.ok || !Array.isArray(payload?.models)) throw new Error(payload?.error?.message ?? "טעינת רשימת המודלים נכשלה.");
-        const free = (payload.models as FreeModel[]).filter(item => item.structuredOutput && item.contextLength && item.id.endsWith(":free"));
+        const free = (payload.models as FreeModel[]).filter(item => item.structuredOutput && item.contextLength);
         if (controller.signal.aborted) return;
         setModels(free);
-        setModel(current => free.some(item => item.id === current) ? current : free[0]?.id ?? "");
+        setModel(current => current === "auto" || free.some(item => item.id === current) ? current : "auto");
         setCatalogError(free.length ? "" : "אין כרגע מודל חינמי מאומת עם פלט מובנה.");
       } catch (error) {
         if (controller.signal.aborted) return;
@@ -83,6 +83,7 @@ export default function AlphaWorkspace() {
       });
       if (response.status === 409) setAttempt(current => current && ({ ...current, token: undefined }));
       await readEvents(response, event => {
+        if (event.type === "measurement") setAttempt(current => current && ({ ...current, measurements: [...(current.measurements ?? []), event.measurement] }));
         if (event.type === "progress") setAttempt(current => current && ({ ...current, phase: event.phase }));
         if (event.type === "checkpoint") setAttempt(current => current && ({ ...current, result: event.result, token: event.resumeToken }));
         if (event.type === "result") setAttempt(current => current && ({ ...current, result: event.result, token: undefined }));
@@ -103,7 +104,7 @@ export default function AlphaWorkspace() {
 
   function submit(event?: FormEvent) {
     event?.preventDefault();
-    if (!model || !draft.trim() || running || catalogLoading) return;
+    if (!model || !draft.trim() || running || catalogLoading || !models.length) return;
     const question = draft.trim();
     void analyze({ question, input: { question, modelId: model, dataSchema: schema } });
     setClarification("");
@@ -156,6 +157,15 @@ export default function AlphaWorkspace() {
               {!!attempt.details?.length && <details><summary>פרטי אימות</summary><ul>{attempt.details.map((detail, index) => <li key={index}><bdi>{detail}</bdi></li>)}</ul></details>}
               {attempt.token && !running && <button onClick={() => void analyze(attempt, true)}>המשך מנקודת האימות</button>}
             </section>}
+            {!!(attempt.measurements?.length || attempt.result?.measurements.length) && <details className="card">
+              <summary>מודלים וניסיונות לפי שלב</summary>
+              <ul>{(attempt.measurements ?? attempt.result?.measurements ?? []).map(({ stage, metrics }, index) => <li key={index}>
+                {stage === "analysis" ? "ניתוח" : stage === "recognition" ? "זיהוי תבניות" : "גיבוש פתרון"} · <bdi dir="ltr">{metrics.responseModelId ?? metrics.modelId}</bdi>
+                {metrics.generationCalls ? " · בקשת מודל נשלחה" : " · ללא קריאת מודל"}
+                {metrics.quotaScope && ` · ${{ model: "מכסת מודל", provider: "מכסת ספק", unknown: "היקף המכסה אינו ידוע" }[metrics.quotaScope]}`}
+                {metrics.outcome && metrics.outcome !== "received" && !metrics.quotaScope && " · ניסיון נעצר"}
+              </li>)}</ul>
+            </details>}
             {hasClarification && <form className="card" onSubmit={answer}>
               <h3>נדרשת הבהרה</h3><p>{attempt.result?.stoppingReason}</p>
               <label className="field">תשובה להבהרה<textarea maxLength={Math.max(0, 4000 - attempt.input.question.length - (attempt.result?.stoppingReason?.length ?? 0) - 35)} value={clarification} onChange={event => setClarification(event.target.value)} /></label>
@@ -172,8 +182,8 @@ export default function AlphaWorkspace() {
           <label htmlFor="alpha-question">השאלה העסקית שלך</label>
           <textarea id="alpha-question" ref={input} dir="auto" maxLength={4000} value={draft} onChange={event => setDraft(event.target.value)} onKeyDown={onKey} placeholder="כתבו מה תרצו לחשב, לסנן או להשוות" />
           {catalogError && <p className="notice warn" role="status">{catalogError}</p>}
-          <div className="split"><button type="button" onClick={() => setModal("settings")}>{catalogLoading ? "טוען מודלים…" : model ? <bdi dir="ltr">{model}</bdi> : "בחירת מודל חינמי"}</button>
-            <button className="primary" disabled={catalogLoading || running || !draft.trim() || !model}>ניתוח השאלה ↑</button></div>
+          <div className="split"><button type="button" onClick={() => setModal("settings")}>{catalogLoading ? "טוען מודלים…" : model === "auto" ? "בחירה אוטומטית" : model ? <bdi dir="ltr">{model}</bdi> : "בחירת מודל חינמי"}</button>
+            <button className="primary" disabled={catalogLoading || running || !draft.trim() || !model || !models.length}>ניתוח השאלה ↑</button></div>
         </form>
       </main>
       <aside className="pane solution-pane" aria-label="מרחב הפתרון" data-folded={folded.solution}>
@@ -187,9 +197,9 @@ export default function AlphaWorkspace() {
       {modal && <header className="panel-head"><h2>{modal === "schema" ? "סכימת נתונים" : "הגדרות המודל"}</h2><button onClick={() => setModal(undefined)}>סגירה</button></header>}
       {modal === "schema" && <SchemaEditor schema={schema} apply={value => { setSchema(value); clearAttempt(); setModal(undefined); }} />}
       {modal === "settings" && <div className="modal-body"><label className="field">מודל חינמי<select dir="ltr" disabled={running || catalogLoading} value={model} onChange={event => setModel(event.target.value)}>
-        {!models.length && <option value="">—</option>}
+        <option value="auto">בחירה אוטומטית</option>
         {models.map(item => <option key={item.id} value={item.id}>{item.id}</option>)}
-      </select></label><p>הבחירה חלה על ההרצה הבאה. במקרה של מכסה או תקלה אפשר לבחור מודל חינמי אחר ולהתחיל ניתוח חדש.</p>
+      </select></label><p>במצב אוטומטי מותר לעבור עד פעמיים בין מודלים חינמיים. בחירה ידנית מקבעת מודל אחד לכל השלבים ללא מעבר.</p>
         <button disabled={running || catalogLoading} onClick={() => { setCatalogLoading(true); setCatalogRevision(value => value + 1); }}>רענון מודלים</button>
       </div>}
     </dialog>
