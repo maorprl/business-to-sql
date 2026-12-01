@@ -21,7 +21,7 @@ export const errorMessages = {
 export class OpenRouterError extends Error {
   readonly status: number;
 
-  constructor(readonly code: keyof typeof errorMessages, readonly quotaScope?: "provider" | "model" | "unknown", message?: string) {
+  constructor(readonly code: keyof typeof errorMessages, readonly quotaScope?: "provider" | "model" | "unknown", message?: string, readonly diagnostics?: string[]) {
     const [status, defaultMessage] = errorMessages[code];
     super(message ?? defaultMessage);
     this.status = status;

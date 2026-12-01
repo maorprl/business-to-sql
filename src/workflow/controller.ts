@@ -24,11 +24,19 @@ export class WorkflowError extends Error {
   }
 }
 
+function validationDetail(issue: z.core.$ZodIssue) {
+  const path = issue.path.join(".") || "שורש התוצר";
+  const message = issue.message === "Reviewed analysis accounts for this section"
+    ? "סעיף חובה חסר. בניתוח סופי יש לסווג כל סעיף כממצא, כחסר או כלא רלוונטי."
+    : issue.message;
+  return `${path}: ${message.slice(0, 240)}`;
+}
+
 function parse<T>(schema: z.ZodType<T>, data: unknown, phase: WorkflowPhase) {
   const result = schema.safeParse(data);
   if (result.success) return result.data;
   throw new WorkflowError(phase, "invalid_output", "התוצר לא עבר אימות מבנה או עקיבות.",
-    result.error.issues.slice(0, 8).map(({ path, code }) => `${path.join(".") || "(root)"}: ${code}`));
+    result.error.issues.slice(0, 17).map(validationDetail));
 }
 
 function findings(analysis: ProblemAnalysis) {
@@ -162,7 +170,7 @@ export async function runWorkflow(
       return result.value;
     } catch (error) {
       if (error instanceof WorkflowError) throw error;
-      if (error instanceof OpenRouterError) throw new WorkflowError(phase, error.code, error.message);
+      if (error instanceof OpenRouterError) throw new WorkflowError(phase, error.code, error.message, error.diagnostics);
       throw new WorkflowError(phase, "model_error", "לא ניתן להשלים את הקריאה למודל בשלב זה.");
     } finally {
       if (!attempts.length) attempts.push({ modelId: input.modelId, generationCalls: 0, durationMs: Math.round(performance.now() - started) });
