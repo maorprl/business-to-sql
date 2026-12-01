@@ -148,12 +148,13 @@ describe("workflow over knowledge retrieval and DEV-02 state", () => {
     const analysis = structuredClone(defaultCase.analysis);
     const omitted = ["1.1", "2.2", "3.1", "4.1"] as const;
     for (const section of omitted) delete analysis.sections[section];
-    const generate = model({ analysis, clarification: null });
+    const generate = model({ analysis, clarification: null }, { analysis, clarification: null });
     await expect(runWorkflow({ ...defaultCase.request, question: "כמה חברות יש עם השקעות" }, { index, generate })).rejects.toMatchObject({
       phase: "analysis", code: "invalid_output",
       details: expect.arrayContaining(omitted.map(section => expect.stringContaining(`analysis.sections.${section}: סעיף חובה חסר`))),
     });
-    expect(generate).toHaveBeenCalledTimes(1);
+    expect(generate).toHaveBeenCalledTimes(2);
+    expect(generate.mock.calls[1][0].message).toContain('"coverageCorrection":["1.1","2.2","3.1","4.1"]');
   });
 
   it("returns clarification with partial state and no subsequent call", async () => {

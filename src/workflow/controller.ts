@@ -190,14 +190,22 @@ export async function runWorkflow(
   async function analyse() {
     const analysisSchema = analysisWireFor(input.dataSchema?.tables.map(({ id }) => id) ?? [],
       input.dataSchema?.relationships.map(({ id }) => id) ?? []);
-    const wireAnalysis = parse(analysisSchema, await call("analysis", "analysis",
-      retrieveKnowledge(index, { stage: "analysis" }), questionContext, analysisSchema), "analysis");
-    let analysisDraft: unknown;
-    try {
-      analysisDraft = unpackAnalysis(wireAnalysis, input.dataSchema);
-    } catch (error) {
-      throw new WorkflowError("analysis", "invalid_output", "ערך או הפניה בממצאי הניתוח אינם תקינים.",
-        error instanceof AnalysisWireError ? [`${error.section}: ${error.issue}`] : undefined);
+    const analysisKnowledge = retrieveKnowledge(index, { stage: "analysis" });
+    async function draft(context: typeof questionContext & { coverageCorrection?: string[] }) {
+      const wireAnalysis = parse(analysisSchema, await call("analysis", "analysis",
+        analysisKnowledge, context, analysisSchema), "analysis");
+      try {
+        return unpackAnalysis(wireAnalysis, input.dataSchema);
+      } catch (error) {
+        throw new WorkflowError("analysis", "invalid_output", "ערך או הפניה בממצאי הניתוח אינם תקינים.",
+          error instanceof AnalysisWireError ? [`${error.section}: ${error.issue}`] : undefined);
+      }
+    }
+    let analysisDraft = await draft(questionContext);
+    const firstCheck = analysisDraftSchema.safeParse(analysisDraft);
+    const coverageCorrection = firstCheck.success ? [] : firstCheck.error.issues.filter(issue => issue.message === "Reviewed analysis accounts for this section" && issue.path.length === 3).map(issue => String(issue.path[2]));
+    if (coverageCorrection.length) {
+      analysisDraft = await draft({ ...questionContext, coverageCorrection });
     }
     const analysed = parse(analysisDraftSchema, analysisDraft, "analysis");
     validateAnalysisReferences(index, analysed.analysis);
