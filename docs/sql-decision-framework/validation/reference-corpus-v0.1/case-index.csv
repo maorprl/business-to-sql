@@ -1,0 +1,146 @@
+﻿id,title,pdf_pages,source_status,pattern_ids,sql_examples,review_required,acceptance,bigquery
+A-1.1,1.1 בחירת עמודות לתוצאה,3,earlier_text_edition,F1-P01;F2-P01;F5-P01;F6-P01,1,True,requires_manual_source_review,not_run
+A-2.1,2.1 סינון לפי תנאי יחיד,5,earlier_text_edition,F1-P01;F2-P01;F3-P01;F5-P01;F6-P01,1,True,requires_manual_source_review,not_run
+A-2.2,2.2 סינון המחייב את כל התנאים,6,earlier_text_edition,F1-P01;F2-P01;F3-P01;F5-P01;F6-P01,1,True,requires_manual_source_review,not_run
+A-2.3,2.3 סינון המחייב לפחות תנאי אחד,7,earlier_text_edition,F1-P01;F2-P01;F3-P01;F5-P01;F6-P01,1,True,requires_manual_source_review,not_run
+A-2.4,2.4 סינון לפי קיום או היעדר ערך,8,earlier_text_edition,F1-P01;F2-P01;F3-P01;F5-P01;F6-P01,1,True,requires_manual_source_review,not_run
+A-2.5,2.5 שילוב קבוצות של תנאים,9,earlier_text_edition,F1-P01;F2-P01;F3-P01;F5-P01;F6-P01,1,True,requires_manual_source_review,not_run
+A-2.6,2.6 סינון לפי רשימת ערכים,10,earlier_text_edition,F1-P01;F2-P01;F3-P01;F3-P04;F5-P01;F6-P01,1,True,requires_manual_source_review,not_run
+A-2.7,2.7 החרגת רשימת ערכים,11,earlier_text_edition,F1-P01;F2-P01;F3-P01;F3-P04;F5-P01;F6-P01,1,True,requires_manual_source_review,not_run
+A-2.8,2.8 סינון לפי טווח,12,earlier_text_edition,F1-P01;F2-P01;F3-P01;F5-P01;F6-P01,1,True,requires_manual_source_review,not_run
+A-2.9,2.9 סינון טקסט לפי תבנית,13,earlier_text_edition,F1-P01;F2-P01;F3-P01;F5-P01;F6-P01,1,True,requires_manual_source_review,not_run
+A-2.10,2.10 החרגת רשומות לפי תנאי,14,earlier_text_edition,F1-P01;F2-P01;F3-P01;F5-P01;F6-P01,1,True,requires_manual_source_review,not_run
+A-3.1,3.1 מיון לפי עמודה אחת,16,earlier_text_edition,F1-P01;F2-P01;F5-P01;F6-P01;F6-P05,1,True,requires_manual_source_review,not_run
+A-3.2,3.2 מיון לפי מספר עמודות,17,earlier_text_edition,F1-P01;F2-P01;F5-P01;F6-P01;F6-P05,1,True,requires_manual_source_review,not_run
+A-3.3,3.3 הגבלת מספר רשומות,18,earlier_text_edition,F1-P01;F2-P01;F3-P07;F5-P01;F6-P01,1,True,requires_manual_source_review,not_run
+A-3.4,3.4 בחירת רשומות לפי סדר,19,earlier_text_edition,F1-P01;F2-P01;F3-P06;F5-P01;F6-P01,1,True,requires_manual_source_review,not_run
+A-3.5,3.5 דפדוף בתוצאות,20,earlier_text_edition,F1-P01;F2-P01;F3-P06;F5-P01;F6-P01,1,True,requires_manual_source_review,not_run
+A-4.1,4.1 חישובים מספריים בסיסיים,22,earlier_text_edition,F1-P01;F2-P01;F4-P01;F5-P01;F6-P01;F6-P04,1,True,requires_manual_source_review,not_run
+A-4.2,4.2 שילוב פעולות חשבון,23,earlier_text_edition,F1-P01;F2-P01;F4-P01;F5-P01;F6-P01;F6-P04,1,True,requires_manual_source_review,not_run
+A-4.3,4.3 חישוב יחס וטיפול במכנה אפס או חסר,24,earlier_text_edition,F1-P01;F2-P01;F3-P05;F4-P01;F5-P01;F6-P01;F6-P04,1,True,requires_manual_source_review,not_run
+A-4.4,4.4 עיגול תוצאת חישוב,25,earlier_text_edition,F1-P01;F2-P01;F4-P01;F5-P01;F6-P01;F6-P04,1,True,requires_manual_source_review,not_run
+A-5.1,5.1 ניקוי ונרמול טקסט,27,earlier_text_edition,F1-P01;F2-P01;F4-P01;F5-P01;F6-P01;F6-P04,1,True,requires_manual_source_review,not_run
+A-5.2,5.2 חיבור מחרוזות,28,earlier_text_edition,F1-P01;F2-P01;F4-P01;F5-P01;F6-P01;F6-P04,1,True,requires_manual_source_review,not_run
+A-5.3,5.3 חילוץ טקסט לפי מיקום,29,earlier_text_edition,F1-P01;F2-P01;F4-P01;F5-P01;F6-P01;F6-P04,1,True,requires_manual_source_review,not_run
+A-5.4,5.4 אורך טקסט ומיקום תו,30,earlier_text_edition,F1-P01;F2-P01;F4-P01;F5-P01;F6-P01;F6-P04,1,True,requires_manual_source_review,not_run
+A-5.5,5.5 פיצול טקסט לפי מפריד,31,earlier_text_edition,F1-P01;F2-P01;F4-P01;F5-P01;F6-P01;F6-P04,1,True,requires_manual_source_review,not_run
+A-5.6,5.6 חילוץ טקסט לפי דפוס,32,earlier_text_edition,F1-P01;F2-P01;F4-P01;F5-P01;F6-P01;F6-P04,1,True,requires_manual_source_review,not_run
+A-6.1,6.1 החזרת התאריך הנוכחי,34,earlier_text_edition,F1-P01;F2-P01;F4-P01;F5-P01;F6-P01;F6-P04,1,True,requires_manual_source_review,not_run
+A-6.2,6.2 המרת טקסט לתאריך,35,earlier_text_edition,F1-P01;F2-P01;F4-P01;F5-P01;F6-P01;F6-P04,1,True,requires_manual_source_review,not_run
+A-6.3,"6.3 חילוץ שנה, חודש ויום",36,earlier_text_edition,F1-P01;F2-P01;F4-P01;F5-P01;F6-P01;F6-P04,1,True,requires_manual_source_review,not_run
+A-6.4,6.4 חישוב הפרש בין תאריכים,37,earlier_text_edition,F1-P01;F2-P01;F4-P01;F5-P01;F6-P01;F6-P04,1,True,requires_manual_source_review,not_run
+A-6.5,6.5 הוספה והפחתה של תקופות,38,earlier_text_edition,F1-P01;F2-P01;F4-P01;F5-P01;F6-P01;F6-P04,1,True,requires_manual_source_review,not_run
+A-6.6,6.6 קביעת תחילת תקופה,39,earlier_text_edition,F1-P01;F2-P01;F4-P01;F5-P01;F6-P01;F6-P04,1,True,requires_manual_source_review,not_run
+A-6.7,6.7 עיצוב תאריך לתצוגה,40,earlier_text_edition,F1-P01;F2-P01;F4-P01;F5-P01;F6-P01;F6-P04,1,True,requires_manual_source_review,not_run
+A-6.8,6.8 תאריך ושעה לפי אזור זמן,41,earlier_text_edition,F1-P01;F2-P01;F4-P01;F5-P01;F6-P01;F6-P04,1,True,requires_manual_source_review,not_run
+A-6.9,6.9 מדידת משך זמן בשעות,42,earlier_text_edition,F1-P01;F2-P01;F4-P01;F5-P01;F6-P01;F6-P04,1,True,requires_manual_source_review,not_run
+A-6.10,6.10 סינון לפי יום קלנדרי מקומי,43,earlier_text_edition,F1-P01;F2-P01;F3-P01;F4-P01;F5-P01;F6-P01,1,True,requires_manual_source_review,not_run
+A-7.1,7.1 המרת מספר לטקסט,45,earlier_text_edition,F1-P01;F2-P01;F4-P01;F5-P01;F6-P01;F6-P04,1,True,requires_manual_source_review,not_run
+A-7.2,7.2 המרת טקסט למספר,46,earlier_text_edition,F1-P01;F2-P01;F4-P01;F5-P01;F6-P01;F6-P04,1,True,requires_manual_source_review,not_run
+A-7.3,7.3 המרה בטוחה של טקסט למספר,47,earlier_text_edition,F1-P01;F2-P01;F4-P01;F5-P01;F6-P01;F6-P04,1,True,requires_manual_source_review,not_run
+A-7.4,7.4 פענוח תאריך לפי פורמט,48,earlier_text_edition,F1-P01;F2-P01;F4-P01;F5-P01;F6-P01;F6-P04,1,True,requires_manual_source_review,not_run
+A-7.5,7.5 פענוח תאריך ושעה לפי פורמט,49,earlier_text_edition,F1-P01;F2-P01;F4-P01;F5-P01;F6-P01;F6-P04,1,True,requires_manual_source_review,not_run
+A-8.1,8.1 החלפת ערך חסר בערך תצוגה,51,earlier_text_edition,F1-P01;F2-P01;F3-P05;F4-P01;F5-P01;F6-P01;F6-P04,1,True,requires_manual_source_review,not_run
+A-8.2,8.2 בחירת ערך לפי סדר עדיפות,52,earlier_text_edition,F1-P01;F2-P01;F3-P05;F4-P01;F5-P01;F6-P01;F6-P04,1,True,requires_manual_source_review,not_run
+A-8.3,8.3 הפיכת מחרוזת ריקה לערך חסר,53,earlier_text_edition,F1-P01;F2-P01;F3-P05;F4-P01;F5-P01;F6-P01;F6-P04,1,True,requires_manual_source_review,not_run
+A-8.4,8.4 שילוב ניקוי טקסט וערך חלופי,54,earlier_text_edition,F1-P01;F2-P01;F3-P05;F4-P01;F5-P01;F6-P01;F6-P04,1,True,requires_manual_source_review,not_run
+A-9.1,9.1 סיווג לפי תנאי יחיד,56,earlier_text_edition,F1-P01;F2-P01;F3-P05;F4-P01;F5-P01;F6-P01;F6-P04,1,True,requires_manual_source_review,not_run
+A-9.2,9.2 סיווג לפי מספר תנאים וערך חסר,57,earlier_text_edition,F1-P01;F2-P01;F3-P05;F4-P01;F5-P01;F6-P01;F6-P04,1,True,requires_manual_source_review,not_run
+A-9.3,9.3 תנאים חופפים וקדימות עסקית,58,earlier_text_edition,F1-P01;F2-P01;F3-P05;F4-P01;F5-P01;F6-P01;F6-P04,1,True,requires_manual_source_review,not_run
+A-9.4,9.4 חישוב מספרי מותנה,59,earlier_text_edition,F1-P01;F2-P01;F3-P05;F4-P01;F5-P01;F6-P01;F6-P04,1,True,requires_manual_source_review,not_run
+A-9.5,9.5 החזרת ערך רק כאשר תנאי מתקיים,60,earlier_text_edition,F1-P01;F2-P01;F3-P05;F4-P01;F5-P01;F6-P01;F6-P04,1,True,requires_manual_source_review,not_run
+A-9.6,9.6 סינון לעומת סיווג,61,earlier_text_edition,F1-P01;F2-P01;F3-P01;F5-P01;F6-P01,1,True,requires_manual_source_review,not_run
+A-10.1,10.1 ערכים ייחודיים וטיפול בחסר,63,earlier_text_edition,F1-P01;F2-P02;F3-P01;F5-P01;F6-P01,1,True,requires_manual_source_review,not_run
+A-10.2,10.2 ייחודיות לפי צירוף עמודות,64,earlier_text_edition,F1-P01;F2-P02;F3-P01;F5-P01;F6-P01,1,True,requires_manual_source_review,not_run
+A-10.3,10.3 ייחודיות ערכים לעומת ייחודיות ישויות,65,earlier_text_edition,F1-P01;F2-P02;F3-P01;F5-P01;F6-P01,1,True,requires_manual_source_review,not_run
+A-11.1,"11.1 ספירת רשומות, ערכים וערכים ייחודיים",67,earlier_text_edition,F1-P01;F2-P03;F4-P02;F5-P01;F6-P01;F6-P04,1,True,requires_manual_source_review,not_run
+A-11.2,"11.2 סכום, ממוצע, מינימום ומקסימום",68,earlier_text_edition,F1-P01;F2-P03;F4-P02;F5-P01;F6-P01;F6-P04,1,True,requires_manual_source_review,not_run
+A-12.1,12.1 אגרגציה לפי עמודת קיבוץ אחת,70,earlier_text_edition,F1-P01;F2-P03;F4-P02;F5-P01;F6-P01;F6-P04,1,True,requires_manual_source_review,not_run
+A-12.2,12.2 אגרגציה לפי מספר עמודות,71,earlier_text_edition,F1-P01;F2-P03;F4-P02;F5-P01;F6-P01;F6-P04,1,True,requires_manual_source_review,not_run
+A-12.3,12.3 אגרגציה לפי קטגוריה מחושבת,72,final_pdf_text,F1-P01;F2-P03;F3-P05;F4-P01;F4-P02;F5-P01;F5-P04;F6-P01;F6-P04,1,True,requires_manual_source_review,not_run
+A-12.4,12.4 בחירת קבוצות לפי ערך מדד,73,final_pdf_text,F1-P01;F2-P03;F3-P01;F3-P06;F4-P02;F5-P01;F5-P04;F6-P01;F6-P04,1,True,requires_manual_source_review,not_run
+A-13.1,13.1 סינון קבוצות לאחר אגרגציה,75,earlier_text_edition,F1-P01;F2-P03;F3-P02;F4-P02;F5-P01;F6-P01;F6-P04,1,True,requires_manual_source_review,not_run
+A-13.2,13.2 שילוב סינון שורות וסינון קבוצות,76,earlier_text_edition,F1-P01;F2-P03;F3-P01;F3-P02;F4-P02;F5-P01;F6-P01;F6-P04,1,True,requires_manual_source_review,not_run
+A-13.3,13.3 זיהוי מזהים כפולים,77,earlier_text_edition,F1-P01;F2-P03;F3-P01;F3-P02;F4-P02;F5-P01;F6-P01,1,True,requires_manual_source_review,not_run
+A-14.1,14.1 ספירה מותנית,79,earlier_text_edition,F1-P01;F2-P03;F3-P05;F4-P02;F5-P01;F6-P01;F6-P04,1,True,requires_manual_source_review,not_run
+A-14.2,14.2 סכום וממוצע מותנים,80,earlier_text_edition,F1-P01;F2-P03;F3-P05;F4-P02;F5-P01;F6-P01;F6-P04,1,True,requires_manual_source_review,not_run
+A-14.3,14.3 חישוב יחס בין מדדים אגרגטיביים,81,final_pdf_text,F1-P01;F2-P03;F3-P05;F4-P02;F4-P06;F5-P01;F5-P04;F6-P01;F6-P04,1,True,requires_manual_source_review,not_run
+B-2.1,2.1 השלמת מידע באמצעות התאמת רשומות,8,editable_generation_source,F1-P02;F2-P01;F2-P05;F5-P01;F6-P01;F6-P04,1,False,not_certified,not_run
+B-2.2,2.2 התאמה לפי מספר שדות,9,editable_generation_source,F1-P02;F2-P05;F5-P01;F6-P01;F6-P04,1,False,not_certified,not_run
+B-2.3,2.3 התאמה לפי תנאי אי־שוויון,10,editable_generation_source,F1-P02;F2-P05;F5-P01;F6-P01;F6-P04,1,False,not_certified,not_run
+B-3.1,3.1 שימור רשומות הצד השמאלי,12,editable_generation_source,F1-P02;F2-P05;F5-P01;F6-P01;F6-P04,1,False,not_certified,not_run
+B-3.2,3.2 שימור רשומות הצד הימני,13,editable_generation_source,F1-P02;F2-P01;F2-P05;F5-P01;F6-P01;F6-P04,1,False,not_certified,not_run
+B-4.1,4.1 שימור רשומות משני המקורות,15,editable_generation_source,F1-P02;F2-P05;F5-P01;F6-P01;F6-P04,1,False,not_certified,not_run
+B-4.2,4.2 התאמה בין רשימות עצמאיות,16,editable_generation_source,F1-P02;F2-P01;F5-P01;F6-P01;F6-P04,1,False,not_FDB_acceptance_candidate,not_run
+B-5.1,5.1 תנאי התאמה לעומת תנאי סינון,18,editable_generation_source,F1-P02;F2-P05;F5-P01;F6-P01;F6-P04,1,False,not_certified,not_run
+B-6.1,6.1 חברות ללא סבב גיוס תואם,20,editable_generation_source,F1-P04;F2-P01;F2-P05;F3-P01;F3-P04;F5-P01;F6-P01;F6-P04,1,False,not_certified,not_run
+B-6.2,6.2 זיהוי הפניות לא תקינות,21,editable_generation_source,F1-P04;F2-P01;F2-P05;F3-P01;F3-P04;F5-P01;F6-P01;F6-P04,1,False,not_certified,not_run
+B-6.3,6.3 בדיקת קיום התאמה (Semi-Join),22,editable_generation_source,F1-P04;F2-P02;F2-P05;F3-P04;F5-P01;F6-P01,1,False,not_certified,not_run
+B-7.1,7.1 השלמת פרטי חברה רוכשת,24,editable_generation_source,F1-P02;F2-P01;F2-P05;F5-P01;F6-P01;F6-P04,1,False,not_certified,not_run
+B-7.2,7.2 יצירת זוגות ייחודיים מאותו מקור,25,editable_generation_source,F1-P05;F2-P05;F5-P01;F6-P01;F6-P04,1,False,not_certified,not_run
+B-8.1,8.1 יצירת כל הצירופים בין אוכלוסיות,27,editable_generation_source,F1-P05;F2-P05;F3-P01;F5-P01;F6-P01;F6-P04,1,False,not_certified,not_run
+B-9.1,9.1 השלמת מידע לאורך שרשרת קשרים,29,editable_generation_source,F1-P02;F2-P01;F2-P05;F5-P01;F6-P01;F6-P04,1,False,not_certified,not_run
+B-10.1,10.1 השלמת מידע דרך טבלת גישור,31,editable_generation_source,F1-P02;F2-P01;F2-P05;F5-P01;F6-P01;F6-P04,1,False,not_certified,not_run
+B-11.1,11.1 זיהוי ריבוי מופעים ועיוות מדדים,33,editable_generation_source,F1-P02;F2-P01;F2-P05;F5-P01;F6-P01;F6-P04,1,False,not_certified,not_run
+B-12.1,12.1 ספירת סבבים וסכומם לכל חברה,35,editable_generation_source,F1-P02;F2-P03;F2-P05;F4-P02;F5-P01;F6-P01;F6-P04,1,False,not_certified,not_run
+B-12.2,12.2 אגרגציה תוך שמירה על ערך המקור,36,editable_generation_source,F1-P02;F2-P03;F2-P05;F4-P02;F5-P01;F6-P01;F6-P04,1,False,not_certified,not_run
+B-12.3,12.3 ספירת ישויות משני מקורות פירוט,37,editable_generation_source,F1-P02;F2-P03;F2-P05;F4-P02;F5-P01;F6-P01;F6-P04,1,False,not_certified,not_run
+B-13.1,13.1 אגרגציה מקדימה לפני חיבור,40,editable_generation_source,F1-P02;F2-P01;F2-P03;F2-P05;F4-P02;F5-P04;F5-P05;F6-P01;F6-P04,1,False,not_certified,not_run
+B-14.1,14.1 איחוד מופעי הפניה תוך שמירת המקור,42,editable_generation_source,F1-P03;F2-P01;F3-P01;F6-P01;F6-P04,1,False,not_certified,not_run
+B-14.2,14.2 איחוד מזהי הפניה ייחודיים,43,editable_generation_source,F1-P03;F2-P02;F3-P01;F6-P01,1,False,not_certified,not_run
+B-15.1,15.1 זיהוי מזהי הפניה משותפים,45,editable_generation_source,F1-P04;F2-P02;F3-P01;F3-P04;F6-P01,1,False,not_certified,not_run
+B-15.2,15.2 זיהוי מזהי הפניה המופיעים רק במקור אחד,46,editable_generation_source,F1-P04;F2-P02;F3-P01;F3-P04;F6-P01,2,False,not_certified,not_run
+C-1.1,1.1 סינון רשומות לפי מדד כולל,4,editable_generation_source,F2-P01;F3-P03;F4-P03;F5-P02,1,False,local_pilot,not_run
+C-1.2,1.2 הצגת מדד כולל לצד רשומה,5,editable_generation_source,F2-P01;F4-P03;F5-P02,1,False,local_pilot,not_run
+C-2.1,2.1 חישוב מדד על תוצאות אגרגציה,7,editable_generation_source,F2-P03;F3-P02;F4-P05;F5-P02;F5-P04,1,False,local_pilot,not_run
+C-2.2,2.2 חישוב רב־רמתי לפי קבוצות,8,editable_generation_source,F2-P03;F3-P02;F4-P05;F5-P04,1,False,local_pilot,not_run
+C-2.3,2.3 סינון קבוצות לפי סף מחושב,9,editable_generation_source,F3-P02;F4-P05;F5-P02,1,False,local_pilot,not_run
+C-3.1,3.1 זיהוי חברות בעלות פעילות,11,editable_generation_source,F2-P01;F3-P04;F5-P03,2,False,local_pilot,not_run
+C-3.2,3.2 זיהוי חברות ללא פעילות,12,editable_generation_source,F2-P01;F3-P04;F5-P03,2,False,local_pilot,not_run
+C-3.3,3.3 בדיקת כיסוי כלל הדרישות,"13,14",editable_generation_source,F2-P01;F3-P04;F5-P03,2,False,local_pilot,not_run
+C-4.1,4.1 הצגת מדד קבוצתי לצד כל חברה,"16,17",editable_generation_source,F2-P01;F3-P01;F4-P03,3,False,local_pilot,not_run
+C-4.2,4.2 חישוב הפער ממדד קבוצתי,18,editable_generation_source,F2-P01;F4-P03;F4-P06,1,False,not_certified,not_run
+C-4.3,4.3 חציון ואחוזונים לפי תחום,19,editable_generation_source,F2-P03;F4-P02,1,False,not_certified,not_run
+C-4.4,4.4 ממוצע משוקלל מול ממוצע חברות,20,editable_generation_source,F4-P02;F4-P05;F5-P04,1,False,not_certified,not_run
+C-5.1,5.1 סינון לפי מדד קבוצתי מחושב,22,editable_generation_source,F2-P01;F3-P03;F4-P03,2,False,local_pilot,not_run
+C-5.2,5.2 סינון פלט בלי לשנות אוכלוסיית חישוב,23,editable_generation_source,F2-P01;F3-P03;F4-P03,1,False,local_pilot,not_run
+C-6.1,6.1 חלק כל תחום מכלל החברות,25,editable_generation_source,F2-P03;F4-P05;F4-P06,1,False,local_pilot,not_run
+C-6.2,6.2 חלק תחום מוצג מתוך אוכלוסייה מלאה,26,editable_generation_source,F2-P03;F4-P06;F5-P02,2,False,local_pilot,not_run
+C-7.1,7.1 הפקת בסיס מדדים משותף,"28,29",editable_generation_source,F1-P02;F2-P03;F2-P05;F5-P05,1,False,local_pilot,not_run
+C-7.2,7.2 יחס למדד מאוכלוסייה רחבה יותר,"30,31",editable_generation_source,F4-P06;F5-P02;F5-P04;F5-P05,2,False,local_pilot,not_run
+C-7.3,7.3 איסוף ערכים לרשימה,32,editable_generation_source,F2-P03;F3-P04;F4-P02,1,False,not_certified,not_run
+C-8.1,8.1 דירוג בכלל האוכלוסייה,34,editable_generation_source,F2-P01;F3-P04;F4-P07,1,False,not_certified,not_run
+C-8.2,8.2 דירוג בתוך כל חברה,35,editable_generation_source,F2-P01;F4-P07,1,False,not_certified,not_run
+C-8.3,8.3 מדיניות שוויון בדירוג,36,editable_generation_source,F2-P01;F4-P07,1,False,not_certified,not_run
+C-8.4,8.4 מיקום יחסי בהתפלגות,37,editable_generation_source,F2-P01;F4-P07,1,False,not_certified,not_run
+C-8.5,8.5 חלוקה לקבוצות בגודל דומה,38,editable_generation_source,F2-P01;F4-P07,1,False,not_certified,not_run
+C-9.1,9.1 בחירת רשומה אחת מכל קבוצה,40,editable_generation_source,F2-P04;F3-P03;F3-P06;F4-P07,1,False,not_certified,not_run
+C-9.2,9.2 בחירת כל הרשומות השוות לקיצון,"41,42",editable_generation_source,F2-P04;F3-P03;F3-P06;F4-P07,2,False,not_certified,not_run
+C-9.3,9.3 בחירת עד שלוש רשומות בכל קבוצה,43,editable_generation_source,F3-P03;F3-P06;F4-P07,1,False,not_certified,not_run
+C-9.4,9.4 בחירת שלוש רמות ערך בכל קבוצה,44,editable_generation_source,F3-P03;F3-P06;F4-P07,1,False,not_certified,not_run
+C-10.1,10.1 השוואה לסבב הקודם,47,editable_generation_source,F2-P01;F4-P04,1,False,not_certified,not_run
+C-10.2,10.2 הזמן בין סבבים,48,editable_generation_source,F2-P01;F4-P04;F5-P04,1,False,not_certified,not_run
+C-10.3,10.3 השוואה לחודש הקלנדרי הקודם,"49,50",editable_generation_source,F1-P02;F2-P03;F5-P04,1,False,not_certified,not_run
+C-10.4,10.4 השוואה לסבב הבא,51,editable_generation_source,F2-P01;F4-P04,1,False,not_certified,not_run
+C-11.1,11.1 הצגת חודשים ללא גיוסים,"53,54",editable_generation_source,F1-P02;F1-P06;F2-P01,1,False,not_certified,not_run
+C-11.2,11.2 יצירת ציר זמן לכל חברה,"55,56",editable_generation_source,F1-P02;F1-P05;F1-P06;F2-P05,1,False,not_certified,not_run
+C-12.1,12.1 סכום גיוסים מצטבר,"58,59",editable_generation_source,F4-P02;F4-P04;F5-P04,1,False,not_certified,not_run
+C-12.2,12.2 צבירה המתאפסת בכל שנה,"60,61",editable_generation_source,F2-P01;F4-P04,1,False,not_certified,not_run
+C-12.3,12.3 ממוצע נע של שלושה חודשים,"62,63",editable_generation_source,F1-P06;F4-P04;F5-P04,1,False,not_certified,not_run
+C-12.4,12.4 חלון לפי טווח זמן,"64,65",editable_generation_source,F2-P01;F4-P04,1,False,not_certified,not_run
+C-12.5,12.5 השוואה לערך הראשון והאחרון,"66,67",editable_generation_source,F2-P01;F4-P04,1,False,not_certified,not_run
+C-12.6,12.6 ערך במיקום מוגדר בתוך הקבוצה,68,editable_generation_source,F2-P01;F4-P04,1,False,not_certified,not_run
+C-13.1,13.1 זיהוי תחילת רצף פעילות,"70,71",editable_generation_source,F3-P05;F4-P04;F5-P04,1,False,not_certified,not_run
+C-13.2,13.2 שיוך חודשים לרצפים,"72,73",editable_generation_source,F3-P03;F4-P04;F5-P04,1,False,not_certified,not_run
+C-13.3,13.3 סיכום כל רצף,"74,75",editable_generation_source,F2-P03;F4-P02;F5-P04,1,False,not_certified,not_run
+C-14.1,14.1 סיכום לפי שנה ותחום,77,editable_generation_source,F2-P03;F4-P02,1,False,not_certified,not_run
+C-14.2,14.2 הוספת סיכומי ביניים וסך כולל,"78,79",editable_generation_source,F2-P03;F4-P02;F6-P04,2,False,not_certified,not_run
+C-14.3,14.3 בחירת רמות סיכום מפורשות,80,editable_generation_source,F2-P03;F4-P02,1,False,not_certified,not_run
+C-15.1,15.1 המרת קטגוריות לעמודות,82,editable_generation_source,F2-P03;F3-P05;F6-P02,1,False,not_certified,not_run
+C-15.2,15.2 פתרון אותה דרישה באמצעות PIVOT,83,editable_generation_source,F2-P03;F4-P02;F6-P02,1,False,not_certified,not_run
+C-15.3,15.3 המרת עמודות לרשומות,"84,85",editable_generation_source,F2-P05;F5-P04;F6-P03,2,False,not_certified,not_run
+C-16.1,16.1 בחירת חברות לפי שני מדדים,87,editable_generation_source,F1-P02;F3-P03;F4-P03;F5-P05,1,False,not_certified,not_run
+C-16.2,16.2 מגמות על ציר זמן מלא,"88,89",editable_generation_source,F1-P06;F3-P03;F4-P04;F4-P06,1,False,not_certified,not_run
+C-16.3,16.3 בחירת מובילות ושמירת מכנה עסקי,"90,91",editable_generation_source,F3-P06;F4-P06;F4-P07;F5-P05,1,False,local_pilot,not_run
+C-16.4,16.4 השוואה לממוצע משוקלל תוך שמירת אוכלוסייה,"92,93",editable_generation_source,F3-P03;F4-P03;F4-P05;F5-P04,1,False,not_certified,not_run
+C-16.5,16.5 בחירת מרווחי גיוס ארוכים לפי תחום,94,editable_generation_source,F3-P04;F3-P06;F4-P04;F4-P07,1,False,not_certified,not_run
