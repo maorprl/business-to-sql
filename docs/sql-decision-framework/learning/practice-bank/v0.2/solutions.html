@@ -1,0 +1,1856 @@
+<!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Business to SQL — solutions v0.2</title><style>body{margin:0;background:#f5f7fa;color:#243344;font-family:Arial,sans-serif;line-height:1.65;font-size:16px}main{max-width:1000px;margin:32px auto;background:white;padding:32px 44px;border:1px solid #dce2e8;border-radius:12px}h1,h2,h3{color:#173a56;line-height:1.35}h1{border-bottom:3px solid #397899;padding-bottom:16px}h2{border-bottom:1px solid #d6e0e7;padding:20px 0 10px;margin-top:28px}h3{font-size:19px;margin-top:28px}pre{direction:ltr;text-align:left;background:#eef3f8;padding:16px;overflow:auto;border-radius:7px}code{direction:ltr;unicode-bidi:isolate;font-family:Consolas,monospace}table{border-collapse:collapse;width:100%;direction:ltr;text-align:left}td,th{border:1px solid #dce3e8;padding:6px 10px}th{background:#eaf1f7}a{color:#185f89}p{margin:12px 0}@media(max-width:700px){main{margin:0;padding:16px;border:0}}@media print{body{background:white}main{margin:0;padding:0;border:none}pre,table{break-inside:avoid}h3{break-after:avoid}}</style></head><body><main><h1>פתרונות למורה — v0.2</h1>
+<p>נתוני FDB: הסכימה נבדקה מול blob <code>e59476e21ec251aece28f7ebd4b743100a1fda4d</code>. אין גישה לנתוני אמת. שמות הסקטורים והקטגוריות, משמעות <code>raised</code> ו־<code>publicly_raised</code>, יחידות הסכום ומפתחות הקשרים הם הנחות תרגול כפי שהוגדרו בגרסה 0.1; יש לאמת מול מילון הנתונים לפני שימוש תפעולי. ספי סכום הם ביחידות מקור אחידות, במדגם בלבד; אין לייחס מטבע או סדר גודל לסכומים. תאריכים הם מחרוזות ISO תקינות במדגם הרגיל, אלא אם נאמר אחרת. מפתחות חברות וסבבים ייחודיים במדגם, לא הוכחה ב־FDB. שאלות על מזהה חברה שאינו חסר אינן בהכרח שאלות על חברה מאומתת; <code>X</code> מדגים זאת. אין עמודות מקור מומצאות; כינויים הם פלט מחושב.</p>
+<h2>P01 — Q01</h2>
+<p>צוות פיתוח עסקי מכין רשימת סטארטאפים לפנייה: בסקטורים Health ו־Cyber, חברות שהוקמו מ־2018 עד 2024, שטרם תועדה להן שנת רכישה. סדר העדיפויות לכניסה לרשימה: לפחות 50 עובדים, או מספר עובדים חסר אך סכום גיוס ידוע של לפחות 100. נדרש שם, סקטור, שנת הקמה, עובדים וסכום גיוס; מיין לפי סקטור ושנת הקמה מהחדשה לישנה. היעדר שנת רכישה אינו הוכחה לעצמאות — הוא קריטריון ראשוני בלבד.</p>
+<p><strong>1. תוצאה:</strong> חברה; עמודות: <code>name</code>, <code>sector</code>, <code>founded_year</code>, <code>employees_exact</code>, <code>raised</code>.</p>
+<p><strong>2. מקורות:</strong> <code>New_Company</code>. מקור אחד; החישוב עשוי לדרוש רמת ביניים.</p>
+<p><strong>3. לוגיקה והכרעת הליבה:</strong> תנאי בסיס לכל האוכלוסייה, שתי חלופות זכאות; חסר אינו אפס. במדגם Beta ו־Gamma עומדות בתנאי. Epsilon חסרה בשני המדדים ולכן אינה זכאית.</p>
+<p><strong>4. מימוש ובקרה:</strong></p>
+<pre><code class="language-sql">SELECT name,sector,founded_year,employees_exact,raised
+FROM `fdb.New_Company`
+WHERE type='Startup' AND sector IN ('Health','Cyber')
+  AND founded_year BETWEEN 2018 AND 2024 AND acquired_year IS NULL
+  AND (employees_exact&gt;=50 OR (employees_exact IS NULL AND raised&gt;=100))
+ORDER BY sector,founded_year DESC,name;
+</code></pre>
+<p>נבדק מקומית לאחר התאמת שמות טבלאות, לא ב־BigQuery.</p>
+<table>
+<thead>
+<tr>
+  <th>name</th>
+  <th>sector</th>
+  <th>founded_year</th>
+  <th>employees_exact</th>
+  <th>raised</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Gamma</td>
+  <td>Health</td>
+  <td>2021</td>
+  <td>100</td>
+  <td>300</td>
+</tr>
+<tr>
+  <td>Beta</td>
+  <td>Health</td>
+  <td>2020</td>
+  <td>50</td>
+  <td>200</td>
+</tr>
+</tbody>
+</table>
+<h2>P02 — Q02</h2>
+<p>מנהל הדוחות צריך להגדיר אילו חברות ואילו חודשי פעילות נכללים במעקב גיוסים לשנת 2025. החזר רשימת צירופים של מזהה חברה וחודש (YYYY-MM) שבהם תועד לפחות סבב אחד; גם סבב ללא סכום נחשב פעילות. אל תכלול מזהה חברה חסר. בשלב זה אין לבדוק התאמה לטבלת החברות.</p>
+<p><strong>1. תוצאה:</strong> חברה וחודש; עמודות: <code>startup</code>, <code>month</code>.</p>
+<p><strong>2. מקורות:</strong> <code>New_Funding_Round</code>. מקור אחד; החישוב עשוי לדרוש רמת ביניים.</p>
+<p><strong>3. לוגיקה והכרעת הליבה:</strong> נדרשת רשימת צירופים, לא ספירה ולא רשומת סבב; חזרות של אותה חברה בחודש מתאחדות. X נשאר במכוון, לא ניתן לאמת קיום חברה ממקור יחיד.</p>
+<p><strong>4. מימוש ובקרה:</strong></p>
+<pre><code class="language-sql">SELECT DISTINCT startup,SUBSTR(date,1,7) AS month
+FROM `fdb.New_Funding_Round`
+WHERE date LIKE '2025-%' AND startup IS NOT NULL
+ORDER BY startup,month;
+</code></pre>
+<p>נבדק מקומית לאחר התאמת שמות טבלאות, לא ב־BigQuery.</p>
+<table>
+<thead>
+<tr>
+  <th>startup</th>
+  <th>month</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>A</td>
+  <td>2025-01</td>
+</tr>
+<tr>
+  <td>B</td>
+  <td>2025-01</td>
+</tr>
+<tr>
+  <td>C</td>
+  <td>2025-01</td>
+</tr>
+<tr>
+  <td>D</td>
+  <td>2025-02</td>
+</tr>
+<tr>
+  <td>G</td>
+  <td>2025-03</td>
+</tr>
+<tr>
+  <td>X</td>
+  <td>2025-03</td>
+</tr>
+</tbody>
+</table>
+<h2>P03 — Q03</h2>
+<p>לצורך הכנת רשומות חברות לבדיקת פרסום, הצג לכל חברה מזהה, תיאור קצר נקי מרווחים (אם אין תיאור, השתמש בכתובת האתר הנקייה; אם גם היא חסרה השאר NULL) ואת הסכום שגויס אך לא פורסם, כלומר ההפרש בין סכום הגיוס הכולל לסכום הפומבי. אין להציג אפס במקום סכום חסר.</p>
+<p><strong>1. תוצאה:</strong> חברה; עמודות: <code>id</code>, <code>display_text</code>, <code>undisclosed</code>.</p>
+<p><strong>2. מקורות:</strong> <code>New_Company</code>. מקור אחד; החישוב עשוי לדרוש רמת ביניים.</p>
+<p><strong>3. לוגיקה והכרעת הליבה:</strong> שני ערכים מחושבים בלתי תלויים באותה שורה; NULL אחרי ניקוי טקסט; חיסור מחזיר NULL אם קלט חסר.</p>
+<p><strong>4. מימוש ובקרה:</strong></p>
+<pre><code class="language-sql">SELECT id,COALESCE(NULLIF(TRIM(tag_line),''),NULLIF(TRIM(homepage),'')) AS display_text,
+ raised-publicly_raised AS undisclosed
+FROM `fdb.New_Company` ORDER BY id;
+</code></pre>
+<p>נבדק מקומית לאחר התאמת שמות טבלאות, לא ב־BigQuery.</p>
+<table>
+<thead>
+<tr>
+  <th>id</th>
+  <th>display_text</th>
+  <th>undisclosed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>A</td>
+  <td>Care</td>
+  <td>30</td>
+</tr>
+<tr>
+  <td>B</td>
+  <td>https://beta.test</td>
+  <td>150</td>
+</tr>
+<tr>
+  <td>C</td>
+  <td>NULL</td>
+  <td>0</td>
+</tr>
+<tr>
+  <td>D</td>
+  <td>Security</td>
+  <td>0</td>
+</tr>
+<tr>
+  <td>E</td>
+  <td>NULL</td>
+  <td>NULL</td>
+</tr>
+<tr>
+  <td>F</td>
+  <td>Food</td>
+  <td>50</td>
+</tr>
+<tr>
+  <td>G</td>
+  <td>Health</td>
+  <td>150</td>
+</tr>
+<tr>
+  <td>H</td>
+  <td>NULL</td>
+  <td>NULL</td>
+</tr>
+</tbody>
+</table>
+<h2>P03T — Q03</h2>
+<p>צוות הנתונים מכין תור מעקב אחר גיוסים. לכל סבב מינואר 2025 הצג את מזהה הסבב, תאריך הסבב כ־DATE, תחילת חודש הדיווח, תאריך המעקב המתוכנן 30 יום לאחר הגיוס ומספר הימים שחלפו עד היום. בבדיקת המדגם בלבד השתמש ב־1 במרץ 2025 כתחליף ליום הנוכחי. מחרוזות date במדגם הן ISO תקין.</p>
+<p><strong>1. תוצאה:</strong> סבב; עמודות: <code>id</code>, <code>date(date)</code>, <code>date(date,'start of month')</code>, <code>date(date,'+30 days')</code>, <code>CAST(julianday('2025-03-01')-julianday(date) AS INTEGER)</code>.</p>
+<p><strong>2. מקורות:</strong> <code>New_Funding_Round</code>. מקור אחד; החישוב עשוי לדרוש רמת ביניים.</p>
+<p><strong>3. לוגיקה והכרעת הליבה:</strong> יש להמיר טיפוס לפני חישובי תאריך; יום נוכחי הוא פרמטר בדיקה ולא ערך קבוע בפרודקשן.</p>
+<p><strong>4. מימוש ובקרה:</strong></p>
+<pre><code class="language-sql">SELECT id,CAST(date AS DATE) AS round_date,
+ DATE_TRUNC(CAST(date AS DATE),MONTH) AS report_month,
+ DATE_ADD(CAST(date AS DATE),INTERVAL 30 DAY) AS follow_up,
+ DATE_DIFF(CURRENT_DATE('Asia/Jerusalem'),CAST(date AS DATE),DAY) AS age_days
+FROM `fdb.New_Funding_Round`
+WHERE CAST(date AS DATE) &gt;= DATE '2025-01-01' AND CAST(date AS DATE) &lt; DATE '2025-02-01'
+ORDER BY id;
+</code></pre>
+<p>חלופת SQLite נבדקה, לא תחביר BigQuery עצמו.</p>
+<table>
+<thead>
+<tr>
+  <th>id</th>
+  <th>date(date)</th>
+  <th>date(date,'start of month')</th>
+  <th>date(date,'+30 days')</th>
+  <th>CAST(julianday('2025-03-01')-julianday(date) AS INTEGER)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>r05</td>
+  <td>2025-01-15</td>
+  <td>2025-01-01</td>
+  <td>2025-02-14</td>
+  <td>45</td>
+</tr>
+<tr>
+  <td>r06</td>
+  <td>2025-01-10</td>
+  <td>2025-01-01</td>
+  <td>2025-02-09</td>
+  <td>50</td>
+</tr>
+<tr>
+  <td>r12</td>
+  <td>2025-01-20</td>
+  <td>2025-01-01</td>
+  <td>2025-02-19</td>
+  <td>40</td>
+</tr>
+</tbody>
+</table>
+<h2>P04 — Q04</h2>
+<p>בקרת איכות דיווחים: תן לכל סבב ב־2025 סטטוס יחיד לתור טיפול. אם מזהה החברה חסר — Missing company; אחרת אם סכום הגיוס חסר — Missing amount; אחרת אם הסכום לפחות 200 — Priority; אחרת Ready. נדרש מזהה סבב, מזהה חברה, סכום וסטטוס. אין להעלים סבבים בעייתיים. אין לבצע בשלב זה בדיקת התאמה לטבלת החברות.</p>
+<p><strong>1. תוצאה:</strong> סבב; עמודות: <code>id</code>, <code>startup</code>, <code>amount</code>, <code>review_status</code>.</p>
+<p><strong>2. מקורות:</strong> <code>New_Funding_Round</code>. מקור אחד; החישוב עשוי לדרוש רמת ביניים.</p>
+<p><strong>3. לוגיקה והכרעת הליבה:</strong> סיווג עם קדימות בין תנאים, אינו סינון; מזהה X ידוע אף שהוא יתום.</p>
+<p><strong>4. מימוש ובקרה:</strong></p>
+<pre><code class="language-sql">SELECT id,startup,amount,
+ CASE WHEN startup IS NULL THEN 'Missing company'
+      WHEN amount IS NULL THEN 'Missing amount'
+      WHEN amount&gt;=200 THEN 'Priority' ELSE 'Ready' END AS review_status
+FROM `fdb.New_Funding_Round` WHERE date LIKE '2025-%' ORDER BY id;
+</code></pre>
+<p>נבדק מקומית לאחר התאמת שמות טבלאות, לא ב־BigQuery.</p>
+<table>
+<thead>
+<tr>
+  <th>id</th>
+  <th>startup</th>
+  <th>amount</th>
+  <th>review_status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>r05</td>
+  <td>B</td>
+  <td>NULL</td>
+  <td>Missing amount</td>
+</tr>
+<tr>
+  <td>r06</td>
+  <td>C</td>
+  <td>50</td>
+  <td>Ready</td>
+</tr>
+<tr>
+  <td>r07</td>
+  <td>D</td>
+  <td>150</td>
+  <td>Ready</td>
+</tr>
+<tr>
+  <td>r08</td>
+  <td>G</td>
+  <td>300</td>
+  <td>Priority</td>
+</tr>
+<tr>
+  <td>r09</td>
+  <td>G</td>
+  <td>100</td>
+  <td>Ready</td>
+</tr>
+<tr>
+  <td>r10</td>
+  <td>X</td>
+  <td>80</td>
+  <td>Ready</td>
+</tr>
+<tr>
+  <td>r11</td>
+  <td>NULL</td>
+  <td>10</td>
+  <td>Missing company</td>
+</tr>
+<tr>
+  <td>r12</td>
+  <td>A</td>
+  <td>100</td>
+  <td>Ready</td>
+</tr>
+</tbody>
+</table>
+<h2>P05A — Q05</h2>
+<p>הכן סיכום בקרת גיוסים לשנת 2025 לפי חודש. לכל חודש פעיל הצג מספר סבבים, מספר סבבים שסכומם ידוע, מספר מזהי חברות שונים ידועים, סכום גיוסים ידוע וממוצע סכומי הגיוסים הידועים. מדד החברות מתייחס למזהים בטבלת הסבבים, לא לחברות מאומתות.</p>
+<p><strong>1. תוצאה:</strong> חודש; עמודות: <code>month</code>, <code>rounds</code>, <code>known_amounts</code>, <code>company_ids</code>, <code>total</code>, <code>avg_amount</code>.</p>
+<p><strong>2. מקורות:</strong> <code>New_Funding_Round</code>. מקור אחד; החישוב עשוי לדרוש רמת ביניים.</p>
+<p><strong>3. לוגיקה והכרעת הליבה:</strong> יחידות שונות באותה קבוצה; סכום חסר לא נספר כערך ידוע; מזהה חסר לא נספר כישות. אין להסיר סבבים בלי סכום.</p>
+<p><strong>4. מימוש ובקרה:</strong></p>
+<pre><code class="language-sql">SELECT SUBSTR(date,1,7) AS month,COUNT(*) AS rounds,
+ COUNT(amount) AS known_amounts,COUNT(DISTINCT startup) AS company_ids,
+ SUM(amount) AS total,AVG(amount) AS avg_amount
+FROM `fdb.New_Funding_Round` WHERE date LIKE '2025-%'
+GROUP BY SUBSTR(date,1,7) ORDER BY month;
+</code></pre>
+<p>נבדק מקומית לאחר התאמת שמות טבלאות, לא ב־BigQuery.</p>
+<table>
+<thead>
+<tr>
+  <th>month</th>
+  <th>rounds</th>
+  <th>known_amounts</th>
+  <th>company_ids</th>
+  <th>total</th>
+  <th>avg_amount</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>2025-01</td>
+  <td>3</td>
+  <td>2</td>
+  <td>3</td>
+  <td>150</td>
+  <td>75</td>
+</tr>
+<tr>
+  <td>2025-02</td>
+  <td>1</td>
+  <td>1</td>
+  <td>1</td>
+  <td>150</td>
+  <td>150</td>
+</tr>
+<tr>
+  <td>2025-03</td>
+  <td>3</td>
+  <td>3</td>
+  <td>2</td>
+  <td>480</td>
+  <td>160</td>
+</tr>
+<tr>
+  <td>2025-04</td>
+  <td>1</td>
+  <td>1</td>
+  <td>0</td>
+  <td>10</td>
+  <td>10</td>
+</tr>
+</tbody>
+</table>
+<h2>P05B — Q05</h2>
+<p>לישיבת הנהלה הצג לכל סקטור את מספר החברות שהוקמו מ־2018 ואילך, מספרן של אלה שמעסיקות לפחות 50 עובדים, כמה מתוך האחרונות מסרו סכום גיוס, וסכום הגיוסים הידועים שלהן. הצג גם סקטור שאין בו חברות שעומדות בתנאי העובדים.</p>
+<p><strong>1. תוצאה:</strong> סקטור; עמודות: <code>sector</code>, <code>companies</code>, <code>large_companies</code>, <code>known_raised</code>, <code>total_raised</code>.</p>
+<p><strong>2. מקורות:</strong> <code>New_Company</code>. מקור אחד; החישוב עשוי לדרוש רמת ביניים.</p>
+<p><strong>3. לוגיקה והכרעת הליבה:</strong> סינון שנת הקמה על כל הקלט; תנאי עובדים על חלק מהמדדים; COUNT של ערך לעומת ספירת רשומות; SUM של אוכלוסייה ריקה נשאר NULL.</p>
+<p><strong>4. מימוש ובקרה:</strong></p>
+<pre><code class="language-sql">SELECT sector,COUNT(*) AS companies,
+ COUNT(CASE WHEN employees_exact&gt;=50 THEN 1 END) AS large_companies,
+ COUNT(CASE WHEN employees_exact&gt;=50 THEN raised END) AS known_raised,
+ SUM(CASE WHEN employees_exact&gt;=50 THEN raised END) AS total_raised
+FROM `fdb.New_Company` WHERE founded_year&gt;=2018
+GROUP BY sector ORDER BY sector;
+</code></pre>
+<p>נבדק מקומית לאחר התאמת שמות טבלאות, לא ב־BigQuery.</p>
+<table>
+<thead>
+<tr>
+  <th>sector</th>
+  <th>companies</th>
+  <th>large_companies</th>
+  <th>known_raised</th>
+  <th>total_raised</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Cyber</td>
+  <td>3</td>
+  <td>1</td>
+  <td>1</td>
+  <td>0</td>
+</tr>
+<tr>
+  <td>Food</td>
+  <td>1</td>
+  <td>0</td>
+  <td>0</td>
+  <td>NULL</td>
+</tr>
+<tr>
+  <td>Health</td>
+  <td>2</td>
+  <td>2</td>
+  <td>2</td>
+  <td>500</td>
+</tr>
+</tbody>
+</table>
+<h2>P06 — Q06</h2>
+<p>בחר חודשים לשיחת בירור איכות מול ספק הנתונים: חודשים ב־2025 שבהם קיימים לפחות שני סבבים, ולפחות סבב אחד חסר סכום או מזהה חברה. הצג חודש, מספר סבבים, מספר סבבים חסרי סכום ומספר סבבים חסרי מזהה חברה. כל הסבבים של החודש נספרים, גם התקינים.</p>
+<p><strong>1. תוצאה:</strong> חודש; עמודות: <code>month</code>, <code>rounds</code>, <code>missing_amount</code>, <code>missing_company</code>.</p>
+<p><strong>2. מקורות:</strong> <code>New_Funding_Round</code>. מקור אחד; החישוב עשוי לדרוש רמת ביניים.</p>
+<p><strong>3. לוגיקה והכרעת הליבה:</strong> זכאות של קבוצה; שני מדדים מותנים אינם תנאי WHERE. ינואר עובר, אפריל לא בגלל גודל הקבוצה.</p>
+<p><strong>4. מימוש ובקרה:</strong></p>
+<pre><code class="language-sql">SELECT SUBSTR(date,1,7) AS month,COUNT(*) AS rounds,
+ COUNT(CASE WHEN amount IS NULL THEN 1 END) AS missing_amount,
+ COUNT(CASE WHEN startup IS NULL THEN 1 END) AS missing_company
+FROM `fdb.New_Funding_Round` WHERE date LIKE '2025-%'
+GROUP BY SUBSTR(date,1,7)
+HAVING COUNT(*)&gt;=2 AND COUNT(CASE WHEN amount IS NULL OR startup IS NULL THEN 1 END)&gt;=1
+ORDER BY month;
+</code></pre>
+<p>נבדק מקומית לאחר התאמת שמות טבלאות, לא ב־BigQuery.</p>
+<table>
+<thead>
+<tr>
+  <th>month</th>
+  <th>rounds</th>
+  <th>missing_amount</th>
+  <th>missing_company</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>2025-01</td>
+  <td>3</td>
+  <td>1</td>
+  <td>0</td>
+</tr>
+</tbody>
+</table>
+<h2>P08A — Q08</h2>
+<p>הכן רשימת חברות לצוות קשרי משקיעים: חברות שהוקמו מ־2018 ואילך. לכל חברה הצג שם, סקטור, מספר סבבי 2025, מספר סבבים שסכומם ידוע וסכום גיוסים ידוע. שמור גם חברות ללא סבבים; במקרה זה סכום אפס, אך אם יש פעילות וכל הסכומים חסרים — NULL.</p>
+<p><strong>1. תוצאה:</strong> חברה; עמודות: <code>name</code>, <code>sector</code>, <code>rounds</code>, <code>known_amounts</code>, <code>total</code>.</p>
+<p><strong>2. מקורות:</strong> <code>New_Company</code>, <code>New_Funding_Round</code>. יש לבדוק מפתחות וריבוי לפני השילוב; פירוט ההכרעה להלן.</p>
+<p><strong>3. לוגיקה והכרעת הליבה:</strong> מפתח c.id=f.startup; 1:N. שנת הקמה מסננת חברות, שנת גיוס רק התאמות. COUNT של מזהה סבב, לא COUNT(*).</p>
+<p><strong>4. מימוש ובקרה:</strong></p>
+<pre><code class="language-sql">SELECT c.name,c.sector,COUNT(f.id) AS rounds,COUNT(f.amount) AS known_amounts,
+ CASE WHEN COUNT(f.id)=0 THEN 0 ELSE SUM(f.amount) END AS total
+FROM `fdb.New_Company` c LEFT JOIN `fdb.New_Funding_Round` f
+ ON c.id=f.startup AND f.date LIKE '2025-%'
+WHERE c.founded_year&gt;=2018 GROUP BY c.id,c.name,c.sector ORDER BY c.name;
+</code></pre>
+<p>נבדק מקומית לאחר התאמת שמות טבלאות, לא ב־BigQuery.</p>
+<table>
+<thead>
+<tr>
+  <th>name</th>
+  <th>sector</th>
+  <th>rounds</th>
+  <th>known_amounts</th>
+  <th>total</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Beta</td>
+  <td>Health</td>
+  <td>1</td>
+  <td>0</td>
+  <td>NULL</td>
+</tr>
+<tr>
+  <td>Cedar</td>
+  <td>Cyber</td>
+  <td>1</td>
+  <td>1</td>
+  <td>50</td>
+</tr>
+<tr>
+  <td>Delta</td>
+  <td>Cyber</td>
+  <td>1</td>
+  <td>1</td>
+  <td>150</td>
+</tr>
+<tr>
+  <td>Epsilon</td>
+  <td>Cyber</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+</tr>
+<tr>
+  <td>Gamma</td>
+  <td>Health</td>
+  <td>2</td>
+  <td>2</td>
+  <td>400</td>
+</tr>
+<tr>
+  <td>Horizon</td>
+  <td>Food</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+</tr>
+</tbody>
+</table>
+<h2>P08B — Q08</h2>
+<p>הכן טבלת מחקר לכל סבב 2024 עם חברה תואמת: שם החברה, מזהה הסבב, סכום הסבב ומספר משקיעים שונים ידועים. הצג גם סבב ללא משקיע ידוע. אותו משקיע יכול להופיע יותר מפעם אחת בטבלת הגישור. סכום הסבב חייב להישמר בדיוק כפי שנרשם.</p>
+<p><strong>1. תוצאה:</strong> סבב; עמודות: <code>name</code>, <code>id</code>, <code>amount</code>, <code>investors</code>.</p>
+<p><strong>2. מקורות:</strong> <code>New_Funding_Round</code>, <code>New_Company</code>, <code>New_Funding_Round_known_investors</code>. יש לבדוק מפתחות וריבוי לפני השילוב; פירוט ההכרעה להלן.</p>
+<p><strong>3. לוגיקה והכרעת הליבה:</strong> שלוש טבלאות; 1:N מהחברה לסבב ועוד 1:N לגישור. שימור grain של סבב; לא לסכום סכום משוכפל.</p>
+<p><strong>4. מימוש ובקרה:</strong></p>
+<pre><code class="language-sql">SELECT c.name,f.id,f.amount,COUNT(DISTINCT i.known_investors) AS investors
+FROM `fdb.New_Funding_Round` f JOIN `fdb.New_Company` c ON f.startup=c.id
+LEFT JOIN `fdb.New_Funding_Round_known_investors` i ON f.id=i.origin_entity_id
+WHERE f.date LIKE '2024-%' GROUP BY f.id,c.name,f.amount ORDER BY f.id;
+</code></pre>
+<p>נבדק מקומית לאחר התאמת שמות טבלאות, לא ב־BigQuery.</p>
+<table>
+<thead>
+<tr>
+  <th>name</th>
+  <th>id</th>
+  <th>amount</th>
+  <th>investors</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Alpha</td>
+  <td>r01</td>
+  <td>100</td>
+  <td>2</td>
+</tr>
+<tr>
+  <td>Alpha</td>
+  <td>r02</td>
+  <td>200</td>
+  <td>1</td>
+</tr>
+<tr>
+  <td>Alpha</td>
+  <td>r03</td>
+  <td>200</td>
+  <td>1</td>
+</tr>
+<tr>
+  <td>Beta</td>
+  <td>r04</td>
+  <td>300</td>
+  <td>2</td>
+</tr>
+</tbody>
+</table>
+<h2>P09 — Q09</h2>
+<p>צוות קשרי משקיעים רוצה לפנות לחברות עם פעילות גיוס קודמת שלא תועד להן סבב ב־2025. הצג שם וסקטור של חברות שקיים עבורן לפחות סבב לפני 2025 אך אין להן אף סבב ב־2025. גם סבב שסכומו חסר נחשב פעילות. כל חברה פעם אחת.</p>
+<p><strong>1. תוצאה:</strong> חברה; עמודות: <code>name</code>, <code>sector</code>.</p>
+<p><strong>2. מקורות:</strong> <code>New_Company</code>, <code>New_Funding_Round</code>. יש לבדוק מפתחות וריבוי לפני השילוב; פירוט ההכרעה להלן.</p>
+<p><strong>3. לוגיקה והכרעת הליבה:</strong> קיום ואי־קיום בשתי אוכלוסיות; סכום אינו רלוונטי; לא לצרף פרטי סבב. NULL במזהי סבבים אינו מבטל NOT EXISTS.</p>
+<p><strong>4. מימוש ובקרה:</strong></p>
+<pre><code class="language-sql">SELECT c.name,c.sector FROM `fdb.New_Company` c
+WHERE EXISTS(SELECT 1 FROM `fdb.New_Funding_Round` f WHERE f.startup=c.id AND f.date&lt;'2025-01-01')
+AND NOT EXISTS(SELECT 1 FROM `fdb.New_Funding_Round` f WHERE f.startup=c.id AND f.date LIKE '2025-%')
+ORDER BY c.name;
+</code></pre>
+<p>נבדק מקומית לאחר התאמת שמות טבלאות, לא ב־BigQuery.</p>
+<table>
+<thead>
+<tr>
+  <th>name</th>
+  <th>sector</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Futura</td>
+  <td>Food</td>
+</tr>
+</tbody>
+</table>
+<h2>P10 — Q10</h2>
+<p>בנה טבלת מעבר בין אוכלוסיות גיוס 2024 ו־2025 לצורך השוואת פעילות: כל מזהה חברה לא חסר שהופיע באחת השנים, מספר סבבים בכל שנה וסטטוס New (רק 2025), Returning (שתיהן), Inactive (רק 2024). אל תדרוש התאמה לטבלת החברות, זהו דוח כיסוי של מקור הסבבים.</p>
+<p><strong>1. תוצאה:</strong> מזהה חברה; עמודות: <code>company_id</code>, <code>rounds_2024</code>, <code>rounds_2025</code>, <code>status</code>.</p>
+<p><strong>2. מקורות:</strong> <code>New_Funding_Round</code>. מקור אחד; החישוב עשוי לדרוש רמת ביניים.</p>
+<p><strong>3. לוגיקה והכרעת הליבה:</strong> סיכום כל אוכלוסייה לפני FULL JOIN; אפס כשאין פעילות בשנה; סטטוס תלוי בשייכות. לא INNER JOIN שמאבד צדדים.</p>
+<p><strong>4. מימוש ובקרה:</strong></p>
+<pre><code class="language-sql">WITH a AS (SELECT startup,COUNT(*) AS n FROM `fdb.New_Funding_Round` WHERE date LIKE '2024-%' AND startup IS NOT NULL GROUP BY startup),
+ b AS (SELECT startup,COUNT(*) AS n FROM `fdb.New_Funding_Round` WHERE date LIKE '2025-%' AND startup IS NOT NULL GROUP BY startup)
+SELECT COALESCE(a.startup,b.startup) AS company_id,COALESCE(a.n,0) AS rounds_2024,COALESCE(b.n,0) AS rounds_2025,
+ CASE WHEN a.n IS NULL THEN 'New' WHEN b.n IS NULL THEN 'Inactive' ELSE 'Returning' END AS status
+FROM a FULL OUTER JOIN b ON a.startup=b.startup ORDER BY company_id;
+</code></pre>
+<p>נבדק מקומית לאחר התאמת שמות טבלאות, לא ב־BigQuery.</p>
+<table>
+<thead>
+<tr>
+  <th>company_id</th>
+  <th>rounds_2024</th>
+  <th>rounds_2025</th>
+  <th>status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>A</td>
+  <td>3</td>
+  <td>1</td>
+  <td>Returning</td>
+</tr>
+<tr>
+  <td>B</td>
+  <td>1</td>
+  <td>1</td>
+  <td>Returning</td>
+</tr>
+<tr>
+  <td>C</td>
+  <td>0</td>
+  <td>1</td>
+  <td>New</td>
+</tr>
+<tr>
+  <td>D</td>
+  <td>0</td>
+  <td>1</td>
+  <td>New</td>
+</tr>
+<tr>
+  <td>G</td>
+  <td>0</td>
+  <td>2</td>
+  <td>New</td>
+</tr>
+<tr>
+  <td>X</td>
+  <td>0</td>
+  <td>1</td>
+  <td>New</td>
+</tr>
+</tbody>
+</table>
+<h2>P11 — Q11</h2>
+<p>לצוות פיתוח עסקי: הצג זוגות של חברות שונות מאותו סקטור בסקטורים Health ו־Cyber, שתיהן עם מספר עובדים ידוע ולפחות 50, והן רשומות במדינות שונות. נדרש סקטור ושמות שתי החברות; כל זוג פעם אחת בלבד, לא שני כיוונים. זו רשימת מועמדות ראשונית לשיתוף פעולה, לא קשר מתועד.</p>
+<p><strong>1. תוצאה:</strong> זוג חברות; עמודות: <code>sector</code>, <code>company_a</code>, <code>company_b</code>.</p>
+<p><strong>2. מקורות:</strong> <code>New_Company</code>. מקור אחד; החישוב עשוי לדרוש רמת ביניים.</p>
+<p><strong>3. לוגיקה והכרעת הליבה:</strong> חיבור עצמי; תנאי על שני צדדים; id קטן מ־id מבטיח שאין זוג הפוך או עצמי.</p>
+<p><strong>4. מימוש ובקרה:</strong></p>
+<pre><code class="language-sql">SELECT a.sector,a.name AS company_a,b.name AS company_b
+FROM `fdb.New_Company` a JOIN `fdb.New_Company` b ON a.sector=b.sector AND a.id&lt;b.id
+WHERE a.sector IN ('Health','Cyber') AND a.employees_exact&gt;=50 AND b.employees_exact&gt;=50
+ AND a.country&lt;&gt;b.country ORDER BY a.sector,a.name,b.name;
+</code></pre>
+<p>נבדק מקומית לאחר התאמת שמות טבלאות, לא ב־BigQuery.</p>
+<table>
+<thead>
+<tr>
+  <th>sector</th>
+  <th>company_a</th>
+  <th>company_b</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Health</td>
+  <td>Alpha</td>
+  <td>Gamma</td>
+</tr>
+<tr>
+  <td>Health</td>
+  <td>Beta</td>
+  <td>Gamma</td>
+</tr>
+</tbody>
+</table>
+<h2>P12A — Q12</h2>
+<p>צוות השקעות מבקש רשימת חברות צעירות בעלות כוח אדם חריג לסקטור שלהן. הצג חברות שהוקמו מ־2018 ואילך ומספר עובדיהן גבוה מהממוצע של כלל החברות בסקטור שלהן, בכל שנות ההקמה. הצג שם, עובדים וממוצע סקטור. אפס עובדים הוא ערך ידוע; ערך חסר לא משתתף בממוצע.</p>
+<p><strong>1. תוצאה:</strong> חברה; עמודות: <code>name</code>, <code>employees_exact</code>, <code>sector_avg</code>.</p>
+<p><strong>2. מקורות:</strong> <code>New_Company</code>. מקור אחד; החישוב עשוי לדרוש רמת ביניים.</p>
+<p><strong>3. לוגיקה והכרעת הליבה:</strong> אוכלוסיית הפלט שונה מאוכלוסיית המדד; ממוצע מחושב לכל סקטור לפני סינון שנה. אפשר scalar מתואם או סיכום וחיבור.</p>
+<p><strong>4. מימוש ובקרה:</strong></p>
+<pre><code class="language-sql">SELECT c.name,c.employees_exact,
+ (SELECT AVG(x.employees_exact) FROM `fdb.New_Company` x WHERE x.sector=c.sector) AS sector_avg
+FROM `fdb.New_Company` c WHERE c.founded_year&gt;=2018 AND c.employees_exact&gt;
+ (SELECT AVG(x.employees_exact) FROM `fdb.New_Company` x WHERE x.sector=c.sector)
+ORDER BY c.name;
+</code></pre>
+<p>נבדק מקומית לאחר התאמת שמות טבלאות, לא ב־BigQuery.</p>
+<table>
+<thead>
+<tr>
+  <th>name</th>
+  <th>employees_exact</th>
+  <th>sector_avg</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Cedar</td>
+  <td>50</td>
+  <td>35</td>
+</tr>
+<tr>
+  <td>Gamma</td>
+  <td>100</td>
+  <td>83.333</td>
+</tr>
+<tr>
+  <td>Horizon</td>
+  <td>10</td>
+  <td>5</td>
+</tr>
+</tbody>
+</table>
+<h2>P12B — Q12</h2>
+<p>לדיון על ריכוז הפעילות: מצא סקטורים שבהם מספר החברות גבוה מהממוצע של מספר החברות בכל הסקטורים הידועים. הצג סקטור, מספר חברות וסף ההשוואה. אין לשקלל את ממוצע הסקטורים לפי מספר החברות.</p>
+<p><strong>1. תוצאה:</strong> סקטור; עמודות: <code>sector</code>, <code>n</code>, <code>threshold</code>.</p>
+<p><strong>2. מקורות:</strong> <code>New_Company</code>. מקור אחד; החישוב עשוי לדרוש רמת ביניים.</p>
+<p><strong>3. לוגיקה והכרעת הליבה:</strong> ספירה לכל סקטור, ממוצע על תוצאת הספירה, סינון לאחר חישוב. הסף הוא 8/3 ולא ממוצע עובדים.</p>
+<p><strong>4. מימוש ובקרה:</strong></p>
+<pre><code class="language-sql">WITH counts AS (SELECT sector,COUNT(*) AS n FROM `fdb.New_Company` WHERE sector IS NOT NULL GROUP BY sector)
+SELECT sector,n,(SELECT AVG(n) FROM counts) AS threshold
+FROM counts WHERE n&gt;(SELECT AVG(n) FROM counts) ORDER BY sector;
+</code></pre>
+<p>נבדק מקומית לאחר התאמת שמות טבלאות, לא ב־BigQuery.</p>
+<table>
+<thead>
+<tr>
+  <th>sector</th>
+  <th>n</th>
+  <th>threshold</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Cyber</td>
+  <td>3</td>
+  <td>2.6667</td>
+</tr>
+<tr>
+  <td>Health</td>
+  <td>3</td>
+  <td>2.6667</td>
+</tr>
+</tbody>
+</table>
+<h2>P13 — Q13</h2>
+<p>השווה עומק פעילות גיוס בין סקטורים: לכל סקטור, מה ממוצע מספר הסבבים לחברה בשנת 2025, וכמה חברות נכללו בחישוב? כל החברות בסקטור נכללות, כולל ללא סבב (אפס). סבבים ללא חברה תואמת אינם חלק מהמדד. סבב חסר סכום עדיין נחשב.</p>
+<p><strong>1. תוצאה:</strong> סקטור; עמודות: <code>sector</code>, <code>companies</code>, <code>avg_rounds</code>.</p>
+<p><strong>2. מקורות:</strong> <code>New_Company</code>, <code>New_Funding_Round</code>. יש לבדוק מפתחות וריבוי לפני השילוב; פירוט ההכרעה להלן.</p>
+<p><strong>3. לוגיקה והכרעת הליבה:</strong> שני grain: חברה ואז סקטור. אסור AVG על פירוט סבבים; ספירה לאחר LEFT JOIN שומרת אפס.</p>
+<p><strong>4. מימוש ובקרה:</strong></p>
+<pre><code class="language-sql">WITH company_counts AS (
+ SELECT c.id,c.sector,COUNT(f.id) AS rounds FROM `fdb.New_Company` c
+ LEFT JOIN `fdb.New_Funding_Round` f ON c.id=f.startup AND f.date LIKE '2025-%'
+ GROUP BY c.id,c.sector
+)
+SELECT sector,COUNT(*) AS companies,AVG(rounds) AS avg_rounds
+FROM company_counts GROUP BY sector ORDER BY sector;
+</code></pre>
+<p>נבדק מקומית לאחר התאמת שמות טבלאות, לא ב־BigQuery.</p>
+<table>
+<thead>
+<tr>
+  <th>sector</th>
+  <th>companies</th>
+  <th>avg_rounds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Cyber</td>
+  <td>3</td>
+  <td>0.66667</td>
+</tr>
+<tr>
+  <td>Food</td>
+  <td>2</td>
+  <td>0</td>
+</tr>
+<tr>
+  <td>Health</td>
+  <td>3</td>
+  <td>1.3333</td>
+</tr>
+</tbody>
+</table>
+<h2>P08C — Q08 Q13</h2>
+<p>צוות מודיעין עסקי מבקש מדדי פעילות לכל חברה: מספר סבבים שתועדו, סכום הגיוסים הידועים, ומספר כתבות ייחודיות על החברה. שמור חברות ללא פעילות; אפס סבבים משמעו סכום אפס, סבבים שכולם חסרי סכום משמעם NULL. כתבה מקושרת פעמיים נספרת פעם אחת. הסכום חייב לכלול כל סבב, גם שני סבבים בעלי אותו סכום.</p>
+<p><strong>1. תוצאה:</strong> חברה; עמודות: <code>name</code>, <code>rounds</code>, <code>total</code>, <code>news_count</code>.</p>
+<p><strong>2. מקורות:</strong> <code>New_Funding_Round</code>, <code>New_Company_news</code>, <code>New_Company</code>. יש לבדוק מפתחות וריבוי לפני השילוב; פירוט ההכרעה להלן.</p>
+<p><strong>3. לוגיקה והכרעת הליבה:</strong> סבבים וכתבות מקורות פירוט עצמאיים: חיבור ישיר מכפיל סכומים. סכם כל מקור בנפרד ואז חבר. SUM(DISTINCT amount) שגוי.</p>
+<p><strong>4. מימוש ובקרה:</strong></p>
+<pre><code class="language-sql">WITH rounds AS (
+ SELECT startup,COUNT(*) AS n,SUM(amount) AS total FROM `fdb.New_Funding_Round` GROUP BY startup
+), news AS (
+ SELECT origin_entity_id,COUNT(DISTINCT news_id) AS n FROM `fdb.New_Company_news` GROUP BY origin_entity_id
+)
+SELECT c.name,COALESCE(r.n,0) AS rounds,
+ CASE WHEN r.n IS NULL THEN 0 ELSE r.total END AS total,COALESCE(n.n,0) AS news_count
+FROM `fdb.New_Company` c LEFT JOIN rounds r ON r.startup=c.id
+LEFT JOIN news n ON n.origin_entity_id=c.id ORDER BY c.name;
+</code></pre>
+<p>נבדק מקומית לאחר התאמת שמות טבלאות, לא ב־BigQuery.</p>
+<table>
+<thead>
+<tr>
+  <th>name</th>
+  <th>rounds</th>
+  <th>total</th>
+  <th>news_count</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Alpha</td>
+  <td>4</td>
+  <td>600</td>
+  <td>2</td>
+</tr>
+<tr>
+  <td>Beta</td>
+  <td>2</td>
+  <td>300</td>
+  <td>1</td>
+</tr>
+<tr>
+  <td>Cedar</td>
+  <td>1</td>
+  <td>50</td>
+  <td>0</td>
+</tr>
+<tr>
+  <td>Delta</td>
+  <td>1</td>
+  <td>150</td>
+  <td>0</td>
+</tr>
+<tr>
+  <td>Epsilon</td>
+  <td>0</td>
+  <td>0</td>
+  <td>1</td>
+</tr>
+<tr>
+  <td>Futura</td>
+  <td>1</td>
+  <td>40</td>
+  <td>0</td>
+</tr>
+<tr>
+  <td>Gamma</td>
+  <td>2</td>
+  <td>400</td>
+  <td>0</td>
+</tr>
+<tr>
+  <td>Horizon</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+</tr>
+</tbody>
+</table>
+<h2>P14A — Q14</h2>
+<p>לרענון כרטיסי חברה הצג לכל חברה את הסבב האחרון ב־2024–2025, כולל מזהה, תאריך וסכום. אם יש כמה סבבים באותו תאריך בחר את המזהה הגבוה יותר; גם אם בסבב האחרון הסכום חסר, אין להחליפו בסבב קודם. רק חברות עם סבב ועם רשומת חברה תקינה.</p>
+<p><strong>1. תוצאה:</strong> חברה; עמודות: <code>name</code>, <code>id</code>, <code>date</code>, <code>amount</code>.</p>
+<p><strong>2. מקורות:</strong> <code>New_Company</code>, <code>New_Funding_Round</code>. יש לבדוק מפתחות וריבוי לפני השילוב; פירוט ההכרעה להלן.</p>
+<p><strong>3. לוגיקה והכרעת הליבה:</strong> בחירת רשומת מקור, לא MAX של כל שדה. סינון התקופה לפני דירוג; סדר חד־משמעי.</p>
+<p><strong>4. מימוש ובקרה:</strong></p>
+<pre><code class="language-sql">WITH ranked AS (SELECT c.name,f.id,f.date,f.amount,
+ ROW_NUMBER() OVER(PARTITION BY c.id ORDER BY f.date DESC,f.id DESC) AS rn
+ FROM `fdb.New_Company` c JOIN `fdb.New_Funding_Round` f ON c.id=f.startup
+ WHERE f.date&gt;='2024-01-01' AND f.date&lt;'2026-01-01')
+SELECT name,id,date,amount FROM ranked WHERE rn=1 ORDER BY name;
+</code></pre>
+<p>נבדק מקומית לאחר התאמת שמות טבלאות, לא ב־BigQuery.</p>
+<table>
+<thead>
+<tr>
+  <th>name</th>
+  <th>id</th>
+  <th>date</th>
+  <th>amount</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Alpha</td>
+  <td>r12</td>
+  <td>2025-01-20</td>
+  <td>100</td>
+</tr>
+<tr>
+  <td>Beta</td>
+  <td>r05</td>
+  <td>2025-01-15</td>
+  <td>NULL</td>
+</tr>
+<tr>
+  <td>Cedar</td>
+  <td>r06</td>
+  <td>2025-01-10</td>
+  <td>50</td>
+</tr>
+<tr>
+  <td>Delta</td>
+  <td>r07</td>
+  <td>2025-02-15</td>
+  <td>150</td>
+</tr>
+<tr>
+  <td>Gamma</td>
+  <td>r09</td>
+  <td>2025-03-21</td>
+  <td>100</td>
+</tr>
+</tbody>
+</table>
+<h2>P14B — Q14</h2>
+<p>לוח מובילות: בכל סקטור הצג את החברות בשתי רמות מספר העובדים הגבוהות ביותר, כולל כל החברות השוות באותה רמה. הצג שם, סקטור, מספר עובדים ומקום. אל תכלול מספר עובדים חסר. שתי רמות שונות, לא בדיוק שתי חברות.</p>
+<p><strong>1. תוצאה:</strong> חברה; עמודות: <code>name</code>, <code>sector</code>, <code>employees_exact</code>, <code>place</code>.</p>
+<p><strong>2. מקורות:</strong> <code>New_Company</code>. מקור אחד; החישוב עשוי לדרוש רמת ביניים.</p>
+<p><strong>3. לוגיקה והכרעת הליבה:</strong> DENSE_RANK לעומת ROW_NUMBER/RANK; שוויון לא נשבר במפתח בתוך הדירוג; סינון דירוג בשלב חיצוני.</p>
+<p><strong>4. מימוש ובקרה:</strong></p>
+<pre><code class="language-sql">WITH ranked AS (SELECT name,sector,employees_exact,
+ DENSE_RANK() OVER(PARTITION BY sector ORDER BY employees_exact DESC) AS place
+ FROM `fdb.New_Company` WHERE employees_exact IS NOT NULL)
+SELECT name,sector,employees_exact,place FROM ranked WHERE place&lt;=2 ORDER BY sector,place,name;
+</code></pre>
+<p>נבדק מקומית לאחר התאמת שמות טבלאות, לא ב־BigQuery.</p>
+<table>
+<thead>
+<tr>
+  <th>name</th>
+  <th>sector</th>
+  <th>employees_exact</th>
+  <th>place</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Cedar</td>
+  <td>Cyber</td>
+  <td>50</td>
+  <td>1</td>
+</tr>
+<tr>
+  <td>Delta</td>
+  <td>Cyber</td>
+  <td>20</td>
+  <td>2</td>
+</tr>
+<tr>
+  <td>Horizon</td>
+  <td>Food</td>
+  <td>10</td>
+  <td>1</td>
+</tr>
+<tr>
+  <td>Futura</td>
+  <td>Food</td>
+  <td>0</td>
+  <td>2</td>
+</tr>
+<tr>
+  <td>Alpha</td>
+  <td>Health</td>
+  <td>100</td>
+  <td>1</td>
+</tr>
+<tr>
+  <td>Gamma</td>
+  <td>Health</td>
+  <td>100</td>
+  <td>1</td>
+</tr>
+<tr>
+  <td>Beta</td>
+  <td>Health</td>
+  <td>50</td>
+  <td>2</td>
+</tr>
+</tbody>
+</table>
+<h2>P15 — Q15</h2>
+<p>מנהל השקעות בוחן את התפתחות גודל הסבבים: לכל סבב שבו מזהה החברה אינו חסר, הצג מזהה חברה, מזהה סבב, סכום נוכחי, סכום הסבב הקודם של אותה חברה והפרש ביניהם. סדר לפי תאריך ומזהה; אם הסכום הקודם חסר או שאין קודם, ההפרש חסר. אין להשוות לסבב של חברה אחרת.</p>
+<p><strong>1. תוצאה:</strong> סבב; עמודות: <code>startup</code>, <code>id</code>, <code>amount</code>, <code>previous</code>, <code>difference</code>.</p>
+<p><strong>2. מקורות:</strong> <code>New_Funding_Round</code>. מקור אחד; החישוב עשוי לדרוש רמת ביניים.</p>
+<p><strong>3. לוגיקה והכרעת הליבה:</strong> רשומה קודמת לפי partition וסדר; NULL אינו אפס; הפרש מוחלט, אחוזים בהמשך.</p>
+<p><strong>4. מימוש ובקרה:</strong></p>
+<pre><code class="language-sql">WITH x AS (SELECT startup,id,date,amount,LAG(amount) OVER(PARTITION BY startup ORDER BY date,id) AS previous
+ FROM `fdb.New_Funding_Round` WHERE startup IS NOT NULL)
+SELECT startup,id,amount,previous,amount-previous AS difference FROM x ORDER BY startup,date,id;
+</code></pre>
+<p>נבדק מקומית לאחר התאמת שמות טבלאות, לא ב־BigQuery.</p>
+<table>
+<thead>
+<tr>
+  <th>startup</th>
+  <th>id</th>
+  <th>amount</th>
+  <th>previous</th>
+  <th>difference</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>A</td>
+  <td>r01</td>
+  <td>100</td>
+  <td>NULL</td>
+  <td>NULL</td>
+</tr>
+<tr>
+  <td>A</td>
+  <td>r02</td>
+  <td>200</td>
+  <td>100</td>
+  <td>100</td>
+</tr>
+<tr>
+  <td>A</td>
+  <td>r03</td>
+  <td>200</td>
+  <td>200</td>
+  <td>0</td>
+</tr>
+<tr>
+  <td>A</td>
+  <td>r12</td>
+  <td>100</td>
+  <td>200</td>
+  <td>-100</td>
+</tr>
+<tr>
+  <td>B</td>
+  <td>r04</td>
+  <td>300</td>
+  <td>NULL</td>
+  <td>NULL</td>
+</tr>
+<tr>
+  <td>B</td>
+  <td>r05</td>
+  <td>NULL</td>
+  <td>300</td>
+  <td>NULL</td>
+</tr>
+<tr>
+  <td>C</td>
+  <td>r06</td>
+  <td>50</td>
+  <td>NULL</td>
+  <td>NULL</td>
+</tr>
+<tr>
+  <td>D</td>
+  <td>r07</td>
+  <td>150</td>
+  <td>NULL</td>
+  <td>NULL</td>
+</tr>
+<tr>
+  <td>F</td>
+  <td>r13</td>
+  <td>40</td>
+  <td>NULL</td>
+  <td>NULL</td>
+</tr>
+<tr>
+  <td>G</td>
+  <td>r08</td>
+  <td>300</td>
+  <td>NULL</td>
+  <td>NULL</td>
+</tr>
+<tr>
+  <td>G</td>
+  <td>r09</td>
+  <td>100</td>
+  <td>300</td>
+  <td>-200</td>
+</tr>
+<tr>
+  <td>X</td>
+  <td>r10</td>
+  <td>80</td>
+  <td>NULL</td>
+  <td>NULL</td>
+</tr>
+</tbody>
+</table>
+<h2>P16 — Q16</h2>
+<p>לכל סבב שבו מזהה החברה אינו חסר הצג את סכום הסבב הנוכחי לצד סכום הסבב הראשון והאחרון של אותה חברה. השתמש בסדר תאריך ומזהה; אם סכום הסבב האחרון חסר, הוא יישאר חסר גם בשורות האחרות. אין לבחור את הסכום הגדול ביותר או האחרון הידוע.</p>
+<p><strong>1. תוצאה:</strong> סבב; עמודות: <code>startup</code>, <code>id</code>, <code>amount</code>, <code>first_amount</code>, <code>last_amount</code>.</p>
+<p><strong>2. מקורות:</strong> <code>New_Funding_Round</code>. מקור אחד; החישוב עשוי לדרוש רמת ביניים.</p>
+<p><strong>3. לוגיקה והכרעת הליבה:</strong> FIRST/LAST_VALUE עם מסגרת מלאה, לא מסגרת ברירת מחדל שמסתיימת בשורה נוכחית.</p>
+<p><strong>4. מימוש ובקרה:</strong></p>
+<pre><code class="language-sql">SELECT startup,id,amount,
+ FIRST_VALUE(amount) OVER(PARTITION BY startup ORDER BY date,id ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING) AS first_amount,
+ LAST_VALUE(amount) OVER(PARTITION BY startup ORDER BY date,id ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING) AS last_amount
+FROM `fdb.New_Funding_Round` WHERE startup IS NOT NULL ORDER BY startup,date,id;
+</code></pre>
+<p>נבדק מקומית לאחר התאמת שמות טבלאות, לא ב־BigQuery.</p>
+<table>
+<thead>
+<tr>
+  <th>startup</th>
+  <th>id</th>
+  <th>amount</th>
+  <th>first_amount</th>
+  <th>last_amount</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>A</td>
+  <td>r01</td>
+  <td>100</td>
+  <td>100</td>
+  <td>100</td>
+</tr>
+<tr>
+  <td>A</td>
+  <td>r02</td>
+  <td>200</td>
+  <td>100</td>
+  <td>100</td>
+</tr>
+<tr>
+  <td>A</td>
+  <td>r03</td>
+  <td>200</td>
+  <td>100</td>
+  <td>100</td>
+</tr>
+<tr>
+  <td>A</td>
+  <td>r12</td>
+  <td>100</td>
+  <td>100</td>
+  <td>100</td>
+</tr>
+<tr>
+  <td>B</td>
+  <td>r04</td>
+  <td>300</td>
+  <td>300</td>
+  <td>NULL</td>
+</tr>
+<tr>
+  <td>B</td>
+  <td>r05</td>
+  <td>NULL</td>
+  <td>300</td>
+  <td>NULL</td>
+</tr>
+<tr>
+  <td>C</td>
+  <td>r06</td>
+  <td>50</td>
+  <td>50</td>
+  <td>50</td>
+</tr>
+<tr>
+  <td>D</td>
+  <td>r07</td>
+  <td>150</td>
+  <td>150</td>
+  <td>150</td>
+</tr>
+<tr>
+  <td>F</td>
+  <td>r13</td>
+  <td>40</td>
+  <td>40</td>
+  <td>40</td>
+</tr>
+<tr>
+  <td>G</td>
+  <td>r08</td>
+  <td>300</td>
+  <td>300</td>
+  <td>100</td>
+</tr>
+<tr>
+  <td>G</td>
+  <td>r09</td>
+  <td>100</td>
+  <td>300</td>
+  <td>100</td>
+</tr>
+<tr>
+  <td>X</td>
+  <td>r10</td>
+  <td>80</td>
+  <td>80</td>
+  <td>80</td>
+</tr>
+</tbody>
+</table>
+<h2>P17 — Q17</h2>
+<p>לדוח גיוסי Alpha הצג צבירה חודשית של סכומי הגיוס הידועים במהלך 2024–2025: חודש שבו תועד סבב, סכום הגיוסים בחודש וסכום מצטבר מתחילת 2024 עד סוף החודש. אין צורך להוסיף חודשים ללא פעילות.</p>
+<p><strong>1. תוצאה:</strong> חודש; עמודות: <code>month</code>, <code>total</code>, <code>cumulative</code>.</p>
+<p><strong>2. מקורות:</strong> <code>New_Funding_Round</code>. מקור אחד; החישוב עשוי לדרוש רמת ביניים.</p>
+<p><strong>3. לוגיקה והכרעת הליבה:</strong> סכם קודם לפי חודש, אחר כך חלון מצטבר. לא שורת סבב; גבול תקופה לפני צבירה.</p>
+<p><strong>4. מימוש ובקרה:</strong></p>
+<pre><code class="language-sql">WITH monthly AS (SELECT SUBSTR(date,1,7) AS month,SUM(amount) AS total
+ FROM `fdb.New_Funding_Round` WHERE startup='A' AND date&gt;='2024-01-01' AND date&lt;'2026-01-01' GROUP BY SUBSTR(date,1,7))
+SELECT month,total,SUM(total) OVER(ORDER BY month ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS cumulative
+FROM monthly ORDER BY month;
+</code></pre>
+<p>נבדק מקומית לאחר התאמת שמות טבלאות, לא ב־BigQuery.</p>
+<table>
+<thead>
+<tr>
+  <th>month</th>
+  <th>total</th>
+  <th>cumulative</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>2024-01</td>
+  <td>100</td>
+  <td>100</td>
+</tr>
+<tr>
+  <td>2024-03</td>
+  <td>400</td>
+  <td>500</td>
+</tr>
+<tr>
+  <td>2025-01</td>
+  <td>100</td>
+  <td>600</td>
+</tr>
+</tbody>
+</table>
+<h2>P18 — Q18</h2>
+<p>לצורך הערכת קצב גיוס, לכל סבב של Alpha הצג סכום הגיוס, ממוצע שלושת הסבבים האחרונים (כולל הנוכחי), וסך סכומי הסבבים שנעשו ב־30 הימים האחרונים כולל יום הסבב. אם כמה סבבים באותו יום, כל הסבבים באותו יום נכללים במדד 30 הימים; בממוצע שלושה סבבים סדר מזהה שובר שוויון.</p>
+<p><strong>1. תוצאה:</strong> סבב; עמודות: <code>id</code>, <code>date</code>, <code>amount</code>, <code>AVG(amount) OVER(ORDER BY date,id ROWS BETWEEN 2 PRECEDING AND CURRENT ROW)</code>, <code>SUM(amount) OVER(ORDER BY julianday(date) RANGE BETWEEN 29 PRECEDING AND CURRENT ROW)</code>.</p>
+<p><strong>2. מקורות:</strong> <code>New_Funding_Round</code>. מקור אחד; החישוב עשוי לדרוש רמת ביניים.</p>
+<p><strong>3. לוגיקה והכרעת הליבה:</strong> שני חלונות שונים: מספר רשומות לעומת טווח זמן; RANGE כולל שווים באותו יום. 30 ימים כולל היום = 29 ימים לאחור.</p>
+<p><strong>4. מימוש ובקרה:</strong></p>
+<pre><code class="language-sql">SELECT id,date,amount,
+ AVG(amount) OVER(ORDER BY date,id ROWS BETWEEN 2 PRECEDING AND CURRENT ROW) AS avg_last3,
+ SUM(amount) OVER(ORDER BY UNIX_DATE(CAST(date AS DATE)) RANGE BETWEEN 29 PRECEDING AND CURRENT ROW) AS total_30d
+FROM `fdb.New_Funding_Round` WHERE startup='A' ORDER BY date,id;
+</code></pre>
+<p>חלופת SQLite נבדקה, לא תחביר BigQuery עצמו.</p>
+<table>
+<thead>
+<tr>
+  <th>id</th>
+  <th>date</th>
+  <th>amount</th>
+  <th>AVG(amount) OVER(ORDER BY date,id ROWS BETWEEN 2 PRECEDING AND CURRENT ROW)</th>
+  <th>SUM(amount) OVER(ORDER BY julianday(date) RANGE BETWEEN 29 PRECEDING AND CURRENT ROW)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>r01</td>
+  <td>2024-01-10</td>
+  <td>100</td>
+  <td>100</td>
+  <td>100</td>
+</tr>
+<tr>
+  <td>r02</td>
+  <td>2024-03-05</td>
+  <td>200</td>
+  <td>150</td>
+  <td>400</td>
+</tr>
+<tr>
+  <td>r03</td>
+  <td>2024-03-05</td>
+  <td>200</td>
+  <td>166.67</td>
+  <td>400</td>
+</tr>
+<tr>
+  <td>r12</td>
+  <td>2025-01-20</td>
+  <td>100</td>
+  <td>166.67</td>
+  <td>100</td>
+</tr>
+</tbody>
+</table>
+<h2>W01 — Q03 Q07 Q01</h2>
+<p>צוות פרסום נתונים מבקש טבלת חברות עם שני סכומי גיוס ידועים וסכום כולל חיובי: שם, סכום כולל, סכום פומבי ושיעור הסכום הפומבי באחוזים. הצג גם סימון אם לפחות מחצית מהסכום פורסמה. חברות עם מכנה אפס או חסר אינן כשירות למדד.</p>
+<p><strong>1. תוצאה:</strong> חברה; עמודות: <code>name</code>, <code>raised</code>, <code>publicly_raised</code>, <code>pct</code>, <code>majority_public</code>.</p>
+<p><strong>2. מקורות:</strong> <code>New_Company</code>. מקור אחד; החישוב עשוי לדרוש רמת ביניים.</p>
+<p><strong>3. לוגיקה והכרעת הליבה:</strong> מונה פומבי, מכנה כולל; חישוב יחס פעם אחת, כפל 100; הסימון אינו מסיר חברות.</p>
+<p><strong>4. מימוש ובקרה:</strong></p>
+<pre><code class="language-sql">SELECT name,raised,publicly_raised,100.0*publicly_raised/NULLIF(raised,0) AS pct,
+ CASE WHEN publicly_raised*2&gt;=raised THEN 'Yes' ELSE 'No' END AS majority_public
+FROM `fdb.New_Company` WHERE raised&gt;0 AND publicly_raised IS NOT NULL ORDER BY name;
+</code></pre>
+<p>נבדק מקומית לאחר התאמת שמות טבלאות, לא ב־BigQuery.</p>
+<table>
+<thead>
+<tr>
+  <th>name</th>
+  <th>raised</th>
+  <th>publicly_raised</th>
+  <th>pct</th>
+  <th>majority_public</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Alpha</td>
+  <td>100</td>
+  <td>70</td>
+  <td>70</td>
+  <td>Yes</td>
+</tr>
+<tr>
+  <td>Beta</td>
+  <td>200</td>
+  <td>50</td>
+  <td>25</td>
+  <td>No</td>
+</tr>
+<tr>
+  <td>Delta</td>
+  <td>100</td>
+  <td>100</td>
+  <td>100</td>
+  <td>Yes</td>
+</tr>
+<tr>
+  <td>Futura</td>
+  <td>50</td>
+  <td>0</td>
+  <td>0</td>
+  <td>No</td>
+</tr>
+<tr>
+  <td>Gamma</td>
+  <td>300</td>
+  <td>150</td>
+  <td>50</td>
+  <td>Yes</td>
+</tr>
+</tbody>
+</table>
+<h2>W02 — Q07 Q05 Q06</h2>
+<p>הנהלה רוצה לזהות סקטורים שבהם לפחות חצי מהחברות מעסיקות 50 עובדים ומעלה. הצג סקטור, מספר כלל החברות, מספר החברות העומדות בתנאי ואחוז. גם חברות שמספר עובדיהן חסר נשארות במכנה. אל תעגל לפני בדיקת הסף.</p>
+<p><strong>1. תוצאה:</strong> סקטור; עמודות: <code>sector</code>, <code>total</code>, <code>eligible</code>, <code>pct</code>.</p>
+<p><strong>2. מקורות:</strong> <code>New_Company</code>. מקור אחד; החישוב עשוי לדרוש רמת ביניים.</p>
+<p><strong>3. לוגיקה והכרעת הליבה:</strong> אוכלוסיית מכנה רחבה ממונה; תנאי זכאות ברמת קבוצה. 100*מונה/מכנה.</p>
+<p><strong>4. מימוש ובקרה:</strong></p>
+<pre><code class="language-sql">SELECT sector,COUNT(*) AS total,COUNT(CASE WHEN employees_exact&gt;=50 THEN 1 END) AS eligible,
+ 100.0*COUNT(CASE WHEN employees_exact&gt;=50 THEN 1 END)/NULLIF(COUNT(*),0) AS pct
+FROM `fdb.New_Company` GROUP BY sector
+HAVING 2*COUNT(CASE WHEN employees_exact&gt;=50 THEN 1 END)&gt;=COUNT(*) ORDER BY sector;
+</code></pre>
+<p>נבדק מקומית לאחר התאמת שמות טבלאות, לא ב־BigQuery.</p>
+<table>
+<thead>
+<tr>
+  <th>sector</th>
+  <th>total</th>
+  <th>eligible</th>
+  <th>pct</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Health</td>
+  <td>3</td>
+  <td>3</td>
+  <td>100</td>
+</tr>
+</tbody>
+</table>
+<h2>W03 — Q07 Q05 Q08</h2>
+<p>דוח גיוסים לפי סקטור ב־2025: מה אחוז החברות שביצעו סבב אחד לפחות מכלל החברות בסקטור? הצג מספר חברות כולל, חברות מגייסות ואחוז; גם חברות ללא סבב במכנה וסקטורים ללא פעילות בתוצאה. סכום חסר לא מבטל סבב.</p>
+<p><strong>1. תוצאה:</strong> סקטור; עמודות: <code>sector</code>, <code>companies</code>, <code>funded</code>, <code>pct</code>.</p>
+<p><strong>2. מקורות:</strong> <code>New_Company</code>, <code>New_Funding_Round</code>. יש לבדוק מפתחות וריבוי לפני השילוב; פירוט ההכרעה להלן.</p>
+<p><strong>3. לוגיקה והכרעת הליבה:</strong> fan-out: ספירת חברות ייחודיות בשני המדדים, לא ספירת סבבים. LEFT JOIN ותחולת תקופה רק על סבבים.</p>
+<p><strong>4. מימוש ובקרה:</strong></p>
+<pre><code class="language-sql">SELECT c.sector,COUNT(DISTINCT c.id) AS companies,
+ COUNT(DISTINCT CASE WHEN f.id IS NOT NULL THEN c.id END) AS funded,
+ 100.0*COUNT(DISTINCT CASE WHEN f.id IS NOT NULL THEN c.id END)/NULLIF(COUNT(DISTINCT c.id),0) AS pct
+FROM `fdb.New_Company` c LEFT JOIN `fdb.New_Funding_Round` f ON c.id=f.startup AND f.date LIKE '2025-%'
+GROUP BY c.sector ORDER BY c.sector;
+</code></pre>
+<p>נבדק מקומית לאחר התאמת שמות טבלאות, לא ב־BigQuery.</p>
+<table>
+<thead>
+<tr>
+  <th>sector</th>
+  <th>companies</th>
+  <th>funded</th>
+  <th>pct</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Cyber</td>
+  <td>3</td>
+  <td>2</td>
+  <td>66.667</td>
+</tr>
+<tr>
+  <td>Food</td>
+  <td>2</td>
+  <td>0</td>
+  <td>0</td>
+</tr>
+<tr>
+  <td>Health</td>
+  <td>3</td>
+  <td>3</td>
+  <td>100</td>
+</tr>
+</tbody>
+</table>
+<h2>W04 — Q07 Q05 Q12</h2>
+<p>דוח ריכוז סבבים לשנת 2025: לכל סקטור עם לפחות סבב אחד שסכומו ידוע, הצג סכום הגיוסים הידועים ואת חלקו מסך סכומי הגיוסים הידועים לכל החברות התואמות במאגר. אין לכלול סבבים ללא חברה תואמת במונה או במכנה.</p>
+<p><strong>1. תוצאה:</strong> סקטור; עמודות: <code>sector</code>, <code>total</code>, <code>pct</code>.</p>
+<p><strong>2. מקורות:</strong> <code>New_Funding_Round</code>, <code>New_Company</code>. יש לבדוק מפתחות וריבוי לפני השילוב; פירוט ההכרעה להלן.</p>
+<p><strong>3. לוגיקה והכרעת הליבה:</strong> קודם SUM לכל סקטור, אחר כך SUM של תוצאות הקבוצות בחלון. לא ממוצע אחוזים.</p>
+<p><strong>4. מימוש ובקרה:</strong></p>
+<pre><code class="language-sql">WITH s AS (SELECT c.sector,SUM(f.amount) AS total FROM `fdb.New_Funding_Round` f
+ JOIN `fdb.New_Company` c ON f.startup=c.id WHERE f.date LIKE '2025-%' AND f.amount IS NOT NULL GROUP BY c.sector)
+SELECT sector,total,100.0*total/NULLIF(SUM(total) OVER(),0) AS pct FROM s ORDER BY sector;
+</code></pre>
+<p>נבדק מקומית לאחר התאמת שמות טבלאות, לא ב־BigQuery.</p>
+<table>
+<thead>
+<tr>
+  <th>sector</th>
+  <th>total</th>
+  <th>pct</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Cyber</td>
+  <td>200</td>
+  <td>28.571</td>
+</tr>
+<tr>
+  <td>Health</td>
+  <td>500</td>
+  <td>71.429</td>
+</tr>
+</tbody>
+</table>
+<h2>W05 — Q15 Q07</h2>
+<p>בקרת מגמה: לכל חודש פעיל ב־2024–2025 הצג סכום גיוס ידוע ושיעור שינוי לעומת החודש הקלנדרי הקודם. השתמש בכל הסבבים, גם ללא חברה תואמת. אם אין חודש קודם או סכומו אפס/חסר — שיעור השינוי חסר. אין להשוות לחודש פעיל אחר במקום חודש חסר.</p>
+<p><strong>1. תוצאה:</strong> חודש; עמודות: <code>month</code>, <code>total</code>, <code>100.0*(m.total-p.total)/NULLIF(p.total,0)</code>.</p>
+<p><strong>2. מקורות:</strong> <code>New_Funding_Round</code>. מקור אחד; החישוב עשוי לדרוש רמת ביניים.</p>
+<p><strong>3. לוגיקה והכרעת הליבה:</strong> השוואה קלנדרית, לא LAG על רשומות עם חורים; בסיס קודם; שינוי יחסי (חדש-ישן)/ישן.</p>
+<p><strong>4. מימוש ובקרה:</strong></p>
+<pre><code class="language-sql">WITH m AS (SELECT DATE_TRUNC(CAST(date AS DATE),MONTH) AS month,SUM(amount) AS total
+ FROM `fdb.New_Funding_Round` WHERE date&gt;='2024-01-01' AND date&lt;'2026-01-01' GROUP BY 1)
+SELECT m.month,m.total,100.0*(m.total-p.total)/NULLIF(p.total,0) AS pct_change
+FROM m LEFT JOIN m p ON p.month=DATE_SUB(m.month,INTERVAL 1 MONTH) ORDER BY m.month;
+</code></pre>
+<p>חלופת SQLite נבדקה, לא תחביר BigQuery עצמו.</p>
+<table>
+<thead>
+<tr>
+  <th>month</th>
+  <th>total</th>
+  <th>100.0*(m.total-p.total)/NULLIF(p.total,0)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>2024-01-01</td>
+  <td>100</td>
+  <td>NULL</td>
+</tr>
+<tr>
+  <td>2024-03-01</td>
+  <td>700</td>
+  <td>NULL</td>
+</tr>
+<tr>
+  <td>2025-01-01</td>
+  <td>150</td>
+  <td>NULL</td>
+</tr>
+<tr>
+  <td>2025-02-01</td>
+  <td>150</td>
+  <td>0</td>
+</tr>
+<tr>
+  <td>2025-03-01</td>
+  <td>480</td>
+  <td>220</td>
+</tr>
+<tr>
+  <td>2025-04-01</td>
+  <td>10</td>
+  <td>-97.917</td>
+</tr>
+</tbody>
+</table>
+<h2>W06 — Q07 Q05</h2>
+<p>להנהלה חשוב להבחין בין שיעור הסכום הפומבי של סקטור לבין שיעור פומביות ממוצע של חברה בסקטור. חשב את שני המדדים לכל סקטור שבו קיימת חברה עם שני סכומים ידועים וסכום כולל חיובי. אותה אוכלוסייה בשני המדדים.</p>
+<p><strong>1. תוצאה:</strong> סקטור; עמודות: <code>sector</code>, <code>weighted_pct</code>, <code>company_avg_pct</code>.</p>
+<p><strong>2. מקורות:</strong> <code>New_Company</code>. מקור אחד; החישוב עשוי לדרוש רמת ביניים.</p>
+<p><strong>3. לוגיקה והכרעת הליבה:</strong> יחס סכומים משקלל לפי סכום; ממוצע יחסים נותן משקל שווה לכל חברה.</p>
+<p><strong>4. מימוש ובקרה:</strong></p>
+<pre><code class="language-sql">SELECT sector,100.0*SUM(publicly_raised)/NULLIF(SUM(raised),0) AS weighted_pct,
+ AVG(100.0*publicly_raised/NULLIF(raised,0)) AS company_avg_pct
+FROM `fdb.New_Company` WHERE raised&gt;0 AND publicly_raised IS NOT NULL GROUP BY sector ORDER BY sector;
+</code></pre>
+<p>נבדק מקומית לאחר התאמת שמות טבלאות, לא ב־BigQuery.</p>
+<table>
+<thead>
+<tr>
+  <th>sector</th>
+  <th>weighted_pct</th>
+  <th>company_avg_pct</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Cyber</td>
+  <td>100</td>
+  <td>100</td>
+</tr>
+<tr>
+  <td>Food</td>
+  <td>0</td>
+  <td>0</td>
+</tr>
+<tr>
+  <td>Health</td>
+  <td>45</td>
+  <td>48.333</td>
+</tr>
+</tbody>
+</table>
+<h2>X01 — Q01 Q05 Q08 Q13 Q14</h2>
+<p>צוות קשרי משקיעים בונה רשימת מיקוד: בכל סקטור, החברה בעלת סך הגיוסים הידועים הגבוה ביותר ב־2025 מבין חברות שהוקמו מ־2018 ואילך. הצג את כל השוות, שם, סקטור, מספר סבבים וסכום ידוע. רק חברות עם לפחות סכום סבב ידוע בשנת היעד מתחרות; סכום חסר בסבב נוסף עדיין נחשב לספירת סבבים.</p>
+<p><strong>1. תוצאה:</strong> חברה; עמודות: <code>name</code>, <code>sector</code>, <code>rounds</code>, <code>total</code>.</p>
+<p><strong>2. מקורות:</strong> <code>New_Company</code>, <code>New_Funding_Round</code>. יש לבדוק מפתחות וריבוי לפני השילוב; פירוט ההכרעה להלן.</p>
+<p><strong>3. לוגיקה והכרעת הליבה:</strong> סנן אוכלוסייה, אגד סבבים לכל חברה, דרג מדד חברה בתוך סקטור. לא לדרג סבב בודד; COUNT(amount) אינו COUNT(id).</p>
+<p><strong>4. מימוש ובקרה:</strong></p>
+<pre><code class="language-sql">WITH a AS (SELECT c.id,c.name,c.sector,COUNT(f.id) AS rounds,SUM(f.amount) AS total
+ FROM `fdb.New_Company` c JOIN `fdb.New_Funding_Round` f ON c.id=f.startup
+ WHERE c.founded_year&gt;=2018 AND f.date LIKE '2025-%'
+ GROUP BY c.id,c.name,c.sector HAVING COUNT(f.amount)&gt;0),
+ b AS (SELECT a.*,RANK() OVER(PARTITION BY sector ORDER BY total DESC) AS r FROM a)
+SELECT name,sector,rounds,total FROM b WHERE r=1 ORDER BY sector,name;
+</code></pre>
+<p>נבדק מקומית לאחר התאמת שמות טבלאות, לא ב־BigQuery.</p>
+<table>
+<thead>
+<tr>
+  <th>name</th>
+  <th>sector</th>
+  <th>rounds</th>
+  <th>total</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Delta</td>
+  <td>Cyber</td>
+  <td>1</td>
+  <td>150</td>
+</tr>
+<tr>
+  <td>Gamma</td>
+  <td>Health</td>
+  <td>2</td>
+  <td>400</td>
+</tr>
+</tbody>
+</table>
+<h2>X02 — Q11 Q08 Q05 Q15</h2>
+<p>בנה לוח מעקב לכל סקטור ידוע ולכל אחת מהשנים 2024 ו־2025. הצג מספר סבבים עם חברה תואמת, מספר חברות שונות שגייסו והשינוי במספר החברות המגייסות מול השנה הקודמת (בשנת 2025 בלבד). אפס פעילות צריך להופיע כאפס; סבב שסכומו חסר נחשב פעילות.</p>
+<p><strong>1. תוצאה:</strong> סקטור ושנה; עמודות: <code>sector</code>, <code>yr</code>, <code>rounds</code>, <code>companies</code>, <code>change</code>.</p>
+<p><strong>2. מקורות:</strong> <code>New_Company</code>, <code>New_Funding_Round</code>. יש לבדוק מפתחות וריבוי לפני השילוב; פירוט ההכרעה להלן.</p>
+<p><strong>3. לוגיקה והכרעת הליבה:</strong> שלד סקטור×שנה, סיכום לפני שילוב, השלמת אפסים, חלון שינוי על שתי השנים.</p>
+<p><strong>4. מימוש ובקרה:</strong></p>
+<pre><code class="language-sql">WITH years AS (SELECT '2024' AS yr UNION ALL SELECT '2025'),
+ sectors AS (SELECT DISTINCT sector FROM `fdb.New_Company` WHERE sector IS NOT NULL),
+ activity AS (SELECT c.sector,SUBSTR(f.date,1,4) AS yr,COUNT(f.id) AS rounds,COUNT(DISTINCT c.id) AS companies
+ FROM `fdb.New_Company` c JOIN `fdb.New_Funding_Round` f ON c.id=f.startup WHERE f.date&gt;='2024-01-01' AND f.date&lt;'2026-01-01'
+ GROUP BY c.sector,SUBSTR(f.date,1,4)),
+ complete AS (SELECT s.sector,y.yr,COALESCE(a.rounds,0) AS rounds,COALESCE(a.companies,0) AS companies
+ FROM sectors s CROSS JOIN years y LEFT JOIN activity a ON s.sector=a.sector AND y.yr=a.yr)
+SELECT sector,yr,rounds,companies,companies-LAG(companies) OVER(PARTITION BY sector ORDER BY yr) AS change
+FROM complete ORDER BY sector,yr;
+</code></pre>
+<p>נבדק מקומית לאחר התאמת שמות טבלאות, לא ב־BigQuery.</p>
+<table>
+<thead>
+<tr>
+  <th>sector</th>
+  <th>yr</th>
+  <th>rounds</th>
+  <th>companies</th>
+  <th>change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Cyber</td>
+  <td>2024</td>
+  <td>0</td>
+  <td>0</td>
+  <td>NULL</td>
+</tr>
+<tr>
+  <td>Cyber</td>
+  <td>2025</td>
+  <td>2</td>
+  <td>2</td>
+  <td>2</td>
+</tr>
+<tr>
+  <td>Food</td>
+  <td>2024</td>
+  <td>0</td>
+  <td>0</td>
+  <td>NULL</td>
+</tr>
+<tr>
+  <td>Food</td>
+  <td>2025</td>
+  <td>0</td>
+  <td>0</td>
+  <td>0</td>
+</tr>
+<tr>
+  <td>Health</td>
+  <td>2024</td>
+  <td>4</td>
+  <td>2</td>
+  <td>NULL</td>
+</tr>
+<tr>
+  <td>Health</td>
+  <td>2025</td>
+  <td>4</td>
+  <td>3</td>
+  <td>1</td>
+</tr>
+</tbody>
+</table>
+<h2>X03 — Q08 Q13 Q12</h2>
+<p>הנהלה רוצה לאתר חברות עם סכום גיוסים ידוע גבוה מממוצע סכומי הגיוס לחברה בסקטור שלהן. הצג שם, סקטור, סכום לחברה, ממוצע סקטור ומספר כתבות ייחודיות. כל החברות במאגר נכללות באוכלוסיית ההשוואה: ללא סבבים סכום 0; סבבים שכולם חסרי סכום — NULL שאינו נכנס לממוצע. אל תכפיל סכומים עקב כתבות.</p>
+<p><strong>1. תוצאה:</strong> חברה; עמודות: <code>name</code>, <code>sector</code>, <code>total</code>, <code>sector_avg</code>, <code>articles</code>.</p>
+<p><strong>2. מקורות:</strong> <code>New_Funding_Round</code>, <code>New_Company_news</code>, <code>New_Company</code>. יש לבדוק מפתחות וריבוי לפני השילוב; פירוט ההכרעה להלן.</p>
+<p><strong>3. לוגיקה והכרעת הליבה:</strong> סכם לפי חברה; ממוצע על אוכלוסייה מלאה; סנן לאחר חלון; כתבות מסוכמות בנפרד.</p>
+<p><strong>4. מימוש ובקרה:</strong></p>
+<pre><code class="language-sql">WITH r AS (SELECT startup,COUNT(*) AS n,SUM(amount) AS total FROM `fdb.New_Funding_Round` GROUP BY startup),
+ n AS (SELECT origin_entity_id,COUNT(DISTINCT news_id) AS articles FROM `fdb.New_Company_news` GROUP BY origin_entity_id),
+ c AS (SELECT c.id,c.name,c.sector,CASE WHEN r.n IS NULL THEN 0 ELSE r.total END AS total,COALESCE(n.articles,0) AS articles
+ FROM `fdb.New_Company` c LEFT JOIN r ON c.id=r.startup LEFT JOIN n ON c.id=n.origin_entity_id),
+ benchmark AS (SELECT c.*,AVG(total) OVER(PARTITION BY sector) AS sector_avg FROM c)
+SELECT name,sector,total,sector_avg,articles FROM benchmark WHERE total&gt;sector_avg ORDER BY name;
+</code></pre>
+<p>נבדק מקומית לאחר התאמת שמות טבלאות, לא ב־BigQuery.</p>
+<table>
+<thead>
+<tr>
+  <th>name</th>
+  <th>sector</th>
+  <th>total</th>
+  <th>sector_avg</th>
+  <th>articles</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Alpha</td>
+  <td>Health</td>
+  <td>600</td>
+  <td>433.33</td>
+  <td>2</td>
+</tr>
+<tr>
+  <td>Delta</td>
+  <td>Cyber</td>
+  <td>150</td>
+  <td>66.667</td>
+  <td>0</td>
+</tr>
+<tr>
+  <td>Futura</td>
+  <td>Food</td>
+  <td>40</td>
+  <td>20</td>
+  <td>0</td>
+</tr>
+</tbody>
+</table>
+<h2>X04 — Q09 Q10 Q05</h2>
+<p>בקרת סיקור: מבין חברות במאגר, מצא את אלה שגייסו ב־2024 ולא גייסו ב־2025 אך קושרה אליהן לפחות כתבה אחת. הצג מזהה ושם. סבב עם סכום חסר נחשב גיוס; כתבה עם מזהה חסר אינה נחשבת כתבה. כל חברה פעם אחת.</p>
+<p><strong>1. תוצאה:</strong> חברה; עמודות: <code>id</code>, <code>name</code>.</p>
+<p><strong>2. מקורות:</strong> <code>New_Company</code>, <code>New_Funding_Round</code>, <code>New_Company_news</code>. יש לבדוק מפתחות וריבוי לפני השילוב; פירוט ההכרעה להלן.</p>
+<p><strong>3. לוגיקה והכרעת הליבה:</strong> שלוש בדיקות קיום/אי־קיום; לא לצרף פירוט. במדגם אין זכאים, לכן דרוש מדגם נוסף עם זכאי ממשי.</p>
+<p><strong>4. מימוש ובקרה:</strong></p>
+<pre><code class="language-sql">SELECT c.id,c.name FROM `fdb.New_Company` c
+WHERE EXISTS(SELECT 1 FROM `fdb.New_Funding_Round` f WHERE f.startup=c.id AND f.date LIKE '2024-%')
+AND NOT EXISTS(SELECT 1 FROM `fdb.New_Funding_Round` f WHERE f.startup=c.id AND f.date LIKE '2025-%')
+AND EXISTS(SELECT 1 FROM `fdb.New_Company_news` n WHERE n.origin_entity_id=c.id AND n.news_id IS NOT NULL)
+ORDER BY c.id;
+</code></pre>
+<p>נבדק מקומית לאחר התאמת שמות טבלאות, לא ב־BigQuery.</p>
+<table>
+<thead>
+<tr>
+  <th>id</th>
+  <th>name</th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table>
+<p>אין שורות במדגם הבסיס; נבדק גם מדגם עם מועמד זכאי.</p>
+<h2>X05 — Q15 Q16 Q17 Q18</h2>
+<p>לוח פעילות היסטורי לכל סבב של Beta: הצג מזהה ותאריך, סכום, פער מהסבב הקודם, סכום הסבב הראשון, סכום מצטבר וממוצע סכומים בשני הסבבים האחרונים. סכום חסר לא הופך לאפס. ממוצע מתעלם מחסר; פער תלוי בשני סכומים ידועים. סדר לפי תאריך ומזהה.</p>
+<p><strong>1. תוצאה:</strong> סבב; עמודות: <code>id</code>, <code>date</code>, <code>amount</code>, <code>difference</code>, <code>first_amount</code>, <code>cumulative</code>, <code>last2_avg</code>.</p>
+<p><strong>2. מקורות:</strong> <code>New_Funding_Round</code>. מקור אחד; החישוב עשוי לדרוש רמת ביניים.</p>
+<p><strong>3. לוגיקה והכרעת הליבה:</strong> הבחנה בין חלון מלא, חלון מצטבר, חלון נע ושכן; פלט נשאר סבב.</p>
+<p><strong>4. מימוש ובקרה:</strong></p>
+<pre><code class="language-sql">SELECT id,date,amount,amount-LAG(amount) OVER(ORDER BY date,id) AS difference,
+ FIRST_VALUE(amount) OVER(ORDER BY date,id ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING) AS first_amount,
+ SUM(amount) OVER(ORDER BY date,id ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS cumulative,
+ AVG(amount) OVER(ORDER BY date,id ROWS BETWEEN 1 PRECEDING AND CURRENT ROW) AS last2_avg
+FROM `fdb.New_Funding_Round` WHERE startup='B' ORDER BY date,id;
+</code></pre>
+<p>נבדק מקומית לאחר התאמת שמות טבלאות, לא ב־BigQuery.</p>
+<table>
+<thead>
+<tr>
+  <th>id</th>
+  <th>date</th>
+  <th>amount</th>
+  <th>difference</th>
+  <th>first_amount</th>
+  <th>cumulative</th>
+  <th>last2_avg</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>r04</td>
+  <td>2024-03-20</td>
+  <td>300</td>
+  <td>NULL</td>
+  <td>300</td>
+  <td>300</td>
+  <td>300</td>
+</tr>
+<tr>
+  <td>r05</td>
+  <td>2025-01-15</td>
+  <td>NULL</td>
+  <td>NULL</td>
+  <td>300</td>
+  <td>300</td>
+  <td>300</td>
+</tr>
+</tbody>
+</table>
+<h2>X06 — Q01 Q02 Q03 Q04</h2>
+<p>צוות תוכן בונה רשימת מקטעים חסרי תיאור באתר. עבור חברות שהוקמו מ־2018 ואילך, הצג פעם אחת כל צירוף של סקטור וסטטוס תיאור: Missing כאשר גם תיאור וגם אתר ריקים או חסרים לאחר ניקוי; Website only כאשר אין תיאור אך קיים אתר; Description כאשר תיאור זמין. אל תציג מקטעי Description. אין לספור חברות.</p>
+<p><strong>1. תוצאה:</strong> סקטור וסטטוס; עמודות: <code>sector</code>, <code>status</code>.</p>
+<p><strong>2. מקורות:</strong> <code>New_Company</code>. מקור אחד; החישוב עשוי לדרוש רמת ביניים.</p>
+<p><strong>3. לוגיקה והכרעת הליבה:</strong> חישוב סטטוס ואז סינון וייחודיות על צירוף, לא DISTINCT על מזהה.</p>
+<p><strong>4. מימוש ובקרה:</strong></p>
+<pre><code class="language-sql">WITH c AS (SELECT sector,CASE WHEN NULLIF(TRIM(tag_line),'') IS NOT NULL THEN 'Description'
+ WHEN NULLIF(TRIM(homepage),'') IS NOT NULL THEN 'Website only' ELSE 'Missing' END AS status
+ FROM `fdb.New_Company` WHERE founded_year&gt;=2018)
+SELECT DISTINCT sector,status FROM c WHERE status&lt;&gt;'Description' ORDER BY sector,status;
+</code></pre>
+<p>נבדק מקומית לאחר התאמת שמות טבלאות, לא ב־BigQuery.</p>
+<table>
+<thead>
+<tr>
+  <th>sector</th>
+  <th>status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Cyber</td>
+  <td>Missing</td>
+</tr>
+<tr>
+  <td>Food</td>
+  <td>Missing</td>
+</tr>
+<tr>
+  <td>Health</td>
+  <td>Website only</td>
+</tr>
+</tbody>
+</table>
+<h2>S01 — Q03</h2>
+<p>הפקת שדה לדוח אינטגרציה: ספק גיוסים חיצוני מוסר date כמחרוזת DD/MM/YYYY. בתרגיל ההשלמה בלבד שני תאריכים במדגם הוחלפו במחרוזת תקינה ובמחרוזת לא תקינה בפורמט זה. הצג מזהה סבב, תאריך תקין כ־DATE וחודש דיווח בפורמט YYYY-MM; אם הפענוח נכשל השאר NULL. הצג רק סבבים r01 ו־r02.</p>
+<p><strong>1. תוצאה:</strong> סבב; עמודות: <code>id</code>, <code>round_date</code>, <code>month</code>.</p>
+<p><strong>2. מקורות:</strong> <code>New_Funding_Round</code>. מקור אחד; החישוב עשוי לדרוש רמת ביניים.</p>
+<p><strong>3. לוגיקה והכרעת הליבה:</strong> פורמט מקור מוגדר, פענוח בטוח; אין CAST עיוור; הפלט נשאר סבב.</p>
+<p><strong>4. מימוש ובקרה:</strong></p>
+<pre><code class="language-sql">SELECT id,SAFE.PARSE_DATE('%d/%m/%Y',date) AS round_date,
+ FORMAT_DATE('%Y-%m',SAFE.PARSE_DATE('%d/%m/%Y',date)) AS month
+FROM `fdb.New_Funding_Round` WHERE id IN ('r01','r02') ORDER BY id;
+</code></pre>
+<p>חלופת SQLite נבדקה, לא תחביר BigQuery עצמו.</p>
+<table>
+<thead>
+<tr>
+  <th>id</th>
+  <th>round_date</th>
+  <th>month</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>r01</td>
+  <td>2024-01-10</td>
+  <td>2024-01</td>
+</tr>
+<tr>
+  <td>r02</td>
+  <td>NULL</td>
+  <td>NULL</td>
+</tr>
+</tbody>
+</table>
+<h2>S02 — Q03</h2>
+<p>טיוב קישורי אתרים: הצג שם חברה ודומיין מתוך כתובת HTTPS, ללא הנתיב אחרי הלוכסן הראשון; במדגם אין פרוטוקולים אחרים או כתובות לא תקינות. שורה לכל חברה בעלת כתובת.</p>
+<p><strong>1. תוצאה:</strong> חברה; עמודות: <code>name</code>, <code>split_domain(homepage)</code>.</p>
+<p><strong>2. מקורות:</strong> <code>New_Company</code>. מקור אחד; החישוב עשוי לדרוש רמת ביניים.</p>
+<p><strong>3. לוגיקה והכרעת הליבה:</strong> חילוץ לפי מפריד, ולא אורך קבוע; split index אחרי פרוטוקול ואז מפריד נתיב.</p>
+<p><strong>4. מימוש ובקרה:</strong></p>
+<pre><code class="language-sql">SELECT name,SPLIT(SUBSTR(homepage,9),'/')[SAFE_OFFSET(0)] AS domain
+FROM `fdb.New_Company` WHERE homepage LIKE 'https://%' ORDER BY name;
+</code></pre>
+<p>חלופת SQLite נבדקה, לא תחביר BigQuery עצמו.</p>
+<table>
+<thead>
+<tr>
+  <th>name</th>
+  <th>split_domain(homepage)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Alpha</td>
+  <td>alpha.test</td>
+</tr>
+<tr>
+  <td>Beta</td>
+  <td>beta.test</td>
+</tr>
+<tr>
+  <td>Delta</td>
+  <td>delta.test</td>
+</tr>
+<tr>
+  <td>Futura</td>
+  <td>futura.test</td>
+</tr>
+<tr>
+  <td>Gamma</td>
+  <td>gamma.test</td>
+</tr>
+</tbody>
+</table>
+</main></body></html>
