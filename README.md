@@ -1,10 +1,10 @@
 # Business to SQL
 
-> **Current methodology checkpoint (2026-11-28):** See the [SQL Decision Framework documentation](docs/sql-decision-framework/README.md). Integration (Stage 4 of the framework development roadmap) is under completeness review; independent validation has not started. The product development plan below is retained as historical context and is not the current methodology status.
+> **Current authoritative methodology (2026-12-10):** [SQL Decision Rules v2.2](docs/sql-decision-framework/business-to-sql-decision-rules-v2.2.md) — use its seven decision sections for business-question analysis, SQL tool selection, and learning. The previous four-stage analysis and product plan below are historical, not an alternative mandatory workflow. See the [documentation index](docs/sql-decision-framework/README.md) and [learning prompt](docs/sql-decision-framework/learning/sql-learning-prompt.md). BigQuery execution of the validation script remains pending.
 
 An interactive AI-powered SQL advisor for business analysts. Beyond generating SQL, the product explains **why a particular SQL approach was chosen** and **how each part of the resulting query answers the business question**.
 
-## Current status
+## Historical product status
 
 **Incremental product development — initial prototype planned, not yet built.** The conceptual baseline for methodology Stages 1–3 and the core product requirements are documented. No technology stack or software architecture has been selected.
 
@@ -12,7 +12,7 @@ An interactive AI-powered SQL advisor for business analysts. Beyond generating S
 
 Translate a business question into SQL that reflects the intended business result, rather than merely generating syntactically valid SQL.
 
-## Agreed process
+## Historical process (not the current learning workflow)
 
 1. **Business Question Interpretation** — understand the question and define the Expected Result.
 2. **Data Understanding** — map business concepts to available data and understand each source.
@@ -45,7 +45,7 @@ The dimensions are **not sequential stages**. Logical operation order follows de
 - Ask for clarification when a material business definition cannot be inferred reliably.
 - Prefer a correct and explainable solution over a superficially elegant query.
 
-## Next planned work
+## Historical planned work
 
 Build a **working, standalone AI chat prototype** implementing the already specified methodology Stages 1–3. Test it hands-on with simple business questions, then iterate based on observed behavior.
 
