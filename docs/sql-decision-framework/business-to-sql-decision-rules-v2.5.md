@@ -650,7 +650,7 @@ QUALIFY SUM(amount) > AVG(SUM(amount)) OVER();
 
 ## אימות המתודולוגיה
 
-מסלולי ההכרעה (23 מקרים), נתוני הדוגמה, תוצאות צפויות בנפרד מתוצאות ההרצה ומצב האימות נמצאים ב־[יומן הבדיקות v2.5](business-to-sql-decision-tests-v2.5.md). בדיקות GoogleSQL הממתינות להרצה נמצאות ב־[סקריפט BigQuery](business-to-sql-bigquery-tests-v2.2.sql).
+11 מקרי הבדיקה הממוקדים החדשים (15 שאילתות SQLite), נתוני הדוגמה, תוצאות צפויות ותוצאות בפועל, וכן הפניה ל־23 המקרים ההיסטוריים, נמצאים ב־[יומן הבדיקות v2.5](business-to-sql-decision-tests-v2.5.md). בדיקות GoogleSQL הממתינות להרצה נמצאות ב־[סקריפט BigQuery](business-to-sql-bigquery-tests-v2.2.sql).
 
 ## בקרה סופית
 
