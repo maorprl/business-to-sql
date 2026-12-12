@@ -1,6 +1,6 @@
 # מיפוי מאגר השאלות ליחידות הכיסוי — v2.6 (ביקורת מהותית v0.6 — מועמד)
 
-מקור: [מטריצת הכיסוי](../business-to-sql-v26-coverage-matrix.md), blob 14628e3f4f54fe37654ad86f9ace24f06f8f408e. [מאגר מועמד v0.6](business-to-sql-v26-question-bank-v0.6-candidate.md). [ביקורת הרחבה](business-to-sql-v26-question-bank-expansion-review.md). [ביקורת כותרות קודמת](business-to-sql-v26-question-bank-title-review.md). [ביקורת כותרות v0.5](business-to-sql-v26-question-bank-title-proposal-v0.5.md). [ביקורת קודמת](business-to-sql-v26-question-bank-pedagogical-review.md).
+מקור: [מטריצת הכיסוי](../business-to-sql-v26-coverage-matrix.md), blob acc12669e08d35f4fb0300cee55e7cf03e87d137. [מאגר מועמד v0.6](business-to-sql-v26-question-bank-v0.6-candidate.md). [ביקורת הרחבה](business-to-sql-v26-question-bank-expansion-review.md). [ביקורת כותרות קודמת](business-to-sql-v26-question-bank-title-review.md). [ביקורת כותרות v0.5](business-to-sql-v26-question-bank-title-proposal-v0.5.md). [ביקורת קודמת](business-to-sql-v26-question-bank-pedagogical-review.md).
 
 **כיסוי מתוכנן בלבד.** 120 תרגילים, 8 מעבדות הבחנה, 3 תרגילי מדיניות מדומה; 141/141 מזהים משויכים ברמת המאגר. ארבע שאלות הוצאו בגרסה הקודמת; Q66 אינו נדרש לכסות אגרגציה קבוצתית. לא בוצעה הרצת SQL, אימות סכימת FDB או מדידה עם לומד. v0.5 נותר פעיל.
 
