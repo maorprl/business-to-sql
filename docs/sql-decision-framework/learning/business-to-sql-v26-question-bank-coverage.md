@@ -1,6 +1,6 @@
 # מיפוי מאגר השאלות ליחידות הכיסוי — v2.6 (כותרות דו־שכבתיות v0.5)
 
-מקור: [מטריצת הכיסוי](../business-to-sql-v26-coverage-matrix.md), blob 4bf626bf74f681cd25b241f061fc6f8e8bcdfc95. [מאגר ללומד](business-to-sql-v26-question-bank.md). [ביקורת הרחבה](business-to-sql-v26-question-bank-expansion-review.md). [ביקורת כותרות קודמת](business-to-sql-v26-question-bank-title-review.md). [ביקורת כותרות v0.5](business-to-sql-v26-question-bank-title-proposal-v0.5.md). [ביקורת קודמת](business-to-sql-v26-question-bank-pedagogical-review.md).
+מקור: [מטריצת הכיסוי](../business-to-sql-v26-coverage-matrix.md), blob f162b77807fccd4c0857654668e5d637e3338b6d. [מאגר ללומד](business-to-sql-v26-question-bank.md). [ביקורת הרחבה](business-to-sql-v26-question-bank-expansion-review.md). [ביקורת כותרות קודמת](business-to-sql-v26-question-bank-title-review.md). [ביקורת כותרות v0.5](business-to-sql-v26-question-bank-title-proposal-v0.5.md). [ביקורת קודמת](business-to-sql-v26-question-bank-pedagogical-review.md).
 
 **כיסוי מתוכנן בלבד.** 112 שאלות, 141/141 מזהים משויכים. בהטמעת הכותרות v0.5 נשמרו גופי השאלות ובקרות הנכונות. לאחר מכן הוחלף התרחיש העסקי של Q50 לפי אישור הלומד, תוך שימור יחידות הכיסוי; יתר 111 השאלות נשמרו. עודכנו הכותרות הראשיות ונוספו כותרות משנה עסקיות. השאלות החדשות מכסות שילובים, לא יחידות הכרעה חדשות. לא בוצעה הרצת SQL, אימות סכימת FDB או מדידה עם לומד. במבחן עיוור מציגים רק גוף שאלה ותנאי הסכימה, לא כותרת ראשית, כותרת משנה או מיפוי. 
 
